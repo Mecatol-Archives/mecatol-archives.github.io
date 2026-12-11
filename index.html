@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TI Repository</title>
+<meta name="claude:search" content="A fast searchable reference for Twilight Imperium Fourth Edition: every faction, ability, leader, unit, technology, action card, agenda, objective, exploration card, relic, planet and system from the base game, Prophecy of Kings and Thunder's Edge, with card pictures and map tiles, plus optional homebrew (Discordant Stars, Uncharted Space, Monuments+). Type to search card text instantly, filter by card type, expansion and faction, and open a faction to see all its pieces. Dark starfield look with tech-colored accents, like a rules compendium or card database; also called TI Repository.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1fa,#0d0b1f);--card:light-dark(#fff,#17142e);--ink:light-dark(#18142f,#ece9fb);--mute:light-dark(#5d5878,#a19cc0);--line:light-dark(#dcd7ee,#2a2650);--acc:light-dark(#c2185b,#ff5c93);--band:#0d0b1f;--gold:#f2c14e;--red:#e5484d;--blu:#3e8ef7;--grn:#30a46c;--yel:#e2b52b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oxanium,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:28px 16px 18px;position:relative;overflow:hidden}
+header .in{max-width:1240px;margin:auto;position:relative}
+header svg.stars{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+header h1{font-size:clamp(32px,6vw,52px);font-weight:700}
+header p{margin:8px 0 0;color:#c9c4e8;max-width:62ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--band);padding:10px 16px 12px;border-bottom:1px solid #2a2650}
+.bar .in{max-width:1240px;margin:auto;display:grid;gap:8px}
+#q{width:100%;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid #3b3670;background:#1d1940;color:#fff;min-height:48px}
+#q::placeholder{color:#8f89b8}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row select,.row button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #3b3670;background:#1d1940;color:#fff}
+.row select{flex:1 1 140px}
+#count{color:#a9a3d3;font-size:14px}
+</style>
+<header>
+<svg class="stars" aria-hidden="true" id="stars"></svg>
+<div class="in">
+<h1>Twilight Imperium 4 — searchable reference</h1>
+<p>Every card and component of the Fourth Edition in one place: base game, Prophecy of Kings, Thunder's Edge and Twilight's Fall. Type anything — a card name, a keyword like "sustain damage", or a rules word like "wormhole".</p>
+</div>
+</header>
+<div class="bar"><div class="in">
+<input id="q" type="search" placeholder="Search 1,371 entries…" autocomplete="off" aria-label="Search">
+<div class="row">
+<select id="ft" aria-label="Type"></select>
+<select id="fs" aria-label="Expansion"></select>
+<select id="ff" aria-label="Faction"></select>
+<button id="clr" type="button">Clear</button>
+<button id="hbb" type="button" aria-pressed="false">Enable homebrew</button>
+<span id="count"></span>
+</div>
+</div></div>
+
+<style>
+main{max-width:1240px;margin:auto;padding:18px 16px 40px}
+.sect{margin:6px 0 22px}
+.sect h2{font-size:22px;margin:16px 0 10px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.fbtn{text-align:start;padding:10px 12px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.fbtn img{width:28px;height:28px;object-fit:contain;flex:none}.fbtn span{flex:1}.fbtn small{color:var(--mute);font-weight:400;font-size:13px}
+.fbtn:hover{border-color:var(--acc)}
+.tgrid{display:flex;flex-wrap:wrap;gap:8px}
+.tbtn{padding:8px 12px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.tbtn b{color:var(--acc);margin-inline-start:4px;font-weight:600}
+#res{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px;align-items:start}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:4px solid var(--tc,var(--line))}
+.c .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.tag{padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--tc,#888) 18%,transparent);color:var(--ink);font-weight:600}
+.src{padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.fac{background:none;border:0;padding:2px 0;color:var(--acc);cursor:pointer;font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.c h3{font-size:21px;margin:8px 0 2px;font-weight:700}
+.c .sub{color:var(--mute);font-size:14px}
+.st{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.st span{font-size:13px;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.st b{font-size:15px}
+.tx{margin:8px 0 0;font-size:15.5px}
+.tx b{font-weight:600}
+.kw{font-weight:700;letter-spacing:.01em}
+.fl{margin:8px 0 0;font-style:italic;color:var(--mute);font-size:14px}
+.no{margin:8px 0 0;font-size:14px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--gold) 16%,transparent)}
+details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:8px;min-height:28px}
+mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.links{margin-top:10px;display:grid;gap:8px}
+.links h4{margin:6px 0 2px;font-size:13px;color:var(--mute);font-weight:600}
+.lk{display:flex;flex-wrap:wrap;gap:6px}
+.lk button{border:1px solid var(--line);background:none;border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer;font-size:14px}
+.lk button:hover{border-color:var(--acc)}
+.pic{float:right;margin:4px 0 8px 12px;padding:0;border:0;background:none;cursor:zoom-in;width:116px}
+.pic img{width:100%;height:auto;max-height:170px;object-fit:contain;border-radius:8px;display:block}
+.c::after{content:"";display:block;clear:both}
+#lb[hidden]{display:none}#lb{position:fixed;inset:0;z-index:20;background:rgba(5,4,15,.88);display:grid;place-items:center;padding:16px;border:0;width:100%;cursor:zoom-out}
+#lb img{max-width:min(560px,100%);max-height:88vh;object-fit:contain;border-radius:10px}
+.pls{display:grid;gap:8px;margin-top:10px}
+.pr{padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.pn{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ri{display:flex;gap:4px}.ri i{font-style:normal;font-weight:700;min-width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font-size:14px;color:#fff}
+.ri .r{background:#c8901a}.ri .in{background:#2f6fd6}
+#back{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:0 16px;min-height:48px;border-radius:12px;border:1px solid var(--acc);background:var(--card);color:var(--acc);font-weight:600;cursor:pointer;max-width:100%}
+#back[hidden]{display:none}
+.row #hbb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#more{display:block;margin:18px auto;padding:0 22px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.empty{padding:30px 0;color:var(--mute)}
+footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+footer a{color:var(--acc)}
+#load{padding:30px 0;color:var(--mute)}
+</style>
+<main>
+<div id="load">Loading card data…</div>
+<div id="home" hidden>
+<div class="sect"><h2>Factions</h2><div id="facs"></div></div>
+<div class="sect"><h2>Browse by type</h2><div class="tgrid" id="types"></div></div>
+</div>
+<button id="back" type="button" hidden></button>
+<div id="res"></div>
+<button id="more" type="button" hidden>Show more</button>
+<button id="lb" type="button" hidden aria-label="Close picture"><img alt=""></button>
+</main>
+<footer>
+<p>Card text comes from the open-source <a href="https://github.com/AsyncTI4/TI4_map_generator_bot">AsyncTI4 bot</a> dataset, which includes community ruling notes (shown in yellow). Card content © Fantasy Flight Games. Codex content is left out. Pictures are the bot's card renders and map tiles; action cards, agendas, objectives, explorations and promissory notes have no pictures in that dataset. The Living Rules Reference itself isn't included; for full rules wording see the <a href="https://twilight-imperium.fandom.com/wiki/Official_Rules">wiki</a>.</p>
+</footer>
+
+<script>
+{
+const TC={'Faction':'#ff5c93','Faction ability':'#ff5c93','Leader':'#b78cff','Unit':'#8f9bb3','Technology':'#3e8ef7','TF ability':'#7c66dc','Breakthrough':'#00b5ad','Promissory note':'#f08c3a','Action card':'#e5484d','Agenda':'#3e8ef7','Public objective':'#f2c14e','Secret objective':'#e5484d','Exploration':'#30a46c','Relic':'#f2c14e','Strategy card':'#ff8c5c','Galactic event':'#00b5ad','Plot':'#7c66dc','Rule':'#8f9bb3','System':'#30a46c'};
+const TECH={Propulsion:'#3e8ef7',Biotic:'#30a46c',Cybernetic:'#e2b52b',Warfare:'#e5484d'};
+const TYPES=Object.keys(TC);
+const PL=t=>t.endsWith('y')?t.slice(0,-1)+'ies':t+'s';
+const SRC=['Base','PoK','TE','TF','DS','US','Mon'];const HBS=['DS','US','Mon'];
+const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twilight's Fall (TE mode)",DS:'Discordant Stars (homebrew)',US:'Uncharted Space (homebrew)',Mon:'Monuments+ (homebrew)'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ALL=[],FN={},BY={},shown=60,list=[];
+const st={q:'',t:'',s:'',f:'',hb:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem('ti4s')||'{}'))}catch(e){}
+const BC={};
+const bundle=b=>BC[b]||(BC[b]=fetch('b/'+b+'.json').then(r=>r.json()).catch(()=>{delete BC[b];return {}}));
+const pic=id=>{const [b,k]=id.split('/');return bundle(b).then(m=>m[k]||'')};
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){io.unobserve(en.target);load(en.target)}},{rootMargin:'600px'}):null;
+function load(im){pic(im.dataset.b).then(u=>{if(u)im.src=u})}
+function hydrate(){for(const im of document.querySelectorAll('img[data-b]:not([data-h])')){im.dataset.h=1;io?io.observe(im):load(im)}}
+const save=()=>{try{localStorage.setItem('ti4s',JSON.stringify(st))}catch(e){}};
+
+// stars
+{const s=$('#stars');let h='';let x=7;const r=()=>(x=(x*9301+49297)%233280)/233280;for(let i=0;i<120;i++)h+=`<circle cx="${(r()*100).toFixed(2)}%" cy="${(r()*100).toFixed(2)}%" r="${(r()*1.3+.2).toFixed(2)}" fill="#fff" opacity="${(r()*.7+.2).toFixed(2)}"/>`;s.innerHTML=h}
+
+function fmt(t,terms){
+  let h=esc(t);
+  h=h.replace(/\*\*\*(.+?)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'$1').replace(/(^|\s)\*([^*\n]+)\*/g,'$1<i>$2</i>');
+  h=h.replace(/^&gt;\s*/gm,'').replace(/^\s*-\s+/gm,'• ');
+  h=h.replace(/\b([A-Z][A-Z\-']{2,}(?: [A-Z][A-Z\-']{1,})*:?)/g,'<span class="kw">$1</span>');
+  h=h.replace(/\n/g,'<br>');
+  if(terms&&terms.length){const re=new RegExp('('+terms.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');h=h.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:p.replace(re,'<mark>$1</mark>')).join('')}
+  return h}
+
+const SEEN=new Set();
+function dupe(e){if(e.t!=='Planet'&&e.t!=='System')return false;if(SEEN.has(e.im))return true;SEEN.add(e.im);return false}
+function card(e,terms){
+  let col=TC[e.t];
+  if(e.t==='Technology'){for(const k in TECH)if((e.u||'').startsWith(k))col=TECH[k]}
+  const fac=e.f?`<button class="fac" data-f="${esc(e.f)}">${esc(FN[e.f]||e.f)}</button>`:'';
+  const stats=e.st?`<div class="st">${Object.entries(e.st).map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div>`:'';
+  let links='';
+  if(e.ln){
+    links=`<div class="links">${e.ln.map(([t,ids])=>`<div><h4>${esc(t)}</h4><div class="lk">${ids.map(id=>BY[id]).filter(Boolean).map(x=>`<button data-go="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div></div>`).join('')}${st.f===e.fk&&!st.q&&!st.t&&!st.s?'':`<div class="lk"><button data-f="${esc(e.fk)}">Open the ${esc(e.n.replace(/^The /,''))} page →</button></div>`}</div>`}
+  const lore=[];if(e.fl)lore.push(`<p class="fl">${esc(e.fl)}</p>`);
+  (e.pl||[]).forEach(p=>{if(p.fl)lore.push(`<p class="fl">${e.pl.length>1?`<b>${esc(p.n)}:</b> `:''}${esc(p.fl)}</p>`)});
+  const fl=lore.length?`<details><summary>Lore</summary>${lore.join('')}</details>`:'';
+  const pls=e.pl&&e.pl.length?`<div class="pls">${e.pl.map(p=>`<div class="pr"><div class="pn"><b>${fmt(p.n,terms)}</b><span class="ri" title="Resources / Influence"><i class="r">${p.r}</i><i class="in">${p.i}</i></span></div>${p.tr||p.sk?`<div class="sub">${fmt([p.tr,p.sk?'Tech skip: '+p.sk:''].filter(Boolean).join(' · '),terms)}</div>`:''}${p.lg?`<p class="tx"><span class="kw">LEGENDARY</span> — ${fmt(p.lg,terms)}</p>`:''}</div>`).join('')}</div>`:'';
+  return `<article class="c" id="c-${esc(e.id)}" style="--tc:${col}"><div class="top"><span class="tag">${esc(e.t)}</span><span class="src" title="${esc(SRCN[e.s])}">${esc(e.s)}</span>${fac}</div>${e.im?`<button class="pic" data-im="${esc(e.im)}" aria-label="Enlarge picture of ${esc(e.n)}"><img data-b="${esc(e.im)}" alt=""></button>`:''}<h3>${fmt(e.n,terms)}</h3>${e.u?`<div class="sub">${fmt(e.u,terms)}</div>`:''}${stats}${pls}${e.x?`<p class="tx">${fmt(e.x,terms)}</p>`:''}${e.no?`<p class="no"><b>Ruling note:</b> ${fmt(e.no,terms)}</p>`:''}${links}${fl}</article>`}
+
+function score(e,terms){
+  let s=0;const n=e._n;
+  for(const w of terms){
+    if(!e._all.includes(w))return -1;
+    if(n===w)s+=100;else if(n.startsWith(w))s+=40;else if(n.includes(w))s+=20;
+    else if(e._x.includes(w))s+=5;else s+=1}
+  if(n===terms.join(' '))s+=200;
+  return s}
+
+function run(){
+  const terms=st.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const phrase=st.q.toLowerCase().trim();
+  list=[];
+  for(const e of ALL){
+    if(e.hb&&!st.hb)continue;
+    if(st.t&&e.t!==st.t)continue;if(st.s&&e.s!==st.s)continue;
+    if(st.f&&e.f!==st.f&&e.fk!==st.f)continue;
+    let sc=0;
+    if(terms.length){sc=score(e,terms);if(sc<0)continue;if(terms.length>1&&e._all.includes(phrase))sc+=30}
+    list.push([sc,e])}
+  if(terms.length)list.sort((a,b)=>b[0]-a[0]||a[1]._o-b[1]._o);
+  else list.sort((a,b)=>a[1]._o-b[1]._o);
+  shown=60;draw(terms)}
+
+function more(){
+  const terms=st.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const next=list.slice(shown,shown+60);shown+=next.length;
+  $('#res').insertAdjacentHTML('beforeend',next.map(x=>card(x[1],terms)).join(''));
+  hydrate();
+  $('#more').hidden=shown>=list.length;
+  $('#more').textContent=`Show more (${list.length-shown} left)`}
+let FBY={};
+function visFacs(){return ALL.filter(e=>e.t==='Faction'&&(st.hb||!e.hb))}
+function setup(){
+  const vis=ALL.filter(e=>st.hb||!e.hb);
+  const tc={};vis.forEach(e=>tc[e.t]=(tc[e.t]||0)+1);
+  $('#ft').innerHTML='<option value="">All types</option>'+TYPES.map(t=>`<option value="${esc(t)}">${esc(t)} (${tc[t]||0})</option>`).join('');
+  $('#fs').innerHTML='<option value="">All expansions</option>'+SRC.filter(s=>st.hb||!HBS.includes(s)).map(s=>`<option value="${esc(s)}">${esc(SRCN[s])}</option>`).join('');
+  const facs=visFacs();
+  $('#ff').innerHTML='<option value="">All factions</option>'+facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).map(f=>`<option value="${esc(f.fk)}">${esc(f.n.replace(/^The /,''))}</option>`).join('');
+  $('#facs').innerHTML=fgrid(facs,f=>`data-f="${esc(f.fk)}"`);
+  $('#types').innerHTML=TYPES.filter(t=>tc[t]).map(t=>`<button class="tbtn" data-t="${esc(t)}">${esc(t)}<b>${tc[t]||0}</b></button>`).join('');
+  $('#q').placeholder=`Search ${vis.length.toLocaleString()} entries…`;
+  $('#hbb').textContent=st.hb?'Homebrew on':'Enable homebrew';$('#hbb').setAttribute('aria-pressed',st.hb);
+  hydrate()}
+function fgrid(facs,attr){const groups={};facs.forEach(f=>{(groups[f.s]=groups[f.s]||[]).push(f)});
+  return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn" ${attr(f)}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}</span><small>${esc(f.s)}</small></button>`).join('')}</div>`).join('')}
+function draw(terms){
+  SEEN.clear();
+  const browsing=!st.q&&!st.t&&!st.s&&!st.f;
+  $('#home').hidden=!browsing;
+  $('#res').innerHTML=browsing?'':(list.length?list.slice(0,shown).map(x=>card(x[1],terms)).join(''):'<p class="empty">Nothing matches. Try fewer words or clear a filter.</p>');
+  $('#more').hidden=browsing||shown>=list.length;
+  $('#more').textContent=`Show more (${list.length-shown} left)`;
+  hydrate();
+  $('#count').textContent=browsing?`${ALL.filter(e=>st.hb||!e.hb).length} entries`:`${list.length} result${list.length===1?'':'s'}`}
+
+function sync(){$('#q').value=st.q;$('#ft').value=st.t;$('#fs').value=st.s;$('#ff').value=st.f;save();
+  const h=st.f&&!st.q&&!st.t&&!st.s?st.f:'';try{if(location.hash.slice(1)!==h)history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}run()}
+
+const HIST=[];
+function label(x){if(x.f&&!x.q&&!x.t&&!x.s){const f=ALL.find(e=>e.fk===x.f);return f?f.n.replace(/^The /,''):'faction'}if(x.q)return '“'+x.q+'”';if(x.t)return x.t+'s';if(x.s)return SRCN[x.s];return 'start'}
+function push(){HIST.push({st:{...st},y:scrollY});drawBack()}
+function drawBack(){const b=$('#back');const h=HIST[HIST.length-1];b.hidden=!h;if(h)b.textContent='← Back to '+label(h.st)}
+function back(){const h=HIST.pop();if(!h)return;Object.assign(st,h.st);sync();drawBack();requestAnimationFrame(()=>window.scrollTo({top:h.y}))}
+function go(id){const e=BY[id];if(!e)return;push();st.q='';st.t='';st.s='';st.f='';
+  st.q=e.n;st.t=e.t;sync();window.scrollTo({top:$('main').offsetTop-$('.bar').offsetHeight})}
+function fac(k){if(st.f!==k||st.q||st.t||st.s)push();st.q='';st.t='';st.s='';st.f=k;sync();window.scrollTo({top:$('main').offsetTop-$('.bar').offsetHeight})}
+
+document.addEventListener('click',ev=>{
+  if(ev.target.closest('#lb')){$('#lb').hidden=true;return}
+  const pc=ev.target.closest('[data-im]');if(pc){pic(pc.dataset.im).then(u=>{if(u){$('#lb img').src=u;$('#lb').hidden=false}});return}
+  const b=ev.target.closest('[data-f],[data-go],[data-t]');if(!b)return;
+  if(b.dataset.f)fac(b.dataset.f);else if(b.dataset.go)go(b.dataset.go);else if(b.dataset.t){st.t=b.dataset.t;sync()}});
+let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.target.value;sync()},120)});
+$('#ft').addEventListener('change',e=>{st.t=e.target.value;sync()});
+$('#fs').addEventListener('change',e=>{st.s=e.target.value;sync()});
+$('#ff').addEventListener('change',e=>{st.f=e.target.value;sync()});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true});
+$('#back').addEventListener('click',back);
+$('#hbb').addEventListener('click',()=>{st.hb=!st.hb;if(!st.hb){if(HBS.includes(st.s))st.s='';const f=ALL.find(e=>e.fk===st.f);if(f&&f.hb)st.f=''}setup();sync()});
+$('#clr').addEventListener('click',()=>{HIST.length=0;drawBack();st.q=st.t=st.s=st.f='';sync();$('#q').focus()});
+$('#more').addEventListener('click',more);
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&FN[h]&&h!==st.f)fac(h)});
+
+fetch('data.json').then(r=>r.json()).then(d=>{
+  ALL=d.items;FN=d.factions;ALL.forEach(e=>{if(e.t==='Faction')FBY[e.fk]=e});
+  ALL.forEach((e,i)=>{BY[e.id]=e;e._n=e.n.toLowerCase();e._x=(e.x||'').toLowerCase();
+    e._all=[e.n,e.t,e.u,e.x,e.no,e.f?FN[e.f]:'',e.s,SRCN[e.s],...(e.pl||[]).map(p=>[p.n,p.tr,p.sk,p.lg,p.lg?'legendary':''].join(' '))].join(' \n ').toLowerCase().replace(/\*/g,'');
+    e._o=(e.s==='TF'?1e6:0)+(e.hb?2e6:0)+TYPES.indexOf(e.t)*1e4+(e.t==='Faction'?SRC.indexOf(e.s)*100:0)+i});
+  setup();
+  $('#load').remove();hydrate();
+  const h=location.hash.slice(1);if(h&&FN[h]){st.q=st.t=st.s='';st.f=h}
+  sync();
+}).catch(()=>{$('#load').textContent='Could not load the card data. Reload the page to try again.'});
+}
+</script>
+</body>
+</html>
