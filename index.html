@@ -138,8 +138,9 @@ const BC={};
 const bundle=b=>BC[b]||(BC[b]=fetch('b/'+b+'.json').then(r=>r.json()).catch(()=>{delete BC[b];return {}}));
 const pic=id=>{const [b,k]=id.split('/');return bundle(b).then(m=>m[k]||'')};
 const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){io.unobserve(en.target);load(en.target)}},{rootMargin:'600px'}):null;
-function load(im){pic(im.dataset.b).then(u=>{if(u)im.src=u})}
-function hydrate(){for(const im of document.querySelectorAll('img[data-b]:not([data-h])')){im.dataset.h=1;io?io.observe(im):load(im)}}
+const URLC={};
+function load(im){const id=im.dataset.b;if(URLC[id]){im.src=URLC[id];return}pic(id).then(u=>{if(u){URLC[id]=u;im.src=u}})}
+function hydrate(){for(const im of document.querySelectorAll('img[data-b]:not([data-h])')){im.dataset.h=1;if(URLC[im.dataset.b]||!io)load(im);else io.observe(im)}}
 const save=()=>{try{localStorage.setItem('ti4s',JSON.stringify(st))}catch(e){}};
 
 // stars
