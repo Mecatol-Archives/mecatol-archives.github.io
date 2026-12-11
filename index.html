@@ -262,7 +262,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   ALL=d.items;FN=d.factions;ALL.forEach(e=>{if(e.t==='Faction')FBY[e.fk]=e});
   ALL.forEach((e,i)=>{BY[e.id]=e;e._n=e.n.toLowerCase();e._x=(e.x||'').toLowerCase();
     e._all=[e.n,e.t,e.u,e.x,e.no,e.f?FN[e.f]:'',e.s,SRCN[e.s],e.cx||'',e.cx?'codex':'',...(e.pl||[]).map(p=>[p.n,p.tr,p.sk,p.lg,p.lg?'legendary':''].join(' '))].join(' \n ').toLowerCase().replace(/\*/g,'');
-    e._o=(e.s==='TF'?1e6:0)+(e.hb?2e6:0)+TYPES.indexOf(e.t)*1e4+(e.t==='Faction'?SRC.indexOf(e.s)*100:0)+i});
+    e._o=(e.t==='Faction'?-1e8:0)+(e.hb?1e7:0)+Math.max(0,SRC.indexOf(e.s))*1e6+TYPES.indexOf(e.t)*1e4+i});
   setup();
   $('#load').remove();hydrate();
   const h=location.hash.slice(1);if(h&&FN[h]){st.q=st.t=st.s='';st.f=h}
