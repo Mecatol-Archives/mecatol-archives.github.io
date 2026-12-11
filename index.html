@@ -88,7 +88,10 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
 .lk{display:flex;flex-wrap:wrap;gap:6px}
 .lk button{border:1px solid var(--line);background:none;border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer;font-size:14px}
 .lk button:hover{border-color:var(--acc)}
+.ri2{margin:6px 0 0;font-size:14px;color:var(--mute)}.ri2 b{color:var(--ink)}
+.c.sy{border-top:0;background-image:linear-gradient(90deg,var(--s1),var(--s2));background-size:100% 4px;background-repeat:no-repeat}.c.sy .tag{background:linear-gradient(90deg,color-mix(in srgb,var(--s1) 22%,transparent),color-mix(in srgb,var(--s2) 22%,transparent))}
 .lk button.tc{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border-left:5px solid var(--c)}
+.lk button.syn{border-left-color:var(--c);border-right:5px solid var(--c2);border-top-color:var(--c);border-bottom-color:var(--c2);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,transparent),color-mix(in srgb,var(--c2) 16%,transparent))}
 .pic{float:right;margin:4px 0 8px 12px;padding:0;border:0;background:none;cursor:zoom-in;width:116px}
 .pic img{width:100%;height:auto;max-height:170px;object-fit:contain;border-radius:8px;display:block}
 .c::after{content:"";display:block;clear:both}
@@ -162,20 +165,23 @@ function fmt(t,terms){
 
 const SEEN=new Set();
 function dupe(e){if(e.t!=='Planet'&&e.t!=='System')return false;if(SEEN.has(e.im))return true;SEEN.add(e.im);return false}
+function syn(e){if(e.t!=='Breakthrough')return null;const m=(e.u||'').match(/Synergy: (\w+) \/ (\w+)/);return m&&TECH[m[1]]&&TECH[m[2]]?[TECH[m[1]],TECH[m[2]]]:null}
+function chipStyle(x){const c=tcol(x);if(c)return ` class="tc" style="--c:${c}"`;const s=syn(x);if(s)return ` class="tc syn" style="--c:${s[0]};--c2:${s[1]}"`;return ''}
 function tcol(e){if(e.t!=='Technology')return '';for(const k in TECH)if((e.u||'').startsWith(k))return TECH[k];return ''}
+function homeRI(ids){const ps=ids.map(id=>BY[id]).filter(Boolean).flatMap(x=>x.pl||[]);return ps.length?`<p class="ri2">${ps.map(p=>`${esc(p.n)}: <b>${p.r}</b> resources, <b>${p.i}</b> influence`).join('<br>')}</p>`:''}
 function card(e,terms){
-  let col=TC[e.t];
+  let col=TC[e.t];const sy=syn(e);
   if(e.t==='Technology'){for(const k in TECH)if((e.u||'').startsWith(k))col=TECH[k]}
   const fac=e.f?`<button class="fac" data-f="${esc(e.f)}">${esc(FN[e.f]||e.f)}</button>`:'';
   const stats=e.st?`<div class="st">${Object.entries(e.st).map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div>`:'';
   let links='';
   if(e.ln){
-    links=`<div class="links">${e.ln.map(([t,ids])=>`<div><h4>${esc(t)}</h4><div class="lk">${ids.map(id=>BY[id]).filter(Boolean).map(x=>{const c=tcol(x);return `<button data-go="${esc(x.id)}"${c?` class="tc" style="--c:${c}"`:''}>${esc(x.n)}</button>`}).join('')}</div></div>`).join('')}${st.f===e.fk&&!st.q&&!st.t&&!st.s?'':`<div class="lk"><button data-f="${esc(e.fk)}">Open the ${esc(e.n.replace(/^The /,''))} page →</button></div>`}</div>`}
+    links=`<div class="links">${e.ln.map(([t,ids])=>`<div><h4>${esc(t)}</h4><div class="lk">${ids.map(id=>BY[id]).filter(Boolean).map(x=>`<button data-go="${esc(x.id)}"${chipStyle(x)}>${esc(x.n)}</button>`).join('')}</div>${t==='Home system'?homeRI(ids):''}</div>`).join('')}${st.f===e.fk&&!st.q&&!st.t&&!st.s?'':`<div class="lk"><button data-f="${esc(e.fk)}">Open the ${esc(e.n.replace(/^The /,''))} page →</button></div>`}</div>`}
   const lore=[];if(e.fl)lore.push(`<p class="fl">${esc(e.fl)}</p>`);
   (e.pl||[]).forEach(p=>{if(p.fl)lore.push(`<p class="fl">${e.pl.length>1?`<b>${esc(p.n)}:</b> `:''}${esc(p.fl)}</p>`)});
   const fl=lore.length?`<details><summary>Lore</summary>${lore.join('')}</details>`:'';
   const pls=e.pl&&e.pl.length?`<div class="pls">${e.pl.map(p=>`<div class="pr"><div class="pn"><b>${fmt(p.n,terms)}</b><span class="ri" title="Resources / Influence"><i class="r">${p.r}</i><i class="in">${p.i}</i></span></div>${p.tr||p.sk?`<div class="sub">${fmt([p.tr,p.sk?'Tech skip: '+p.sk:''].filter(Boolean).join(' · '),terms)}</div>`:''}${p.lg?`<p class="tx"><span class="kw">LEGENDARY</span> — ${fmt(p.lg,terms)}</p>`:''}</div>`).join('')}</div>`:'';
-  return `<article class="c${e.t==='Faction'?' fa':''}" id="c-${esc(e.id)}" style="--tc:${col}"><div class="top"><span class="tag"${tcol(e)?` style="--tc:${tcol(e)}"`:''}>${esc(e.t==='Technology'&&tcol(e)?(Object.keys(TECH).find(k=>TECH[k]===tcol(e)))+' tech':e.t)}</span><span class="src" title="${esc(SRCN[e.s])}">${esc(e.s)}${e.cx?' · '+esc(e.cx):''}</span>${fac}</div>${e.im?`<button class="pic" data-im="${esc(e.im)}" aria-label="Enlarge picture of ${esc(e.n)}"><img data-b="${esc(e.im)}" alt=""></button>`:''}<h3>${fmt(e.n,terms)}</h3>${e.u?`<div class="sub">${fmt(e.u,terms)}</div>`:''}${stats}${pls}${e.sf&&e.sf.length?`<p class="tx">${fmt(e.x.split('\n').filter(l=>!l.startsWith('Starting fleet')).join('\n'),terms)}</p><div class="fleet"><span class="fh">Starting fleet</span><ul class="fli">${e.sf.map(([u,n])=>`<li><img src="${UICON[u]||''}" alt=""><b>${n}×</b> ${esc(u)}</li>`).join('')}</ul></div>`:(e.x?`<p class="tx">${fmt(e.x,terms)}</p>`:'')}${e.no?`<p class="no"><b>Ruling note:</b> ${fmt(e.no,terms)}</p>`:''}${links}${fl}</article>`}
+  return `<article class="c${e.t==='Faction'?' fa':''}${sy?' sy':''}" id="c-${esc(e.id)}" style="--tc:${col}${sy?`;--s1:${sy[0]};--s2:${sy[1]}`:''}"><div class="top"><span class="tag"${tcol(e)?` style="--tc:${tcol(e)}"`:''}>${esc(e.t==='Technology'&&tcol(e)?(Object.keys(TECH).find(k=>TECH[k]===tcol(e)))+' tech':e.t)}</span><span class="src" title="${esc(SRCN[e.s])}">${esc(e.s)}${e.cx?' · '+esc(e.cx):''}</span>${fac}</div>${e.im?`<button class="pic" data-im="${esc(e.im)}" aria-label="Enlarge picture of ${esc(e.n)}"><img data-b="${esc(e.im)}" alt=""></button>`:''}<h3>${fmt(e.n,terms)}</h3>${e.u?`<div class="sub">${fmt(e.u,terms)}</div>`:''}${stats}${pls}${e.sf&&e.sf.length?`<p class="tx">${fmt(e.x.split('\n').filter(l=>!l.startsWith('Starting fleet')).join('\n'),terms)}</p><div class="fleet"><span class="fh">Starting fleet</span><ul class="fli">${e.sf.map(([u,n])=>`<li><img src="${UICON[u]||''}" alt=""><b>${n}×</b> ${esc(u)}</li>`).join('')}</ul></div>`:(e.x?`<p class="tx">${fmt(e.x,terms)}</p>`:'')}${e.no?`<p class="no"><b>Ruling note:</b> ${fmt(e.no,terms)}</p>`:''}${links}${fl}</article>`}
 
 function score(e,terms){
   let s=0;const n=e._n;
