@@ -102,7 +102,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
 #back[hidden]{display:none}
 .row #hbb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 #more[hidden]{display:none}
-.div{grid-column:1/-1;font-size:22px;margin:14px 0 0;padding-top:14px;border-top:2px solid var(--line)}
+.div{grid-column:1/-1;font-size:22px;margin:14px 0 0;padding-top:14px;border-top:2px solid var(--line)}.div.first{margin-top:0;padding-top:0;border-top:0}
 #more{display:block;margin:18px auto;padding:0 22px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
 .empty{padding:30px 0;color:var(--mute)}
 footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
@@ -223,7 +223,7 @@ function fgrid(facs,attr){const groups={};facs.forEach(f=>{(groups[f.s]=groups[f
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn" ${attr(f)}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
 let LASTS=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
-  if(!st.q){const g=e.s==='TF'?'TF':e.hb?'HB':'';if(g!==LASTS&&LASTS!==null&&g)h=`<h2 class="div">${g==='TF'?"Twilight's Fall":'Homebrew'}</h2>`;LASTS=g}
+  if(!st.q&&!(e.t==='Faction'&&st.f)){const g=e.s;if(g!==LASTS)h=`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTS=g}
   return h+card(e,terms)}).join('')}
 function draw(terms){
   SEEN.clear();
