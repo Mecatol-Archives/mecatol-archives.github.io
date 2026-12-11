@@ -100,6 +100,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
 #back{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:0 16px;min-height:48px;border-radius:12px;border:1px solid var(--acc);background:var(--card);color:var(--acc);font-weight:600;cursor:pointer;max-width:100%}
 #back[hidden]{display:none}
 .row #hbb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#more[hidden]{display:none}
 #more{display:block;margin:18px auto;padding:0 22px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
 .empty{padding:30px 0;color:var(--mute)}
 footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
@@ -201,7 +202,7 @@ function more(){
   $('#res').insertAdjacentHTML('beforeend',next.map(x=>card(x[1],terms)).join(''));
   hydrate();
   $('#more').hidden=shown>=list.length;
-  $('#more').textContent=`Show more (${list.length-shown} left)`}
+  $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`}
 let FBY={};
 function visFacs(){return ALL.filter(e=>e.t==='Faction'&&(st.hb||!e.hb))}
 function setup(){
@@ -224,7 +225,7 @@ function draw(terms){
   $('#home').hidden=!browsing;
   $('#res').innerHTML=browsing?'':(list.length?list.slice(0,shown).map(x=>card(x[1],terms)).join(''):'<p class="empty">Nothing matches. Try fewer words or clear a filter.</p>');
   $('#more').hidden=browsing||shown>=list.length;
-  $('#more').textContent=`Show more (${list.length-shown} left)`;
+  $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`;
   hydrate();
   $('#count').textContent=browsing?`${ALL.filter(e=>st.hb||!e.hb).length} entries`:`${list.length} result${list.length===1?'':'s'}`}
 
