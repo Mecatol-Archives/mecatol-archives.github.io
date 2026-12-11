@@ -58,8 +58,8 @@ main{max-width:1240px;margin:auto;padding:18px 16px 40px}
 .sect{margin:6px 0 22px}
 .sect h2{font-size:22px;margin:16px 0 10px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
-.fbtn{text-align:start;padding:10px 12px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.fbtn img{width:28px;height:28px;object-fit:contain;flex:none}.fbtn span{flex:1}.fbtn small{color:var(--mute);font-weight:400;font-size:13px}
+.fbtn{text-align:start;padding:10px 12px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:flex;justify-content:flex-start;gap:10px;align-items:center}
+.fbtn img{width:28px;height:28px;object-fit:contain;flex:none}.fbtn span{flex:1;line-height:1.25}.fbtn small{display:block;color:var(--mute);font-weight:400;font-size:13px;margin-top:2px}
 .fbtn:hover{border-color:var(--acc)}
 .tgrid{display:flex;flex-wrap:wrap;gap:8px}
 .tbtn{padding:8px 12px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
@@ -216,7 +216,7 @@ function setup(){
   $('#hbb').textContent=st.hb?'Homebrew on':'Enable homebrew';$('#hbb').setAttribute('aria-pressed',st.hb);
   hydrate()}
 function fgrid(facs,attr){const groups={};facs.forEach(f=>{(groups[f.s]=groups[f.s]||[]).push(f)});
-  return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn" ${attr(f)}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}</span><small>${esc(f.s)}</small></button>`).join('')}</div>`).join('')}
+  return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn" ${attr(f)}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
 function draw(terms){
   SEEN.clear();
   const browsing=!st.q&&!st.t&&!st.s&&!st.f;
