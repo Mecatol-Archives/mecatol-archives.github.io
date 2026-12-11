@@ -170,7 +170,7 @@ function card(e,terms){
   (e.pl||[]).forEach(p=>{if(p.fl)lore.push(`<p class="fl">${e.pl.length>1?`<b>${esc(p.n)}:</b> `:''}${esc(p.fl)}</p>`)});
   const fl=lore.length?`<details><summary>Lore</summary>${lore.join('')}</details>`:'';
   const pls=e.pl&&e.pl.length?`<div class="pls">${e.pl.map(p=>`<div class="pr"><div class="pn"><b>${fmt(p.n,terms)}</b><span class="ri" title="Resources / Influence"><i class="r">${p.r}</i><i class="in">${p.i}</i></span></div>${p.tr||p.sk?`<div class="sub">${fmt([p.tr,p.sk?'Tech skip: '+p.sk:''].filter(Boolean).join(' · '),terms)}</div>`:''}${p.lg?`<p class="tx"><span class="kw">LEGENDARY</span> — ${fmt(p.lg,terms)}</p>`:''}</div>`).join('')}</div>`:'';
-  return `<article class="c" id="c-${esc(e.id)}" style="--tc:${col}"><div class="top"><span class="tag">${esc(e.t)}</span><span class="src" title="${esc(SRCN[e.s])}">${esc(e.s)}</span>${fac}</div>${e.im?`<button class="pic" data-im="${esc(e.im)}" aria-label="Enlarge picture of ${esc(e.n)}"><img data-b="${esc(e.im)}" alt=""></button>`:''}<h3>${fmt(e.n,terms)}</h3>${e.u?`<div class="sub">${fmt(e.u,terms)}</div>`:''}${stats}${pls}${e.x?`<p class="tx">${fmt(e.x,terms)}</p>`:''}${e.no?`<p class="no"><b>Ruling note:</b> ${fmt(e.no,terms)}</p>`:''}${links}${fl}</article>`}
+  return `<article class="c" id="c-${esc(e.id)}" style="--tc:${col}"><div class="top"><span class="tag">${esc(e.t)}</span><span class="src" title="${esc(SRCN[e.s])}">${esc(e.s)}${e.cx?' · '+esc(e.cx):''}</span>${fac}</div>${e.im?`<button class="pic" data-im="${esc(e.im)}" aria-label="Enlarge picture of ${esc(e.n)}"><img data-b="${esc(e.im)}" alt=""></button>`:''}<h3>${fmt(e.n,terms)}</h3>${e.u?`<div class="sub">${fmt(e.u,terms)}</div>`:''}${stats}${pls}${e.x?`<p class="tx">${fmt(e.x,terms)}</p>`:''}${e.no?`<p class="no"><b>Ruling note:</b> ${fmt(e.no,terms)}</p>`:''}${links}${fl}</article>`}
 
 function score(e,terms){
   let s=0;const n=e._n;
@@ -188,7 +188,7 @@ function run(){
   for(const e of ALL){
     if(e.hb&&!st.hb)continue;
     if(st.t&&e.t!==st.t)continue;if(st.s&&e.s!==st.s)continue;
-    if(st.f&&e.f!==st.f&&e.fk!==st.f)continue;
+    if(st.f&&e.f!==st.f&&e.fk!==st.f&&!(e.f==='keleres'&&st.f.startsWith('keleres')))continue;
     let sc=0;
     if(terms.length){sc=score(e,terms);if(sc<0)continue;if(terms.length>1&&e._all.includes(phrase))sc+=30}
     list.push([sc,e])}
@@ -260,7 +260,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&FN[h]&&h
 fetch('data.json').then(r=>r.json()).then(d=>{
   ALL=d.items;FN=d.factions;ALL.forEach(e=>{if(e.t==='Faction')FBY[e.fk]=e});
   ALL.forEach((e,i)=>{BY[e.id]=e;e._n=e.n.toLowerCase();e._x=(e.x||'').toLowerCase();
-    e._all=[e.n,e.t,e.u,e.x,e.no,e.f?FN[e.f]:'',e.s,SRCN[e.s],...(e.pl||[]).map(p=>[p.n,p.tr,p.sk,p.lg,p.lg?'legendary':''].join(' '))].join(' \n ').toLowerCase().replace(/\*/g,'');
+    e._all=[e.n,e.t,e.u,e.x,e.no,e.f?FN[e.f]:'',e.s,SRCN[e.s],e.cx||'',e.cx?'codex':'',...(e.pl||[]).map(p=>[p.n,p.tr,p.sk,p.lg,p.lg?'legendary':''].join(' '))].join(' \n ').toLowerCase().replace(/\*/g,'');
     e._o=(e.s==='TF'?1e6:0)+(e.hb?2e6:0)+TYPES.indexOf(e.t)*1e4+(e.t==='Faction'?SRC.indexOf(e.s)*100:0)+i});
   setup();
   $('#load').remove();hydrate();
