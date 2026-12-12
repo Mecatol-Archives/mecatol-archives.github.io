@@ -143,7 +143,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let ALL=[],FN={},BY={},shown=60,list=[];
 const st={q:'',t:'',s:'',f:'',hb:false};
-try{Object.assign(st,JSON.parse(localStorage.getItem('ti4s')||'{}'))}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('ti4s')||'{}');st.hb=!!sv.hb}catch(e){}
 const BC={};
 const bundle=b=>BC[b]||(BC[b]=fetch('b/'+b+'.json').then(r=>r.json()).catch(()=>{delete BC[b];return {}}));
 const pic=id=>{const [b,k]=id.split('/');return bundle(b).then(m=>m[k]||'')};
