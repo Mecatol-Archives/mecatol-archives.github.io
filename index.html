@@ -116,7 +116,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
 .as div{flex:1}.as b{display:block}.as small{color:var(--mute);font-size:13px}
 .dots{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}.dots i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.3);display:inline-block}
 .fbtn.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
-.warn{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 20%,transparent);font-size:14px}
+.cnote{margin:0;font-size:14px;color:var(--mute);font-style:italic}.warn{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 20%,transparent);font-size:14px}
 .ic{width:22px;height:22px;object-fit:contain;vertical-align:middle;display:inline-block}.lk .ic{width:20px;height:20px;margin-right:5px}.lk .pc .ic{margin:0 0 0 3px}.lk .pc .ic+.ic{margin-left:1px}.ri .ic{width:30px;height:30px}.req .ic{margin-right:2px}.sub.pt .ic{width:20px;height:20px;margin-right:3px}.syi{display:inline-flex;margin-right:5px}.syi .ic{width:18px;height:18px;margin:0}.tag{display:inline-flex;align-items:center;gap:4px}.tagi{display:inline-flex}.tagi .ic{width:16px;height:16px;margin:0}.tagi .syi{margin:0}.tagi .syi .ic{width:15px;height:15px}
 .fleet{margin-top:10px}.fli{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px}.fli li{display:flex;align-items:center;gap:8px;font-size:15px}.fli img{width:26px;height:26px;object-fit:contain}.fli b{min-width:24px}.fh{font-size:13px;color:var(--mute);font-weight:600}.fu{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.un{position:relative;display:grid;justify-items:center;gap:2px;width:72px;padding:8px 4px 6px;border-radius:10px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.un img{width:40px;height:40px;object-fit:contain}.un b{position:absolute;top:4px;right:6px;font-size:14px;background:var(--acc);color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 5px}.un small{font-size:12px;color:var(--mute);text-align:center;line-height:1.1}
 .div{grid-column:1/-1;font-size:22px;margin:14px 0 0;padding-top:14px;border-top:2px solid var(--line)}.tdiv{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--mute);margin:6px 0 -4px;font-family:Inter,system-ui,sans-serif}.div.first{margin-top:0;padding-top:0;border-top:0}
@@ -240,7 +240,8 @@ let GAME=[];
 function score(f,c){const i=(f.pc||[]).indexOf(c);return i<0?.05:W[i]}
 function assignCols(fs,cols,method){
   let best=null,bv=-1;const used=new Set(),cur=[];
-  const val=a=>method==='sum'?a.reduce((s,[f,c])=>s+score(f,c),0):method==='prod'?a.reduce((s,[f,c])=>s*score(f,c),1):Math.min(...a.map(([f,c])=>score(f,c)))*1000+a.reduce((s,[f,c])=>s+score(f,c),0);
+  const lex=a=>a.map(([f,c])=>score(f,c)).sort((x,y)=>x-y).reduce((v,x,i)=>v+Math.round(x*100)*Math.pow(101,a.length-1-i),0);
+  const val=a=>method==='sum'?a.reduce((s,[f,c])=>s+score(f,c),0)+lex(a)*1e-20:method==='prod'?a.reduce((s,[f,c])=>s*score(f,c),1):lex(a);
   (function dfs(k){if(k===fs.length){const v=val(cur);if(v>bv){bv=v;best=cur.slice()}return}
     for(const c of cols){if(used.has(c))continue;used.add(c);cur.push([fs[k],c]);dfs(k+1);cur.pop();used.delete(c)}})(0);
   return best||[]}
@@ -251,7 +252,9 @@ function drawCol(){
   const fs=GAME.map(k=>FBY[k]);let out='';
   if(fs.length>cols.length)out=`<p class="warn">There are only ${cols.length} colours${$('#cpok').checked?'':' without Prophecy of Kings'}. Deselect ${fs.length-cols.length} faction${fs.length-cols.length>1?'s':''}.</p>`;
   else if(fs.length){const by=new Map(assignCols(fs,cols,method));
-    out=fs.map(f=>{const c=by.get(f);const i=(f.pc||[]).indexOf(c);const what=!(f.pc||[]).length?'no colour preferences listed':i===0?'1st choice':i===1?'2nd choice':i===2?'3rd choice':i>2?`${i+1}th choice`:'none of its choices were free';
+    const sig=m=>assignCols(fs,cols,m).map(([f,c])=>f.fk+c).sort().join();const same=['sum','prod','min'].map(sig);const agree=same.every(x=>x===same[0]);
+    out+=`<p class="cnote">${agree?'All three methods give the same colours for this table — they only differ when several factions want the same colours.':'The methods disagree for this table — switch between them to compare.'}</p>`;
+    out+=fs.map(f=>{const c=by.get(f);const i=(f.pc||[]).indexOf(c);const what=!(f.pc||[]).length?'no colour preferences listed':i===0?'1st choice':i===1?'2nd choice':i===2?'3rd choice':i>2?`${i+1}th choice`:'none of its choices were free';
       return `<div class="as"><span class="sw" style="background:${PC[c]}"></span>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<div><b>${esc(f.n.replace(/^The /,''))} — ${esc(c)}</b><small>${what}</small><div class="dots" aria-label="Preferences">${(f.pc||[]).filter(p=>cols.includes(p)).map((p,j)=>`<i title="${j+1}. ${esc(p)}" style="background:${PC[p]}"></i>`).join('')}</div></div></div>`}).join('')+`<button id="colclr" type="button">Clear selection</button>`}
   else out='<p class="sub">No factions picked yet.</p>';
   $('#colr').innerHTML=out;
