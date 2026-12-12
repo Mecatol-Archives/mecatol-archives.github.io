@@ -1,6 +1,6 @@
 {
-  "name": "Imperial Archives",
-  "short_name": "Imperial Archives",
+  "name": "Rex Index",
+  "short_name": "Rex Index",
   "description": "Searchable Twilight Imperium 4 reference: factions, cards, techs, systems.",
   "start_url": "./",
   "scope": "./",
