@@ -176,7 +176,7 @@ const RI=(r,i)=>(r<10&&T['R'+r]?ic('R'+r,r+' resources'):`<i class="r">${r}</i>`
 function techIcon(x){if(x.t==='Technology'){const k=Object.keys(TECH).find(k=>(x.u||'').startsWith(k));if(k)return ic(k,k+' tech');if((x.u||'').startsWith('Unit upgrade'))return ic('Unit','Unit upgrade')}
   if(x.t==='Breakthrough'){const m=(x.u||'').match(/Synergy: (\w+) \/ (\w+)/);if(m)return `<span class="syi">${ic(m[1]+'L',m[1])}${ic(m[2]+'R',m[2])}</span>`}return ''}
 function subHtml(e,terms){let u=e.u||'';
-  if(e.t==='Technology'){const m=u.match(/^(.*)Prereqs: (.*)$/);if(m){const req=m[2]==='none'?'none':m[2].split(/(?<=[a-z]) (?=\d)/).map(p=>{const q=p.match(/(\d)× (\w+)/);return q?ic(q[2],q[2]).repeat(+q[1]):esc(p)}).join('');return `<div class="sub">${fmt(m[1],terms)}Prereqs: <span class="req">${req}</span></div>`}}
+  if(e.t==='Technology'){const m=u.match(/^(.*)Prereqs: (.*)$/);if(m){const req=m[2]==='none'?'none':m[2].split(/(?<=[a-z]) (?=\d)/).map(p=>{const q=p.match(/(\d)× (\w+)/);return q?ic(q[2],q[2]).repeat(+q[1]):esc(p)}).join('');return `<div class="sub">Prereqs: <span class="req">${req}</span></div>`}}
   if(e.t==='Breakthrough'){const m=u.match(/Synergy: (\w+) \/ (\w+)/);if(m)return `<div class="sub">Synergy: ${ic(m[1],m[1])} ${esc(m[1])} / ${ic(m[2],m[2])} ${esc(m[2])}</div>`}
   return u?`<div class="sub">${fmt(u,terms)}</div>`:''}
 function planetSub(p,terms){const bits=[];(p.tr||'').split(', ').filter(Boolean).forEach(t=>bits.push((T[t]?ic(t,t):'')+esc(t)));(p.sk||'').split(', ').filter(Boolean).forEach(t=>bits.push((T[t]?ic(t,t+' skip'):'')+esc(t)+' skip'));return bits.length?`<div class="sub pt">${bits.join(' · ')}</div>`:''}
