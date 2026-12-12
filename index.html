@@ -232,7 +232,7 @@ function score(e,terms){
   return s}
 
 const FORD=['Faction','Faction ability','Leader','Unit','Technology','Promissory note','Breakthrough','System'];
-function fo(e){const t=FORD.indexOf(e.t);return (e.hb?2e7:0)+(e.s==='TF'?1e7:0)+(t<0?99:t)*1e5+Math.max(0,SRC.indexOf(e.s))*1e4+(e._o%1e4)}
+function fo(e){const t=e.s==='Mon'?FORD.length:FORD.indexOf(e.t);return (e.hb?2e7:0)+(e.s==='TF'?1e7:0)+(t<0?99:t)*1e5+Math.max(0,SRC.indexOf(e.s))*1e4+(e._o%1e4)}
 const PC={Red:'#d7263d',Blue:'#2f6fd6',Green:'#2e9e4f',Yellow:'#f2c230',Purple:'#7d4bc2',Black:'#1f1f24',Orange:'#f07c1e',Pink:'#f06fa8'};
 const BASECOL=['Red','Blue','Green','Yellow','Purple','Black'];
 const W=[1,.8,.6,.45,.35,.25,.15,.1];
@@ -299,7 +299,7 @@ function fgrid(facs,attr,on){const groups={};facs.forEach(f=>{(groups[f.s]=group
 let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
   if(!st.q&&!(e.t==='Faction'&&st.f)){const g=st.f&&!st.t&&!st.s?(e.s==='TF'?'TF':e.hb?e.s:'MAIN'):e.s;if(g!==LASTS){h=g==='MAIN'?'':`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
-    if(st.f&&e.t!==LASTT){h+=`<h3 class="tdiv">${esc(PL(e.t))}</h3>`;LASTT=e.t}}
+    const tt=e.s==='Mon'?'Monument':e.t;if(st.f&&tt!==LASTT){h+=`<h3 class="tdiv">${esc(PL(tt))}</h3>`;LASTT=tt}}
   return h+card(e,terms)}).join('')}
 function draw(terms){
   SEEN.clear();
