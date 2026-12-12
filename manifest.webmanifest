@@ -1,6 +1,6 @@
 {
-  "name": "TI Repository",
-  "short_name": "TI Repo",
+  "name": "Imperial Archives",
+  "short_name": "Imperial Archives",
   "description": "Searchable Twilight Imperium 4 reference: factions, cards, techs, systems.",
   "start_url": "./",
   "scope": "./",
