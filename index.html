@@ -20,14 +20,12 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f1fa,#0d0b1f);--card:light-dark(#fff,#17142e);--ink:light-dark(#18142f,#ece9fb);--mute:light-dark(#5d5878,#a19cc0);--line:light-dark(#dcd7ee,#2a2650);--bgo:light-dark(rgba(243,241,250,.93),rgba(13,11,31,.9));--acc:light-dark(#c2185b,#ff5c93);--band:#0d0b1f;--gold:#f2c14e;--red:#e5484d;--blu:#3e8ef7;--grn:#30a46c;--yel:#e2b52b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-@font-face{font-family:"Orbitron";src:url(fonts/orbitron-700.woff2) format("woff2");font-weight:600 900;font-display:swap}
-@font-face{font-family:"Orbitron";src:url(fonts/orbitron-500.woff2) format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-400i.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-700.woff2) format("woff2");font-weight:700 900;font-display:swap}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h2,h3{font-family:Orbitron,Inter,sans-serif;letter-spacing:.02em}h3{line-height:1.05;margin:0}
+h1,h2,h2,h3{font-family:"Source Sans 3",Inter,sans-serif;letter-spacing:0}h3{line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -129,7 +127,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
 #more{display:block;margin:18px auto;padding:0 22px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
 .empty{padding:30px 0;color:var(--mute)}
 footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
-header h1{font-family:Orbitron,sans-serif;letter-spacing:.05em;background:linear-gradient(180deg,#ffec78 10%,#faaa28 50%,#e14614 80%,#aa140f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}header .sub{text-align:center;margin-top:2px;color:#f0a860;margin:-4px 0 8px;font-size:15px;opacity:.8;letter-spacing:.04em}footer a{color:var(--acc)}footer .cr{font-size:15px;margin:28px 0 6px;color:var(--fg,inherit)}footer .crl{margin:0 0 10px;padding-left:18px;line-height:1.5}footer .crl li{margin:3px 0}footer .disc{font-size:12px;opacity:.85}
+header h1{font-family:"Source Sans 3",Inter,sans-serif;font-weight:700;letter-spacing:.01em;background:linear-gradient(180deg,#ffec78 10%,#faaa28 50%,#e14614 80%,#aa140f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}header .sub{text-align:center;margin-top:2px;color:#f0a860;margin:-4px 0 8px;font-size:15px;opacity:.8;letter-spacing:.04em}footer a{color:var(--acc)}footer .cr{font-size:15px;margin:28px 0 6px;color:var(--fg,inherit)}footer .crl{margin:0 0 10px;padding-left:18px;line-height:1.5}footer .crl li{margin:3px 0}footer .disc{font-size:12px;opacity:.85}
 #load{padding:30px 0;color:var(--mute)}
 </style>
 <main>
