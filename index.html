@@ -246,7 +246,7 @@ function setup(){
   $('#q').placeholder=`Search ${vis.length.toLocaleString()} entries…`;
   $('#hbb').textContent=st.hb?'Homebrew on':'Enable homebrew';$('#hbb').setAttribute('aria-pressed',st.hb);
   hydrate()}
-function fgrid(facs,attr,on){const groups={};facs.forEach(f=>{(groups[f.s]=groups[f.s]||[]).push(f)});
+function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(groups[f.s]=groups[f.s]||[]).push(f)});
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
 let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
