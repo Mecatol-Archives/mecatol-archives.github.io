@@ -207,6 +207,8 @@ function score(e,terms){
   if(n===terms.join(' '))s+=200;
   return s}
 
+const FORD=['Faction','Faction ability','Leader','Unit','Technology','Promissory note','Breakthrough','System'];
+function fo(e){const t=FORD.indexOf(e.t);return (e.hb?2e7:0)+(e.s==='TF'?1e7:0)+(t<0?99:t)*1e5+Math.max(0,SRC.indexOf(e.s))*1e4+(e._o%1e4)}
 function run(){
   const terms=st.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const phrase=st.q.toLowerCase().trim();
@@ -219,6 +221,7 @@ function run(){
     if(terms.length){sc=score(e,terms);if(sc<0)continue;if(terms.length>1&&e._all.includes(phrase))sc+=30}
     list.push([sc,e])}
   if(terms.length)list.sort((a,b)=>b[0]-a[0]||a[1]._o-b[1]._o);
+  else if(st.f&&!st.t&&!st.s)list.sort((a,b)=>fo(a[1])-fo(b[1]));
   else list.sort((a,b)=>a[1]._o-b[1]._o);
   shown=60;draw(terms)}
 
@@ -247,7 +250,7 @@ function fgrid(facs,attr){const groups={};facs.forEach(f=>{(groups[f.s]=groups[f
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn" ${attr(f)}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
 let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
-  if(!st.q&&!(e.t==='Faction'&&st.f)){const g=e.s;if(g!==LASTS){h=`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
+  if(!st.q&&!(e.t==='Faction'&&st.f)){const g=st.f&&!st.t&&!st.s?(e.s==='TF'?'TF':e.hb?e.s:'MAIN'):e.s;if(g!==LASTS){h=g==='MAIN'?'':`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
     if(st.f&&e.t!==LASTT){h+=`<h3 class="tdiv">${esc(PL(e.t))}</h3>`;LASTT=e.t}}
   return h+card(e,terms)}).join('')}
 function draw(terms){
