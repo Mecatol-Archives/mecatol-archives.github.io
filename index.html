@@ -78,7 +78,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 40px}
 .c .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
 .tag{padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--tc,#888) 18%,transparent);color:var(--ink);font-weight:600}
 .src{padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
-.fac{background:none;border:0;padding:2px 0;color:var(--acc);cursor:pointer;font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.fac{background:none;border:0;padding:2px 0;color:light-dark(#5e4f96,#b3a3e6);cursor:pointer;font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .c h3{font-size:21px;margin:8px 0 2px;font-weight:700}
 .c .sub{color:var(--mute);font-size:14px}
 .st{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
@@ -141,7 +141,7 @@ footer a{color:var(--acc)}
 <script src="icons.js"></script>
 <script>
 {
-const TC0={'Faction':'#ff5c93','Faction ability':'#ff5c93','Leader':'#b78cff','Unit':'#8f9bb3','Technology':'#3e8ef7','TF ability':'#7c66dc','Breakthrough':'#00b5ad','Promissory note':'#f08c3a','Action card':'#e5484d','Agenda':'#3e8ef7','Public objective':'#f2c14e','Secret objective':'#e5484d','Exploration':'#30a46c','Relic':'#f2c14e','Strategy card':'#ff8c5c','Galactic event':'#00b5ad','Plot':'#7c66dc','Rule':'#8f9bb3','System':'#30a46c'};
+const TC0={'Faction':'#7f6fb0','Faction ability':'#7f6fb0','Leader':'#9b86c9','Unit':'#8f9bb3','Technology':'#3e8ef7','TF ability':'#7c66dc','Breakthrough':'#00b5ad','Promissory note':'#b98a62','Action card':'#e5484d','Agenda':'#3e8ef7','Public objective':'#f2c14e','Secret objective':'#e5484d','Exploration':'#30a46c','Relic':'#f2c14e','Strategy card':'#ff8c5c','Galactic event':'#00b5ad','Plot':'#7c66dc','Rule':'#8f9bb3','System':'#9a8f80'};
 const TECH={Propulsion:'#3e8ef7',Biotic:'#30a46c',Cybernetic:'#e2b52b',Warfare:'#e5484d'};
 const TC=Object.fromEntries(Object.entries(TC0).filter(([k])=>k!=='Rule'));const TYPES=Object.keys(TC);
 const PL=t=>t.endsWith('y')?t.slice(0,-1)+'ies':t+'s';
