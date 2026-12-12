@@ -149,7 +149,7 @@ const SRC=['Base','PoK','TE','TF','DS','US','BR','Mon'];const HBS=['DS','US','BR
 const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twilight's Fall (TE mode)",DS:'Discordant Stars (homebrew)',US:'Uncharted Space (homebrew)',BR:'Blue Reverie (homebrew)',Mon:'Monuments+ (homebrew)'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let ALL=[],FN={},BY={},shown=60,list=[];
+let FCOL={},ALL=[],FN={},BY={},shown=60,list=[];
 const st={q:'',t:'',s:'',f:'',hb:false};
 try{localStorage.removeItem('ti4s')}catch(e){}
 const BC={};
@@ -192,7 +192,7 @@ function planetSub(p,terms){const bits=[];(p.tr||'').split(', ').filter(Boolean)
 const TORD=['Propulsion','Biotic','Cybernetic','Warfare'];
 function tord(x){const i=TORD.findIndex(k=>(x.u||'').startsWith(k));return i<0?9:i}
 function card(e,terms){
-  let col=TC[e.t];const sy=syn(e);
+  let col=TC[e.t];const FAM=new Set(['Faction','Faction ability','Leader','Unit','Promissory note','System']);const fcl=FCOL[e.fk||e.f];if(fcl&&FAM.has(e.t))col=fcl;const sy=syn(e);
   if(e.t==='Technology'){for(const k in TECH)if((e.u||'').startsWith(k))col=TECH[k]}
   const fac=e.f?`<button class="fac" data-f="${esc(e.f)}">${esc(FN[e.f]||e.f)}</button>`:'';
   const stats=e.st?`<div class="st">${Object.entries(e.st).map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div>`:'';
@@ -259,7 +259,7 @@ function setup(){
   $('#hbb').textContent=st.hb?'Homebrew on':'Enable homebrew';$('#hbb').setAttribute('aria-pressed',st.hb);
   hydrate()}
 function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(groups[f.s]=groups[f.s]||[]).push(f)});
-  return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
+  return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}${FCOL[f.fk]?` style="border-left:5px solid ${FCOL[f.fk]}"`:''}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
 let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
   if(!st.q&&!(e.t==='Faction'&&st.f)){const FF=st.f?ALL.find(x=>x.fk===st.f):null;const g=COMB.has(st.t)&&!st.f&&!st.s?(e.s==='TF'?'TF':e.hb?e.s:'MAIN'):st.f&&!st.t&&!st.s?(e.s==='Mon'&&LASTS!==null?LASTS:e.s==='TF'?'TF':e.hb?(FF&&FF.hb?FF.s:e.s):'MAIN'):e.s;if(g!==LASTS){h=g==='MAIN'?'':`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
@@ -307,7 +307,7 @@ $('#more').addEventListener('click',more);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&FN[h]&&h!==st.f)fac(h)});
 
 fetch('data.json').then(r=>r.json()).then(d=>{
-  ALL=d.items;FN=d.factions;ALL.forEach(e=>{if(e.t==='Faction')FBY[e.fk]=e});
+  ALL=d.items;FN=d.factions;FCOL=d.fcol||{};ALL.forEach(e=>{if(e.t==='Faction')FBY[e.fk]=e});
   ALL.forEach((e,i)=>{BY[e.id]=e;e._n=e.n.toLowerCase();e._x=(e.x||'').toLowerCase();
     e._all=[e.n,e.t,e.u,e.x,e.no,e.fs?e.fs.n+' '+(e.fs.x||''):'',e.f?FN[e.f]:'',e.s,SRCN[e.s],e.cx||'',e.cx?'codex':'',...(e.pl||[]).map(p=>[p.n,p.tr,p.sk,p.lg,p.lg?'legendary':''].join(' '))].join(' \n ').toLowerCase().replace(/\*/g,'');
     e._o=(e.t==='Faction'?-1e8:0)+(e.hb?1e7:0)+Math.max(0,SRC.indexOf(e.s))*1e6+TYPES.indexOf(e.t)*1e4+i});
