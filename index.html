@@ -196,7 +196,7 @@ function card(e,terms){
   (e.pl||[]).forEach(p=>{if(p.fl)lore.push(`<p class="fl">${e.pl.length>1?`<b>${esc(p.n)}:</b> `:''}${esc(p.fl)}</p>`)});
   const fl=lore.length?`<details><summary>Lore</summary>${lore.join('')}</details>`:'';
   const pls=e.pl&&e.pl.length?`<div class="pls">${e.pl.map(p=>`<div class="pr"><div class="pn"><b>${fmt(p.n,terms)}</b><span class="ri" title="Resources / Influence">${RI(p.r,p.i)}</span></div>${planetSub(p,terms)}${p.lg?`<p class="tx">${ic('Legendary','Legendary')}<span class="kw">LEGENDARY</span> — ${fmt(p.lg,terms)}</p>`:''}</div>`).join('')}</div>`:'';
-  return `<article class="c${e.t==='Faction'?' fa':''}${sy?' sy':''}" id="c-${esc(e.id)}" style="--tc:${col}${sy?`;--s1:${sy[0]};--s2:${sy[1]}`:''}"><div class="top"><span class="tag"${tcol(e)?` style="--tc:${tcol(e)}"`:''}>${techIcon(e)?`<span class="tagi">${techIcon(e)}</span>`:''}${esc(e.t==='Technology'&&tcol(e)?(Object.keys(TECH).find(k=>TECH[k]===tcol(e)))+' tech':e.t)}</span><span class="src" title="${esc(SRCN[e.s])}">${esc(e.s)}${e.cx?' · '+esc(e.cx):''}</span>${fac}</div>${e.im?`<button class="pic" data-im="${esc(e.im)}" aria-label="Enlarge picture of ${esc(e.n)}"><img data-b="${esc(e.im)}" alt=""></button>`:''}<h3>${fmt(e.n,terms)}</h3>${subHtml(e,terms)}${stats}${pls}${e.sf&&e.sf.length?`<p class="tx">${fmt(e.x.split('\n').filter(l=>!l.startsWith('Starting fleet')).join('\n'),terms)}</p><div class="fleet"><span class="fh">Starting fleet</span><ul class="fli">${e.sf.map(([u,n])=>`<li><img src="${UICON[u]||''}" alt=""><b>${n}×</b> ${esc(u)}</li>`).join('')}</ul></div>`:(e.x?`<p class="tx">${fmt(e.x,terms)}</p>`:'')}${e.no?`<p class="no"><b>Ruling note:</b> ${fmt(e.no,terms)}</p>`:''}${links}${fl}</article>`}
+  return `<article class="c${e.t==='Faction'?' fa':''}${sy?' sy':''}" id="c-${esc(e.id)}" style="--tc:${col}${sy?`;--s1:${sy[0]};--s2:${sy[1]}`:''}"><div class="top"><span class="tag"${tcol(e)?` style="--tc:${tcol(e)}"`:''}>${techIcon(e)?`<span class="tagi">${techIcon(e)}</span>`:''}${esc(e.t==='Technology'&&tcol(e)?(Object.keys(TECH).find(k=>TECH[k]===tcol(e)))+' tech':e.s==='Mon'&&e.t==='Unit'?'Monument':e.t)}</span><span class="src" title="${esc(SRCN[e.s])}">${esc(e.s)}${e.cx?' · '+esc(e.cx):''}</span>${fac}</div>${e.im?`<button class="pic" data-im="${esc(e.im)}" aria-label="Enlarge picture of ${esc(e.n)}"><img data-b="${esc(e.im)}" alt=""></button>`:''}<h3>${fmt(e.n,terms)}</h3>${subHtml(e,terms)}${stats}${pls}${e.sf&&e.sf.length?`<p class="tx">${fmt(e.x.split('\n').filter(l=>!l.startsWith('Starting fleet')).join('\n'),terms)}</p><div class="fleet"><span class="fh">Starting fleet</span><ul class="fli">${e.sf.map(([u,n])=>`<li><img src="${UICON[u]||''}" alt=""><b>${n}×</b> ${esc(u)}</li>`).join('')}</ul></div>`:(e.x?`<p class="tx">${fmt(e.x,terms)}</p>`:'')}${e.no?`<p class="no"><b>Ruling note:</b> ${fmt(e.no,terms)}</p>`:''}${links}${fl}</article>`}
 
 function score(e,terms){
   let s=0;const n=e._n;
@@ -208,7 +208,7 @@ function score(e,terms){
   return s}
 
 const FORD=['Faction','Faction ability','Leader','Unit','Technology','Promissory note','Breakthrough','System'];
-function fo(e){const t=e.s==='Mon'?FORD.length:FORD.indexOf(e.t);return (e.hb?2e7:0)+(e.s==='TF'?1e7:0)+(t<0?99:t)*1e5+Math.max(0,SRC.indexOf(e.s))*1e4+(e._o%1e4)}
+function fo(e){const t=e.s==='Mon'?FORD.length:FORD.indexOf(e.t);const fh=e.s==='Mon'?!!(ALL.find(x=>x.fk===e.f)||{}).hb:e.hb;return (fh?2e7:0)+(e.s==='Mon'?5e6:0)+(e.s==='TF'?1e7:0)+(t<0?99:t)*1e5+Math.max(0,SRC.indexOf(e.s))*1e4+(e._o%1e4)}
 function run(){
   const terms=st.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const phrase=st.q.toLowerCase().trim();
@@ -250,8 +250,8 @@ function fgrid(facs,attr,on){const groups={};facs.forEach(f=>{(groups[f.s]=group
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
 let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
-  if(!st.q&&!(e.t==='Faction'&&st.f)){const g=st.f&&!st.t&&!st.s?(e.s==='TF'?'TF':e.hb?e.s:'MAIN'):e.s;if(g!==LASTS){h=g==='MAIN'?'':`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
-    const tt=e.s==='Mon'?'Monument':e.t;if(st.f&&tt!==LASTT){h+=`<h3 class="tdiv">${esc(PL(tt))}</h3>`;LASTT=tt}}
+  if(!st.q&&!(e.t==='Faction'&&st.f)){const FF=st.f?ALL.find(x=>x.fk===st.f):null;const g=st.f&&!st.t&&!st.s?(e.s==='Mon'&&LASTS!==null?LASTS:e.s==='TF'?'TF':e.hb?(FF&&FF.hb?FF.s:e.s):'MAIN'):e.s;if(g!==LASTS){h=g==='MAIN'?'':`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
+    const tt=e.s==='Mon'?'Monument':e.t;const one=e.s==='Mon';if(st.f&&tt!==LASTT){h+=`<h3 class="tdiv">${esc(one?'Monument':PL(tt))}</h3>`;LASTT=tt}}
   return h+card(e,terms)}).join('')}
 function draw(terms){
   SEEN.clear();
