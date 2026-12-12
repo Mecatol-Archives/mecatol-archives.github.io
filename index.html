@@ -119,7 +119,6 @@ footer a{color:var(--acc)}
 <div id="load">Loading card data…</div>
 <div id="home" hidden>
 <div class="sect"><h2>Factions</h2><div id="facs"></div></div>
-<div class="sect"><h2>Browse by type</h2><div class="tgrid" id="types"></div></div>
 </div>
 <button id="back" type="button" hidden></button>
 <div id="res"></div>
@@ -242,7 +241,6 @@ function setup(){
   const facs=visFacs();
   $('#ff').innerHTML='<option value="">All factions</option>'+facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).map(f=>`<option value="${esc(f.fk)}">${esc(f.n.replace(/^The /,''))}</option>`).join('');
   $('#facs').innerHTML=fgrid(facs,f=>`data-f="${esc(f.fk)}"`);
-  $('#types').innerHTML=TYPES.filter(t=>tc[t]).map(t=>`<button class="tbtn" data-t="${esc(t)}">${esc(t)}<b>${tc[t]||0}</b></button>`).join('');
   $('#q').placeholder=`Search ${vis.length.toLocaleString()} entries…`;
   $('#hbb').textContent=st.hb?'Homebrew on':'Enable homebrew';$('#hbb').setAttribute('aria-pressed',st.hb);
   hydrate()}
