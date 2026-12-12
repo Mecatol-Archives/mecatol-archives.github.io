@@ -31,7 +31,7 @@ header p{margin:8px 0 0;color:#c9c4e8;max-width:62ch}
 #q::placeholder{color:#8f89b8}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row select,.row button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #3b3670;background:#1d1940;color:#fff}
-.row select{flex:1 1 140px}
+.row select{flex:1 1 140px;padding-right:30px;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9c4e8' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 #count{color:#a9a3d3;font-size:14px}
 </style>
 <header>
@@ -236,7 +236,7 @@ function visFacs(){return ALL.filter(e=>e.t==='Faction'&&(st.hb||!e.hb))}
 function setup(){
   const vis=ALL.filter(e=>st.hb||!e.hb);
   const tc={};vis.forEach(e=>tc[e.t]=(tc[e.t]||0)+1);
-  $('#ft').innerHTML='<option value="">All types</option>'+TYPES.map(t=>`<option value="${esc(t)}">${esc(t)} (${tc[t]||0})</option>`).join('');
+  $('#ft').innerHTML='<option value="">All types</option>'+TYPES.map(t=>`<option value="${esc(t)}">${esc(PL(t))}</option>`).join('');
   $('#fs').innerHTML='<option value="">All expansions</option>'+SRC.filter(s=>st.hb||!HBS.includes(s)).map(s=>`<option value="${esc(s)}">${esc(SRCN[s])}</option>`).join('');
   const facs=visFacs();
   $('#ff').innerHTML='<option value="">All factions</option>'+facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).map(f=>`<option value="${esc(f.fk)}">${esc(f.n.replace(/^The /,''))}</option>`).join('');
