@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f1fa,#0d0b1f);--card:light-dark(#fff,#17142e);--ink:light-dark(#18142f,#ece9fb);--mute:light-dark(#5d5878,#a19cc0);--line:light-dark(#dcd7ee,#2a2650);--acc:light-dark(#c2185b,#ff5c93);--band:#0d0b1f;--gold:#f2c14e;--red:#e5484d;--blu:#3e8ef7;--grn:#30a46c;--yel:#e2b52b}
+:root{color-scheme:light dark;--bg:light-dark(#f3f1fa,#0d0b1f);--card:light-dark(#fff,#17142e);--ink:light-dark(#18142f,#ece9fb);--mute:light-dark(#5d5878,#a19cc0);--line:light-dark(#dcd7ee,#2a2650);--bgo:light-dark(rgba(243,241,250,.93),rgba(13,11,31,.9));--acc:light-dark(#c2185b,#ff5c93);--band:#0d0b1f;--gold:#f2c14e;--red:#e5484d;--blu:#3e8ef7;--grn:#30a46c;--yel:#e2b52b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:linear-gradient(var(--bgo),var(--bgo)),url(bg.jpg) center top/cover fixed var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Oxanium,Inter,sans-serif;line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -20,7 +20,7 @@ button,input,select{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-header{background:var(--band);color:#fff;padding:28px 16px 18px;position:relative;overflow:hidden}
+header{background:linear-gradient(180deg,rgba(13,11,31,.3),rgba(13,11,31,.88)),url(bg.jpg) center 40%/cover var(--band);color:#fff;padding:44px 16px 26px;position:relative;overflow:hidden}
 header .in{max-width:1240px;margin:auto;position:relative}
 header svg.stars{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
 header h1{font-size:clamp(32px,6vw,52px);font-weight:700}
