@@ -208,6 +208,7 @@ function score(e,terms){
 
 const FORD=['Faction','Faction ability','Leader','Unit','Technology','Promissory note','Breakthrough','System'];
 function fo(e){const t=e.s==='Mon'?FORD.length:FORD.indexOf(e.t);const fh=e.s==='Mon'?!!(ALL.find(x=>x.fk===e.f)||{}).hb:e.hb;return (fh?2e7:0)+(e.s==='Mon'?5e6:0)+(e.s==='TF'?1e7:0)+(t<0?99:t)*1e5+Math.max(0,SRC.indexOf(e.s))*1e4+(e._o%1e4)}
+const COMB=new Set(['Strategy card','Exploration']);
 function run(){
   const terms=st.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const phrase=st.q.toLowerCase().trim();
@@ -221,7 +222,7 @@ function run(){
     list.push([sc,e])}
   if(terms.length)list.sort((a,b)=>b[0]-a[0]||a[1]._o-b[1]._o);
   else if(st.f&&!st.t&&!st.s)list.sort((a,b)=>fo(a[1])-fo(b[1]));
-  else if(st.t==='Strategy card'&&!st.s){const k=e=>(e.hb?2:e.s==='TF'?1:0);list.sort((a,b)=>k(a[1])-k(b[1])||a[1].n.localeCompare(b[1].n,undefined,{numeric:true}))}
+  else if(COMB.has(st.t)&&!st.s&&!st.f){const k=e=>(e.hb?2:e.s==='TF'?1:0);const dk=e=>st.t==='Exploration'?['cultural','hazardous','industrial','frontier'].findIndex(x=>(e.u||'').toLowerCase().startsWith(x)):0;list.sort((a,b)=>k(a[1])-k(b[1])||(a[1].hb?a[1].s.localeCompare(b[1].s):0)||dk(a[1])-dk(b[1])||a[1].n.localeCompare(b[1].n,undefined,{numeric:true}))}
   else list.sort((a,b)=>a[1]._o-b[1]._o);
   shown=60;draw(terms)}
 
@@ -249,8 +250,8 @@ function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replac
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
 let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
-  if(!st.q&&!(e.t==='Faction'&&st.f)){const FF=st.f?ALL.find(x=>x.fk===st.f):null;const g=st.t==='Strategy card'&&!st.f&&!st.s?(e.s==='TF'?'TF':e.hb?e.s:'MAIN'):st.f&&!st.t&&!st.s?(e.s==='Mon'&&LASTS!==null?LASTS:e.s==='TF'?'TF':e.hb?(FF&&FF.hb?FF.s:e.s):'MAIN'):e.s;if(g!==LASTS){h=g==='MAIN'?'':`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
-    const tt=e.s==='Mon'?'Monument':e.t;const one=e.s==='Mon';if(st.f&&tt!==LASTT){h+=`<h3 class="tdiv">${esc(one?'Monument':PL(tt))}</h3>`;LASTT=tt}}
+  if(!st.q&&!(e.t==='Faction'&&st.f)){const FF=st.f?ALL.find(x=>x.fk===st.f):null;const g=COMB.has(st.t)&&!st.f&&!st.s?(e.s==='TF'?'TF':e.hb?e.s:'MAIN'):st.f&&!st.t&&!st.s?(e.s==='Mon'&&LASTS!==null?LASTS:e.s==='TF'?'TF':e.hb?(FF&&FF.hb?FF.s:e.s):'MAIN'):e.s;if(g!==LASTS){h=g==='MAIN'?'':`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
+    const tt=e.s==='Mon'?'Monument':e.t;const one=e.s==='Mon';if(st.t==='Exploration'&&!st.f&&!st.s){const dn=((e.u||'').split(' deck')[0]||'').toLowerCase();if(dn!==LASTT){h+=`<h3 class="tdiv">${esc(dn.charAt(0).toUpperCase()+dn.slice(1))}</h3>`;LASTT=dn}}if(st.f&&tt!==LASTT){h+=`<h3 class="tdiv">${esc(one?'Monument':PL(tt))}</h3>`;LASTT=tt}}
   return h+card(e,terms)}).join('')}
 function draw(terms){
   SEEN.clear();
