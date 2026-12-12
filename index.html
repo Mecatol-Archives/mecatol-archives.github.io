@@ -85,7 +85,7 @@ main{max-width:1240px;margin:auto;padding:18px 16px 40px}
 .tag{padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--tc,#888) 18%,transparent);color:var(--ink);font-weight:600}
 .src{padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
 .fac{background:none;border:0;padding:2px 0;color:light-dark(#5e4f96,#b3a3e6);cursor:pointer;font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
-.c h3{font-size:21px;margin:8px 0 2px;font-weight:700}
+.c h3{font-size:21px;margin:8px 0 2px;font-weight:700;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}.pb{display:block;height:.4em}
 .c .sub{color:var(--mute);font-size:14px}
 .st{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .st span{font-size:13px;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -108,7 +108,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
 .lk button.tc{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border-left:5px solid var(--c)}
 .lk button.syn{border-left-color:var(--c);border-right:5px solid var(--c2);border-top-color:var(--c);border-bottom-color:var(--c2);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,transparent),color-mix(in srgb,var(--c2) 16%,transparent))}
 .pic{float:right;margin:4px 0 8px 12px;padding:0;border:0;background:none;cursor:zoom-in;width:116px}
-.pic img{width:100%;height:auto;max-height:170px;object-fit:contain;border-radius:8px;display:block}
+@media (max-width:420px){.pic{width:96px;margin-left:10px}.c h3.lw{font-size:18px}}.pic img{width:100%;height:auto;max-height:170px;object-fit:contain;border-radius:8px;display:block}
 .c::after{content:"";display:block;clear:both}
 #lb[hidden]{display:none}#lb{position:fixed;inset:0;z-index:20;background:rgba(5,4,15,.88);display:grid;place-items:center;padding:16px;border:0;width:100%;cursor:zoom-out}
 #lb img{max-width:min(560px,100%);max-height:88vh;object-fit:contain;border-radius:10px}
@@ -182,7 +182,7 @@ function fmt(t,terms){
   h=h.replace(/\*\*\*(.+?)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'$1').replace(/(^|\s)\*([^*\n]+)\*/g,'$1<i>$2</i>');
   h=h.replace(/^&gt;\s*/gm,'').replace(/^\s*-\s+/gm,'• ');
   h=h.replace(/\b([A-Z][A-Z\-']{2,}(?: [A-Z][A-Z\-']{1,})*:?)/g,'<span class="kw">$1</span>');
-  h=h.replace(/\n/g,'<br>');
+  h=h.replace(/\n+/g,'<span class="pb"></span>');
   if(terms&&terms.length){const re=new RegExp('('+terms.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');h=h.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:p.replace(re,'<mark>$1</mark>')).join('')}
   return h}
 
@@ -217,7 +217,7 @@ function card(e,terms){
   (e.pl||[]).forEach(p=>{if(p.fl)lore.push(`<p class="fl">${e.pl.length>1?`<b>${esc(p.n)}:</b> `:''}${esc(p.fl)}</p>`)});
   const fl=lore.length?`<details><summary>Lore</summary>${lore.join('')}</details>`:'';
   const pls=e.pl&&e.pl.length?`<div class="pls">${e.pl.map(p=>`<div class="pr"><div class="pn"><b>${fmt(p.n,terms)}</b><span class="ri" title="Resources / Influence">${RI(p.r,p.i)}</span></div>${planetSub(p,terms)}${p.lg?`<p class="tx">${ic('Legendary','Legendary')}<span class="kw">LEGENDARY</span> — ${fmt(p.lg,terms)}</p>`:''}</div>`).join('')}</div>`:'';
-  return `<article class="c${e.t==='Faction'?' fa':''}${sy?' sy':''}" id="c-${esc(e.id)}" style="--tc:${col}${sy?`;--s1:${sy[0]};--s2:${sy[1]}`:''}"><div class="top"><span class="tag"${tcol(e)?` style="--tc:${tcol(e)}"`:''}>${techIcon(e)?`<span class="tagi">${techIcon(e)}</span>`:''}${esc(e.t==='Technology'&&tcol(e)?(Object.keys(TECH).find(k=>TECH[k]===tcol(e)))+' tech':e.s==='Mon'&&e.t==='Unit'?'Monument':e.t)}</span><span class="src" title="${esc(SRCN[e.s])}">${esc(e.s)}${e.cx?' · '+esc(e.cx):''}</span>${fac}</div>${e.im?`<button class="pic" data-im="${esc(e.im)}" aria-label="Enlarge picture of ${esc(e.n)}"><img data-b="${esc(e.im)}" alt=""></button>`:''}<h3>${fmt(e.n,terms)}</h3>${subHtml(e,terms)}${stats}${pls}${e.sf&&e.sf.length?`<p class="tx">${fmt(e.x.split('\n').filter(l=>!l.startsWith('Starting fleet')).join('\n'),terms)}</p><div class="fleet"><span class="fh">Starting fleet</span><ul class="fli">${e.sf.map(([u,n])=>`<li><img src="${UICON[u]||''}" alt=""><b>${n}×</b> ${esc(u)}</li>`).join('')}</ul></div>`:(e.x?`<p class="tx">${fmt(e.x,terms)}</p>`:'')}${e.fs?`<div class="fs">${e.fs.im?`<button class="pic" data-im="${esc(e.fs.im)}" aria-label="Enlarge picture of ${esc(e.fs.n)}"><img data-b="${esc(e.fs.im)}" alt=""></button>`:''}<div class="fsh">Flip side</div><b class="fsn">${esc(e.fs.n)}</b>${e.fs.u?` <span class="sub">${esc(e.fs.u)}</span>`:''}${e.fs.st?`<div class="st">${Object.entries(e.fs.st).map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div>`:''}${e.fs.x?`<p class="tx">${fmt(e.fs.x,terms)}</p>`:''}</div>`:''}${e.no?`<p class="no"><b>Ruling note:</b> ${fmt(e.no,terms)}</p>`:''}${links}${fl}</article>`}
+  return `<article class="c${e.t==='Faction'?' fa':''}${sy?' sy':''}" id="c-${esc(e.id)}" style="--tc:${col}${sy?`;--s1:${sy[0]};--s2:${sy[1]}`:''}"><div class="top"><span class="tag"${tcol(e)?` style="--tc:${tcol(e)}"`:''}>${techIcon(e)?`<span class="tagi">${techIcon(e)}</span>`:''}${esc(e.t==='Technology'&&tcol(e)?(Object.keys(TECH).find(k=>TECH[k]===tcol(e)))+' tech':e.s==='Mon'&&e.t==='Unit'?'Monument':e.t)}</span><span class="src" title="${esc(SRCN[e.s])}">${esc(e.s)}${e.cx?' · '+esc(e.cx):''}</span>${fac}</div>${e.im?`<button class="pic" data-im="${esc(e.im)}" aria-label="Enlarge picture of ${esc(e.n)}"><img data-b="${esc(e.im)}" alt=""></button>`:''}<h3${Math.max(...e.n.split(/[\s\-\/]+/).map(w=>w.length))>=13?' class="lw"':''}>${fmt(e.n,terms)}</h3>${subHtml(e,terms)}${stats}${pls}${e.sf&&e.sf.length?`<p class="tx">${fmt(e.x.split('\n').filter(l=>!l.startsWith('Starting fleet')).join('\n'),terms)}</p><div class="fleet"><span class="fh">Starting fleet</span><ul class="fli">${e.sf.map(([u,n])=>`<li><img src="${UICON[u]||''}" alt=""><b>${n}×</b> ${esc(u)}</li>`).join('')}</ul></div>`:(e.x?`<p class="tx">${fmt(e.x,terms)}</p>`:'')}${e.fs?`<div class="fs">${e.fs.im?`<button class="pic" data-im="${esc(e.fs.im)}" aria-label="Enlarge picture of ${esc(e.fs.n)}"><img data-b="${esc(e.fs.im)}" alt=""></button>`:''}<div class="fsh">Flip side</div><b class="fsn">${esc(e.fs.n)}</b>${e.fs.u?` <span class="sub">${esc(e.fs.u)}</span>`:''}${e.fs.st?`<div class="st">${Object.entries(e.fs.st).map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div>`:''}${e.fs.x?`<p class="tx">${fmt(e.fs.x,terms)}</p>`:''}</div>`:''}${e.no?`<p class="no"><b>Ruling note:</b> ${fmt(e.no,terms)}</p>`:''}${links}${fl}</article>`}
 
 function score(e,terms){
   let s=0;const n=e._n;
