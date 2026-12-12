@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d0b1f">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -121,7 +122,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
 #more{display:block;margin:18px auto;padding:0 22px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
 .empty{padding:30px 0;color:var(--mute)}
 footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
-footer a{color:var(--acc)}
+footer a{color:var(--acc)}footer .cr{font-size:15px;margin:28px 0 6px;color:var(--fg,inherit)}footer .crl{margin:0 0 10px;padding-left:18px;line-height:1.5}footer .crl li{margin:3px 0}footer .disc{font-size:12px;opacity:.85}
 #load{padding:30px 0;color:var(--mute)}
 </style>
 <main>
@@ -135,7 +136,14 @@ footer a{color:var(--acc)}
 <button id="lb" type="button" hidden aria-label="Close picture"><img alt=""></button>
 </main>
 <footer>
-<p>Card text, card pictures and map tiles come from the open-source <a href="https://github.com/AsyncTI4/TI4_map_generator_bot">AsyncTI4 project</a>. Card content © Fantasy Flight Games. Codex cards are listed under Thunder's Edge, which reprints them, and tagged with their Codex. The official cards follow the current Thunder's Edge + Prophecy of Kings decks, so replaced versions are left out. Pictures of action cards, agendas, objectives, explorations, promissory notes and some relics come from the open-source <a href="https://github.com/Lonwyr/TI4-TTPG">TI4 Tabletop Playground project</a>; a few Thunder's Edge cards have no picture yet. The Living Rules Reference isn't included; for full rules wording see the <a href="https://twilight-imperium.fandom.com/wiki/Official_Rules">wiki</a>.</p>
+<h2 class="cr">Credits</h2>
+<ul class="crl">
+<li><b>Card text, rules data, map tiles and faction art:</b> <a href="https://github.com/AsyncTI4/TI4_map_generator_bot">AsyncTI4</a>, the open-source Twilight Imperium Discord project, and its contributors.</li>
+<li><b>Card pictures</b> (action cards, agendas, objectives, explorations, promissory notes, some relics): the open-source Tabletop Playground mods by <a href="https://github.com/Lonwyr/TI4-TTPG">Lonwyr</a> and <a href="https://github.com/TI4-Online/TI4-TTPG">TI4-Online</a>.</li>
+<li><b>Homebrew:</b> Discordant Stars, Uncharted Space, Blue Reverie and Monuments+ belong to their community creators; the data comes via AsyncTI4.</li>
+<li><b>Rules wording:</b> see the <a href="https://twilight-imperium.fandom.com/wiki/Official_Rules">Twilight Imperium wiki</a>.</li>
+</ul>
+<p class="disc">Twilight Imperium and all card text and art © Fantasy Flight Games. This is an unofficial fan reference, not affiliated with or endorsed by Fantasy Flight Games. Codex cards are listed under Thunder's Edge, which reprints them; replaced card versions are left out, and a few Thunder's Edge cards have no picture yet.</p>
 </footer>
 
 <script src="icons.js"></script>
