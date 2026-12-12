@@ -161,8 +161,8 @@ const TC={'Faction':'#ff5c93','Faction ability':'#ff5c93','Leader':'#b78cff','Un
 const TECH={Propulsion:'#3e8ef7',Biotic:'#30a46c',Cybernetic:'#e2b52b',Warfare:'#e5484d'};
 const TYPES=Object.keys(TC);
 const PL=t=>t.endsWith('y')?t.slice(0,-1)+'ies':t+'s';
-const SRC=['Base','PoK','TE','TF','DS','US','Mon'];const HBS=['DS','US','Mon'];
-const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twilight's Fall (TE mode)",DS:'Discordant Stars (homebrew)',US:'Uncharted Space (homebrew)',Mon:'Monuments+ (homebrew)'};
+const SRC=['Base','PoK','TE','TF','DS','US','BR','Mon'];const HBS=['DS','US','BR','Mon'];
+const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twilight's Fall (TE mode)",DS:'Discordant Stars (homebrew)',US:'Uncharted Space (homebrew)',BR:'Blue Reverie (homebrew)',Mon:'Monuments+ (homebrew)'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let ALL=[],FN={},BY={},shown=60,list=[];
