@@ -188,7 +188,7 @@ function fmt(t,terms){
   h=h.replace(/\*\*\*(.+?)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'$1').replace(/(^|\s)\*([^*\n]+)\*/g,'$1<i>$2</i>');
   h=h.replace(/^&gt;\s*/gm,'').replace(/^\s*-\s+/gm,'• ');
   h=h.replace(/\b([A-Z][A-Z\-']{2,}(?: [A-Z][A-Z\-']{1,})*:?)/g,'<span class="kw">$1</span>');
-  if(terms!==undefined)h=h.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:p.replace(/\b(neutral)\b/gi,'<button type="button" class="nl" data-nref>$1</button>')).join('');
+  if(terms!==undefined){let done=false;h=h.split(/(<[^>]+>)/).map(p=>{if(done||p[0]==='<')return p;return p.replace(/\b(neutral)\b/i,m=>{done=true;return '<button type="button" class="nl" data-nref>'+m+'</button>'})}).join('')}
   h=h.replace(/\n+/g,'<span class="pb"></span>');
   if(terms&&terms.length){const re=new RegExp('('+terms.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');h=h.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:p.replace(re,'<mark>$1</mark>')).join('')}
   return h}
