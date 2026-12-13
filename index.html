@@ -116,7 +116,13 @@ header .lead{text-align:center;margin:10px auto 0;max-width:46ch;font-size:16px;
 .fli li>button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px}
 .fli li:has(>button){cursor:pointer}.fli li:has(>button):hover{border-color:var(--acc)}
 .fli li>button:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:999px}
-.c.lorep{grid-column:1/-1;max-width:none}.c.lorep h3{margin-top:0}.c.lorep .lore p{max-width:72ch;line-height:1.6;font-size:16px}.c.lorep .lore p.more{display:block}
+.c.lorep{grid-column:1/-1;max-width:none;padding:20px 24px 22px}.c.lorep h3{margin:0 0 12px}
+.c.lorep .lore{columns:3 300px;column-gap:36px}
+.c.lorep .lore+.lore{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.c.lorep .lore p{max-width:none;line-height:1.6;font-size:15.5px;color:var(--ink);margin:0 0 12px;break-inside:avoid}
+.c.lorep .lore p:first-child::first-letter{font-size:2.6em;float:left;line-height:.9;margin:4px 8px 0 0;font-weight:700;color:var(--tc,var(--acc))}
+.c.lorep .lore p.more{display:block}.c.lorep .lore p b{color:var(--tc,var(--acc))}
+@media (max-width:620px){.c.lorep{padding:16px}.c.lorep .lore p{font-size:15px}}
 </style>
 <header>
 <svg class="stars" aria-hidden="true" id="stars"></svg>
