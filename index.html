@@ -96,7 +96,7 @@ header .lead{text-align:center;margin:10px auto 0;max-width:46ch;font-size:16px;
 @media (max-width:420px){.c.fa .pic{width:60px}.c.fa .pic img{max-height:60px}}
 
 @media (min-width:900px){
-.c.fa{display:grid;grid-template-columns:64px minmax(0,auto) minmax(0,1fr);column-gap:14px;align-items:start}
+.c.fa{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);column-gap:14px;align-items:start}
 .c.fa>*{grid-column:1/-1}
 .c.fa>.top{grid-column:2;grid-row:1}
 .c.fa>.pic{grid-column:1;grid-row:1/span 4;float:none;width:64px;margin:4px 0 0}.c.fa>.pic img{max-height:64px}
@@ -134,6 +134,7 @@ header .lead{text-align:center;margin:10px auto 0;max-width:46ch;font-size:16px;
 .c.fa .links{border-top:0;padding-top:0}
 }
 .pic img{transform:translateZ(0);backface-visibility:hidden}
+@media (min-width:900px){.c.fa>h3{line-height:1.1;margin-top:4px;letter-spacing:-.005em}}
 </style>
 <header>
 <svg class="stars" aria-hidden="true" id="stars"></svg>
@@ -477,6 +478,9 @@ function tfg(e){const u=e.u||'';
   if(e.t==='Faction ability')return [7,'Echoes'];if(e.t==='Leader')return u==='Agent'?[8,'Genomes']:[9,'Paradigms'];
   if(e.t==='Unit')return [10,'Unit upgrades'];if(e.t==='Action card')return [11,'Action cards'];if(e.t==='Agenda')return [12,'Edicts'];return [13,PL(e.t)]}
 const TFB=()=>st.s==='TF'&&!st.t&&!st.f&&!st.q;
+function fitNames(){document.querySelectorAll('#res .c.fa>h3').forEach(h=>{h.style.fontSize='';h.style.whiteSpace='';if(innerWidth<900)return;
+  h.style.whiteSpace='nowrap';h.style.fontSize='100px';const w=h.clientWidth,sw=h.scrollWidth;h.style.fontSize=Math.max(21,Math.min(50,Math.floor(100*w/sw)))+'px';if(h.scrollWidth>h.clientWidth+1)h.style.whiteSpace=''})}
+let FNT;addEventListener('resize',()=>{clearTimeout(FNT);FNT=setTimeout(fitNames,120)});
 let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
   if(st.q&&GROUP&&e.t!==LASTT){h+=`<h3 class="tdiv">${esc(PL(e.t))} <span class="gc">${GCNT[e.t]}</span></h3>`;LASTT=e.t}
@@ -518,6 +522,7 @@ function draw(terms){
   $('#more').hidden=browsing||shown>=list.length;
   $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`;
   if(st.f&&!st.q&&!st.t&&!st.s&&!st.only)factionTabs();
+  fitNames();
   hydrate();
   $('#clr').hidden=browsing&&!st.only;
   $('#count').textContent=browsing?`${ALL.filter(e=>st.hb||!e.hb).length} entries`:`${list.length} result${list.length===1?'':'s'}`}
