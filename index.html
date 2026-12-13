@@ -502,7 +502,7 @@ function factionTabs(){
   if(tabs.length<2)return;
   tabs.forEach(t=>t.n=t.lore?'':t.els.filter(x=>x.tagName==='ARTICLE').length);
   const bar=document.createElement('div');bar.className='ftabs';bar.setAttribute('role','tablist');
-  bar.innerHTML=tabs.map((t,i)=>`<button type="button" role="tab" data-i="${i}">${esc(t.name)}<small>${t.n}</small></button>`).join('');
+  bar.innerHTML=tabs.map((t,i)=>`<button type="button" role="tab" data-i="${i}">${esc(t.name)}</button>`).join('');
   bar.style.setProperty('--tc',fa.style.getPropertyValue('--tc'));
   fa.after(bar);
   const show=i=>{tabs.forEach((t,j)=>t.els.forEach(x=>x.classList.toggle('tabhide',i!==j)));bar.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-selected',i===j)});TABSEL[st.f]=tabs[i].name};
@@ -571,5 +571,8 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 }
 </script>
 <script>try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
+<style>#res .ftabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:4px}#res .ftabs button{justify-content:center;text-align:center;padding:9px 6px}
+@media (min-width:900px){#res .ftabs{display:flex;flex-wrap:nowrap}#res .ftabs button{flex:1 1 auto;padding:9px 4px}}@media (min-width:900px) and (max-width:1150px){#res .ftabs button{font-size:14px}}
+@media (max-width:620px){#res .ftabs{grid-template-columns:repeat(3,1fr)}#res .ftabs button{font-size:14.5px;padding:9px 4px}}</style>
 </body>
 </html>
