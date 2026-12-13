@@ -94,6 +94,25 @@ header .lead{text-align:center;margin:10px auto 0;max-width:46ch;font-size:16px;
 .c.fa .fli img{width:22px;height:22px}.c.fa .fli b{min-width:0}
 .c.fa .links{clear:both}
 @media (max-width:420px){.c.fa .pic{width:60px}.c.fa .pic img{max-height:60px}}
+
+@media (min-width:900px){
+.c.fa{display:grid;grid-template-columns:64px minmax(0,auto) minmax(0,1fr);column-gap:14px;align-items:start}
+.c.fa>*{grid-column:1/-1}
+.c.fa>.top{grid-column:2;grid-row:1}
+.c.fa>.pic{grid-column:1;grid-row:1/span 4;float:none;width:64px;margin:4px 0 0}.c.fa>.pic img{max-height:64px}
+.c.fa>h3{grid-column:2;grid-row:2;margin-top:2px}
+.c.fa>.sub{grid-column:2;grid-row:3}
+.c.fa>.fst{grid-column:2;grid-row:4;margin-top:6px}
+.c.fa>.fleet{grid-column:3;grid-row:1/span 4;align-self:center;justify-self:end;padding:0 0 0 18px;border-left:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:6px;max-width:560px}
+.c.fa>.fleet .fh{font-size:12px}
+}
+.c.fa .fli li{padding:2px 9px 2px 5px;font-size:13.5px}.c.fa .fli img{width:20px;height:20px}
+.c.fa .links{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.c.fa .links h4{margin:4px 0 4px}
+.c.fa .lk{gap:5px}.c.fa .lk button{min-height:32px;padding:4px 9px;font-size:13.5px}
+.c.fa .clc>div{margin-bottom:6px}
+.c.fa .links.cl{gap:2px 22px}
+@media (max-width:620px){.c.fa .fsp{font-size:12.5px;padding:2px 8px}.c.fa .fst{gap:4px}.c.fa h3{margin-top:4px}}
 </style>
 <header>
 <svg class="stars" aria-hidden="true" id="stars"></svg>
