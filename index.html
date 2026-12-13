@@ -116,6 +116,7 @@ header .lead{text-align:center;margin:10px auto 0;max-width:46ch;font-size:16px;
 .fli li>button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px}
 .fli li:has(>button){cursor:pointer}.fli li:has(>button):hover{border-color:var(--acc)}
 .fli li>button:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:999px}
+.c.lorep{grid-column:1/-1;max-width:none}.c.lorep h3{margin-top:0}.c.lorep .lore p{max-width:72ch;line-height:1.6;font-size:16px}.c.lorep .lore p.more{display:block}
 </style>
 <header>
 <svg class="stars" aria-hidden="true" id="stars"></svg>
@@ -467,8 +468,13 @@ function factionTabs(){
     if(x.matches('h2.div')){if(!tabs.length){x.classList.add('tabhead');return}grp=x.textContent.trim();cur={name:grp,els:[x]};tabs.push(cur);return}
     if(x.matches('h3.tdiv')){if(grp){cur.els.push(x);return}const nm=x.textContent.trim();x.classList.add('tabhead');cur={name:nm,els:[x]};tabs.push(cur);return}
     if(cur)cur.els.push(x)});
+  const ld=fa.querySelector(':scope > details');
+  if(ld&&tabs.length){const lp=document.createElement('article');lp.className='c lorep';lp.style.setProperty('--tc',fa.style.getPropertyValue('--tc'));
+    lp.innerHTML=`<h3>${esc(fa.querySelector('h3').textContent)}</h3>`;[...ld.children].forEach(c=>{if(c.tagName!=='SUMMARY')lp.appendChild(c)});
+    lp.querySelectorAll('.lore').forEach(l=>l.classList.add('open'));lp.querySelectorAll('.lore .rm').forEach(b=>b.remove());
+    ld.remove();res.appendChild(lp);tabs.push({name:'Lore',els:[lp],lore:1})}
   if(tabs.length<2)return;
-  tabs.forEach(t=>t.n=t.els.filter(x=>x.tagName==='ARTICLE').length);
+  tabs.forEach(t=>t.n=t.lore?'':t.els.filter(x=>x.tagName==='ARTICLE').length);
   const bar=document.createElement('div');bar.className='ftabs';bar.setAttribute('role','tablist');
   bar.innerHTML=tabs.map((t,i)=>`<button type="button" role="tab" data-i="${i}">${esc(t.name)}<small>${t.n}</small></button>`).join('');
   bar.style.setProperty('--tc',fa.style.getPropertyValue('--tc'));
