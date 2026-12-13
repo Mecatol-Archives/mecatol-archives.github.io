@@ -276,7 +276,7 @@ header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;mar
 <h2 class="cr">Credits</h2>
 <ul class="crl">
 <li><b>Card text, rules data, map tiles and faction art:</b> <a href="https://github.com/AsyncTI4/TI4_map_generator_bot">AsyncTI4</a>, the open-source Twilight Imperium Discord project, and its contributors.</li>
-<li><b>Card pictures</b> (action cards, agendas, objectives, explorations, promissory notes, some relics): the open-source Tabletop Playground mods by <a href="https://github.com/Lonwyr/TI4-TTPG">Lonwyr</a> and <a href="https://github.com/TI4-Online/TI4-TTPG">TI4-Online</a>.</li>
+<li><b>Card pictures</b> (action cards, agendas, objectives, explorations, promissory notes, some relics): the open-source Tabletop Playground mods by <a href="https://github.com/Lonwyr/TI4-TTPG">Lonwyr</a>, <a href="https://github.com/TI4-Online/TI4-TTPG">TI4-Online</a> and <a href="https://github.com/darrellanderson/TI4-TTPG-TS">Darrell Anderson</a> (Thunder's Edge and Twilight's Fall cards, galactic events, plots and ocean cards).</li>
 <li><b>Homebrew:</b> Discordant Stars, Uncharted Space, Blue Reverie and Monuments+ belong to their community creators; the data comes via AsyncTI4.</li>
 <li><b>Rules wording:</b> see the <a href="https://twilight-imperium.fandom.com/wiki/Official_Rules">Twilight Imperium wiki</a>.</li>
 </ul>
@@ -447,7 +447,7 @@ function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replac
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}${FCOL[f.fk]?` style="border-left:5px solid ${FCOL[f.fk]}"`:''}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
 
 const BKI=k=>`<img src="img/backs/${k}.${k==='tile'?'png':'webp'}" alt="" loading="lazy">`,BFAN=(...ks)=>`<span class="fan f${ks.length}">${ks.map(BKI).join('')}</span>`;
-function browseHtml(vis){const c={};vis.forEach(e=>{if(e.s!=='TF')c[e.t]=(c[e.t]||0)+1});const tf=vis.filter(e=>e.s==='TF').length;
+function browseHtml(vis){const c={};vis.forEach(e=>{if(e.s!=='TF'){const m=e.t==='Action card'&&/(\d+) copies/.exec(e.u||'');c[e.t]=(c[e.t]||0)+(m?+m[1]:1)}});const tf=vis.filter(e=>e.s==='TF').length;
   const B=[['Action cards','t','Action card','#e5484d',BKI('action')],['Agendas','t','Agenda','#3e8ef7',BKI('agenda')],['Objectives','t','Objective','#f08a3c',BFAN('pub1','pub2','secret')],
   ['Technologies','t','Technology','#30a46c',`<span class="tq4">${['Propulsion','Biotic','Cybernetic','Warfare'].map(k=>`<img src="${T[k]}" alt="">`).join('')}</span>`],
   ['Systems','t','System','#2fb8c4',BKI('tile').replace('<img','<img class="tile"')],['Explorations','t','Exploration','#9aa3c4',BFAN('cultural','hazardous','industrial','frontier')],
