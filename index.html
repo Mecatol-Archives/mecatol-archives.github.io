@@ -163,7 +163,7 @@ const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twi
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let FCOL={},ALL=[],FN={},BY={},shown=60,list=[];
-const st={q:'',t:'',s:'',f:'',hb:false,nohl:false};const STOPW=new Set(['of','the','a','an','and','or','to','in','on','at','for','by','is','it','as','be','with','from','into','your','you','that','this','each','any','all','can','may','not','its','up']);function hl(t){return st.nohl?[]:(t||[]).filter(w=>w.length>1&&!STOPW.has(w))}
+const st={q:'',t:'',s:'',f:'',hb:false,nohl:false,only:''};const STOPW=new Set(['of','the','a','an','and','or','to','in','on','at','for','by','is','it','as','be','with','from','into','your','you','that','this','each','any','all','can','may','not','its','up']);function hl(t){return st.nohl?[]:(t||[]).filter(w=>w.length>1&&!STOPW.has(w))}
 try{localStorage.removeItem('ti4s')}catch(e){}
 const BC={};
 const bundle=b=>BC[b]||(BC[b]=fetch('b/'+b+'.json').then(r=>r.json()).catch(()=>{delete BC[b];return {}}));
@@ -240,6 +240,7 @@ function run(){
   const phrase=st.q.toLowerCase().trim();
   list=[];
   for(const e of ALL){
+    if(st.only&&e.id!==st.only)continue;
     if(e.hb&&!st.hb)continue;
     if(st.t&&e.t!==st.t)continue;if(st.s&&e.s!==st.s)continue;
     if(st.f&&e.f!==st.f&&e.fk!==st.f&&!(e.f==='keleres'&&st.f.startsWith('keleres')))continue;
@@ -301,22 +302,22 @@ function push(){HIST.push({st:{...st},y:scrollY});drawBack()}
 function drawBack(){const b=$('#back');const h=HIST[HIST.length-1];b.hidden=!h;if(h)b.textContent='← Back to '+label(h.st)}
 function back(){const h=HIST.pop();if(!h)return;Object.assign(st,h.st);sync();drawBack();requestAnimationFrame(()=>window.scrollTo({top:h.y}))}
 function go(id){const e=BY[id];if(!e)return;push();st.q='';st.t='';st.s='';st.f='';
-  st.q=e.n;st.t=e.t;st.nohl=true;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
-function fac(k){if(st.f!==k||st.q||st.t||st.s)push();st.q='';st.t='';st.s='';st.f=k;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
+  st.q=e.n;st.t=e.t;st.nohl=true;st.only=id;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
+function fac(k){st.only='';if(st.f!==k||st.q||st.t||st.s)push();st.q='';st.t='';st.s='';st.f=k;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
 
 document.addEventListener('click',ev=>{
   if(ev.target.closest('#lb')){$('#lb').hidden=true;return}
   const pc=ev.target.closest('[data-im]');if(pc){pic(pc.dataset.im).then(u=>{if(u){$('#lb img').src=u;$('#lb').hidden=false}});return}
   const b=ev.target.closest('[data-f],[data-go],[data-t]');if(!b)return;
-  if(b.dataset.f)fac(b.dataset.f);else if(b.dataset.go)go(b.dataset.go);else if(b.dataset.t){st.t=b.dataset.t;sync()}});
-let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.nohl=false;st.q=e.target.value;sync()},120)});
-$('#ft').addEventListener('change',e=>{st.t=e.target.value;sync()});
-$('#fs').addEventListener('change',e=>{st.s=e.target.value;sync()});
-$('#ff').addEventListener('change',e=>{st.f=e.target.value;sync()});
+  if(b.dataset.f)fac(b.dataset.f);else if(b.dataset.go)go(b.dataset.go);else if(b.dataset.t){st.only='';st.t=b.dataset.t;sync()}});
+let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.nohl=false;st.only='';st.q=e.target.value;sync()},120)});
+$('#ft').addEventListener('change',e=>{st.only='';st.t=e.target.value;sync()});
+$('#fs').addEventListener('change',e=>{st.only='';st.s=e.target.value;sync()});
+$('#ff').addEventListener('change',e=>{st.only='';st.f=e.target.value;sync()});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true});
 $('#back').addEventListener('click',back);
 $('#hbb').addEventListener('click',()=>{st.hb=!st.hb;if(!st.hb){if(HBS.includes(st.s))st.s='';const f=ALL.find(e=>e.fk===st.f);if(f&&f.hb)st.f=''}setup();sync()});
-$('#clr').addEventListener('click',()=>{HIST.length=0;drawBack();st.q=st.t=st.s=st.f='';sync();$('#q').focus()});
+$('#clr').addEventListener('click',()=>{HIST.length=0;drawBack();st.q=st.t=st.s=st.f=st.only='';sync();$('#q').focus()});
 $('#more').addEventListener('click',more);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&FN[h]&&h!==st.f)fac(h)});
 
