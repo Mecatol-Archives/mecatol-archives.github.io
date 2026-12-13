@@ -127,7 +127,7 @@ mark{background:none;color:inherit;box-shadow:inset 0 -.32em color-mix(in srgb,v
 #more{display:block;margin:18px auto;padding:0 22px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
 .empty{padding:30px 0;color:var(--mute)}
 footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
-@font-face{font-family:"Michroma";src:url(fonts/michroma.woff2) format("woff2");font-display:swap}header h1{font-family:Michroma,"Source Sans 3",sans-serif;font-weight:400;letter-spacing:.04em;margin-top:.2em;text-transform:uppercase;background:linear-gradient(180deg,#ffec78 10%,#faaa28 50%,#e14614 80%,#aa140f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;margin-right:auto;color:#f0a860;margin:-4px 0 8px;font-size:15px;opacity:.8;letter-spacing:.04em}footer a{color:var(--acc)}footer .cr{font-size:15px;margin:28px 0 6px;color:var(--fg,inherit)}footer .crl{margin:0 0 10px;padding-left:18px;line-height:1.5}footer .crl li{margin:3px 0}footer .disc{font-size:12px;opacity:.85}
+@font-face{font-family:"Michroma";src:url(fonts/michroma.woff2) format("woff2");font-display:swap}header h1{font-family:Michroma,"Source Sans 3",sans-serif;font-weight:400;letter-spacing:.04em;margin-top:.2em;text-transform:uppercase;background:linear-gradient(180deg,#ffec78 10%,#faaa28 50%,#e14614 80%,#aa140f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}.tdiv .gc{font-weight:400;opacity:.6;font-size:.85em;margin-left:4px}header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;margin-right:auto;color:#f0a860;margin:-4px 0 8px;font-size:15px;opacity:.8;letter-spacing:.04em}footer a{color:var(--acc)}footer .cr{font-size:15px;margin:28px 0 6px;color:var(--fg,inherit)}footer .crl{margin:0 0 10px;padding-left:18px;line-height:1.5}footer .crl li{margin:3px 0}footer .disc{font-size:12px;opacity:.85}
 #load{padding:30px 0;color:var(--mute)}
 </style>
 <main>
@@ -220,13 +220,21 @@ function card(e,terms){
   return `<article class="c${e.t==='Faction'?' fa':''}${sy?' sy':''}" id="c-${esc(e.id)}" style="--tc:${col}${sy?`;--s1:${sy[0]};--s2:${sy[1]}`:''}"><div class="top"><span class="tag"${tcol(e)?` style="--tc:${tcol(e)}"`:''}>${techIcon(e)?`<span class="tagi">${techIcon(e)}</span>`:''}${esc(e.t==='Exploration'&&edk(e)?edk(e)+' exploration':e.t==='Technology'&&tcol(e)?(Object.keys(TECH).find(k=>TECH[k]===tcol(e)))+' tech':e.s==='Mon'&&e.t==='Unit'?'Monument':e.t)}</span><span class="src" title="${esc(SRCN[e.s])}">${esc(e.s)}${e.cx?' · '+esc(e.cx):''}</span>${fac}</div>${e.im?`<button class="pic" data-im="${esc(e.im)}" aria-label="Enlarge picture of ${esc(e.n)}"><img data-b="${esc(e.im)}" alt=""></button>`:''}<h3${Math.max(...e.n.split(/[\s\-\/]+/).map(w=>w.length))>=13?' class="lw"':''}>${fmt(e.n)}</h3>${subHtml(e,terms)}${stats}${pls}${e.sf&&e.sf.length?`<p class="tx">${fmt(e.x.split('\n').filter(l=>!l.startsWith('Starting fleet')).join('\n'),terms)}</p><div class="fleet"><span class="fh">Starting fleet</span><ul class="fli">${e.sf.map(([u,n])=>`<li><img src="${UICON[u]||''}" alt=""><b>${n}×</b> ${esc(u)}</li>`).join('')}</ul></div>`:(e.x?`<p class="tx">${fmt(e.x,terms)}</p>`:'')}${e.fs?`<div class="fs">${e.fs.im?`<button class="pic" data-im="${esc(e.fs.im)}" aria-label="Enlarge picture of ${esc(e.fs.n)}"><img data-b="${esc(e.fs.im)}" alt=""></button>`:''}<div class="fsh">Flip side</div><b class="fsn">${esc(e.fs.n)}</b>${e.fs.u?` <span class="sub">${esc(e.fs.u)}</span>`:''}${e.fs.st?`<div class="st">${Object.entries(e.fs.st).map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div>`:''}${e.fs.x?`<p class="tx">${fmt(e.fs.x,terms)}</p>`:''}</div>`:''}${e.no?`<p class="no"><b>Ruling note:</b> ${fmt(e.no,terms)}</p>`:''}${links}${fl}</article>`}
 
 function score(e,terms){
-  let s=0;const n=e._n;
-  for(const w of terms){
-    if(!e._all.includes(w))return -1;
-    if(n===w)s+=100;else if(n.startsWith(w))s+=40;else if(n.includes(w))s+=20;
-    else if(e._x.includes(w))s+=5;else s+=1}
-  if(n===terms.join(' '))s+=200;
-  if(e._lbl&&terms.length&&e._lbl.includes('|'+terms.join(' ')+'|'))s+=150;
+  const n=e._n,ph=terms.join(' ');let s=0;
+  for(const w of terms)if(!e._all.includes(w))return -1;
+  const wb=w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)');
+  if(n===ph)s+=1000;else if(n.startsWith(ph))s+=600;else if(n.includes(ph))s+=400;
+  else if(terms.every(w=>n.includes(w)))s+=250;
+  const u=(e.u||'').toLowerCase();
+  for(const w of terms){const r=wb(w);
+    if(r.test(n))s+=60;else if(n.includes(w))s+=30;
+    if(u.includes(w))s+=15;
+    const m=e._x.match(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'));
+    if(m){s+=Math.min(m.length,2)*8;if(r.test(e._x.split(/[.\n]/)[0]))s+=6}
+    else if(!n.includes(w)&&!u.includes(w))s+=1}
+  if(terms.length>1&&e._x.includes(ph))s+=40;
+  if(e._lbl&&e._lbl.includes('|'+ph+'|'))s+=150;
+  if(e.hb)s-=12;
   return s}
 
 const FORD=['Faction','Faction ability','Leader','Unit','Technology','Promissory note','Breakthrough','System'];
@@ -235,6 +243,7 @@ const COMB=new Set(['Strategy card','Exploration','Technology']);
 const TGRP=['Propulsion','Biotic','Cybernetic','Warfare','Unit upgrade'];
 function tgi(e){const i=TGRP.findIndex(k=>(e.u||'').startsWith(k));return i<0?9:i}
 function preq(e){return ((e.u||'').match(/(\d)×/g)||[]).reduce((s,x)=>s+(+x[0]),0)}
+let GCNT={},GROUP=false;
 function run(){
   const terms=st.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const phrase=st.q.toLowerCase().trim();
@@ -248,7 +257,18 @@ function run(){
     if(terms.length){sc=score(e,terms);if(sc<0)continue;if(terms.length>1&&e._all.includes(phrase))sc+=30}
     list.push([sc,e])}
   if(terms.length){const ph='|'+terms.join(' ')+'|';if(list.some(([,e])=>e._lbl.includes(ph)))list=list.filter(([,e])=>e._lbl.includes(ph))}
-  if(terms.length)list.sort((a,b)=>b[0]-a[0]||a[1]._o-b[1]._o);
+  GCNT={};GROUP=false;
+  if(terms.length){
+    const gb={};for(const [sc,e] of list){gb[e.t]=Math.max(gb[e.t]??-1e9,sc);GCNT[e.t]=(GCNT[e.t]||0)+1}
+    GROUP=!st.only&&!st.t&&list.length>6&&Object.keys(GCNT).length>1;
+    const TO=['Faction','System','Faction ability','Leader','Unit','Technology','Breakthrough','Promissory note','Strategy card','Action card','Agenda','Public objective','Secret objective','Exploration','Relic','Galactic event','Plot','TF ability'];
+    const ti=t=>{const i=TO.indexOf(t);return i<0?50+TYPES.indexOf(t):i};
+    const KW=['sustain damage','bombardment','anti-fighter barrage','afb','space cannon','planetary shield','production','deploy','capacity','sustain'];
+    const kw=KW.includes(terms.join(' '));
+    const nm=t=>kw?(t==='Unit'?0:gb[t]>=250?1:2):(gb[t]>=250?0:1);
+    const gen=e=>(e.f?1:0)+(e.hb?2:0);
+    list.sort((a,b)=>GROUP?(nm(a[1].t)-nm(b[1].t)||ti(a[1].t)-ti(b[1].t)||(kw&&a[1].t==='Unit'?gen(a[1])-gen(b[1]):0)||b[0]-a[0]||gen(a[1])-gen(b[1])||a[1]._o-b[1]._o):(b[0]-a[0]||gen(a[1])-gen(b[1])||a[1]._o-b[1]._o));
+  }
   else if(st.f&&!st.t&&!st.s)list.sort((a,b)=>fo(a[1])-fo(b[1]));
   else if(COMB.has(st.t)&&(!st.s||st.t==='Exploration')&&!st.f){const k=e=>(e.hb?2:e.s==='TF'?1:0);const dk=e=>st.t==='Technology'?tgi(e)*100+(e.f?50:preq(e)):st.t==='Exploration'?['cultural','hazardous','industrial','frontier'].findIndex(x=>(e.u||'').toLowerCase().startsWith(x)):0;list.sort((a,b)=>k(a[1])-k(b[1])||(a[1].hb?a[1].s.localeCompare(b[1].s):0)||dk(a[1])-dk(b[1])||(st.t==='Technology'&&a[1].f?(FN[a[1].f]||'').localeCompare(FN[b[1].f]||'')||preq(a[1])-preq(b[1]):0)||a[1].n.localeCompare(b[1].n,undefined,{numeric:true}))}
   else{const tm={};for(const [,e] of list)tm[e.t]=Math.min(tm[e.t]??1e9,e._o);const ed=e=>e.t==='Exploration'?['cultural','hazardous','industrial','frontier'].findIndex(x=>(e.u||'').toLowerCase().startsWith(x)):0;list.sort((a,b)=>tm[a[1].t]-tm[b[1].t]||ed(a[1])-ed(b[1])||a[1]._o-b[1]._o)}
@@ -278,6 +298,7 @@ function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replac
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}${FCOL[f.fk]?` style="border-left:5px solid ${FCOL[f.fk]}"`:''}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
 let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
+  if(st.q&&GROUP&&e.t!==LASTT){h+=`<h3 class="tdiv">${esc(PL(e.t))} <span class="gc">${GCNT[e.t]}</span></h3>`;LASTT=e.t}
   if(!st.q&&!(e.t==='Faction'&&st.f)){const FF=st.f?ALL.find(x=>x.fk===st.f):null;const g=COMB.has(st.t)&&!st.f&&!st.s?(e.s==='TF'?'TF':e.hb?e.s:'MAIN'):st.f&&!st.t&&!st.s?(e.s==='Mon'&&LASTS!==null?LASTS:e.s==='TF'?'TF':e.hb?(FF&&FF.hb?FF.s:e.s):'MAIN'):e.s;if(g!==LASTS){h=g==='MAIN'?'':`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
     const tt=e.s==='Mon'?'Monument':e.t;const one=e.s==='Mon';if(st.t==='Technology'&&!st.f&&!st.s){const dn=(TGRP[tgi(e)]||'Other')+(e.f?' — faction':'');if(dn!==LASTT){h+=`<h3 class="tdiv">${T[TGRP[tgi(e)]]?ic(TGRP[tgi(e)]):''} ${esc(dn==='Unit upgrade'?'Unit upgrades':dn==='Unit upgrade — faction'?'Unit upgrades — faction':dn==='Other — faction'?'Other faction technologies':dn)}</h3>`;LASTT=dn}}
     if(st.t==='Exploration'&&!st.f){const dn=((e.u||'').split(' deck')[0]||'').toLowerCase();if(dn!==LASTT){h+=`<h3 class="tdiv">${esc(dn.charAt(0).toUpperCase()+dn.slice(1))}</h3>`;LASTT=dn}}if(st.f&&tt!==LASTT){h+=`<h3 class="tdiv">${esc(one?'Monument':PL(tt))}</h3>`;LASTT=tt}}
