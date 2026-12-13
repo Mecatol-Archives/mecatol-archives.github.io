@@ -131,7 +131,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-s
 #nr{position:fixed;inset:0;z-index:21;background:rgba(5,6,15,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}#nr[hidden]{display:none}
 #nr .nrb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;max-width:560px;width:100%;max-height:80vh;overflow:auto}
 #nr h3{margin:0 0 8px}#nr .nrx{margin-top:12px;min-height:44px;padding:0 22px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}
-.nrt{width:100%;border-collapse:collapse;font-size:15px}.nrt th,.nrt td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.nrt th{font-size:13px;color:var(--mute);font-weight:600}.nrt td.u{font-weight:700;white-space:nowrap}.nrn{font-size:14px;color:var(--mute);margin:10px 0 0}
+.nrt{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}.nrt th:first-child,.nrt td.u{width:42%}.nrt tr.ha td{border-bottom:0;padding-bottom:0}.nrt tr.ab td{color:var(--mute);font-size:13.5px;padding-top:2px}.nrt th,.nrt td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.nrt th{font-size:13px;color:var(--mute);font-weight:600}.nrt td.u{font-weight:700;white-space:nowrap}.nrn{font-size:14px;color:var(--mute);margin:10px 0 0}
 header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;margin-right:auto;color:#f0a860;margin:-4px 0 8px;font-size:15px;opacity:.8;letter-spacing:.04em}footer a{color:var(--acc)}footer .cr{font-size:15px;margin:28px 0 6px;color:var(--fg,inherit)}footer .crl{margin:0 0 10px;padding-left:18px;line-height:1.5}footer .crl li{margin:3px 0}footer .disc{font-size:12px;opacity:.85}
 #load{padding:30px 0;color:var(--mute)}
 </style>
@@ -188,7 +188,7 @@ function fmt(t,terms){
   h=h.replace(/\*\*\*(.+?)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'$1').replace(/(^|\s)\*([^*\n]+)\*/g,'$1<i>$2</i>');
   h=h.replace(/^&gt;\s*/gm,'').replace(/^\s*-\s+/gm,'• ');
   h=h.replace(/\b([A-Z][A-Z\-']{2,}(?: [A-Z][A-Z\-']{1,})*:?)/g,'<span class="kw">$1</span>');
-  h=h.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:p.replace(/\b(neutral)\b/gi,'<button type="button" class="nl" data-nref>$1</button>')).join('');
+  if(terms!==undefined)h=h.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:p.replace(/\b(neutral)\b/gi,'<button type="button" class="nl" data-nref>$1</button>')).join('');
   h=h.replace(/\n+/g,'<span class="pb"></span>');
   if(terms&&terms.length){const re=new RegExp('('+terms.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');h=h.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:p.replace(re,'<mark>$1</mark>')).join('')}
   return h}
@@ -336,7 +336,7 @@ function fac(k){st.only='';if(st.f!==k||st.q||st.t||st.s)push();st.q='';st.t='';
 
 
 const NREF=[['Flagship','7','1','3','Sustain Damage'],['War Sun','3','2','6','Sustain Damage, Bombardment 3 (x3)'],['Dreadnought','5','2','1','Sustain Damage, Bombardment 5'],['Carrier','9','2','6',''],['Cruiser','6','3','1',''],['Destroyer','8','2','','Anti-Fighter Barrage 6 (x3)'],['Fighter','8','','',''],['PDS','','','','Planetary Shield, Space Cannon 6'],['Mech','6','','','Sustain Damage'],['Infantry','8','','',''],['Space Dock','','','','']];
-function nrefTable(){return `<table class="nrt"><thead><tr><th>Unit</th><th>Combat</th><th>Move</th><th>Cap.</th><th>Abilities</th></tr></thead><tbody>${NREF.map(r=>`<tr>${r.map((c,i)=>`<td${i?'':' class="u"'}>${esc(c)||'–'}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="nrn">Hits are assigned to units lower in the list first. Any player other than the active player rolls for neutral units; they always use every unit ability they can and can't retreat.</p>`}
+function nrefTable(){return `<table class="nrt"><thead><tr><th>Unit</th><th>Combat</th><th>Move</th><th>Cap.</th></tr></thead><tbody>${NREF.map(r=>`<tr${r[4]?' class="ha"':''}><td class="u">${esc(r[0])}</td><td>${esc(r[1])||'–'}</td><td>${esc(r[2])||'–'}</td><td>${esc(r[3])||'–'}</td></tr>${r[4]?`<tr class="ab"><td colspan="4">${esc(r[4])}</td></tr>`:''}`).join('')}</tbody></table><p class="nrn">Hits are assigned to units lower in the list first. Any player other than the active player rolls for neutral units; they always use every unit ability they can and can't retreat.</p>`}
 function openNref(){const m=document.getElementById('nr');m.querySelector('.nrb').innerHTML='<h3>Neutral units</h3>'+nrefTable();m.hidden=false}
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-nref]')){ev.preventDefault();ev.stopPropagation();openNref();return}if(ev.target.closest('#nr .nrx')||ev.target.id==='nr'){document.getElementById('nr').hidden=true}},true);
 document.addEventListener('click',ev=>{
