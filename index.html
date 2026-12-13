@@ -418,6 +418,7 @@ function run(){
     const gen=e=>(e.f?1:0)+(e.hb?2:0);
     list.sort((a,b)=>GROUP?(nm(a[1].t)-nm(b[1].t)||ti(a[1].t)-ti(b[1].t)||(kw&&a[1].t==='Unit'?gen(a[1])-gen(b[1]):0)||b[0]-a[0]||gen(a[1])-gen(b[1])||a[1]._o-b[1]._o):(b[0]-a[0]||gen(a[1])-gen(b[1])||a[1]._o-b[1]._o));
   }
+  else if(TFB())list.sort((a,b)=>{const x=tfg(a[1]),y=tfg(b[1]);return x[0]-y[0]||(x[0]===1?parseInt((a[1].u||'').replace(/\D/g,''))-parseInt((b[1].u||'').replace(/\D/g,'')):0)||(x[0]===10?TFU.indexOf(unitKey(a[1]))-TFU.indexOf(unitKey(b[1])):0)||a[1].n.localeCompare(b[1].n)});
   else if(st.f&&!st.t&&!st.s)list.sort((a,b)=>fo(a[1])-fo(b[1]));
   else if(COMB.has(st.t)&&(!st.s||st.t==='Exploration')&&!st.f){const k=e=>(e.hb?2:e.s==='TF'?1:0);const dk=e=>st.t==='Technology'?tgi(e)*100+(e.f?50:preq(e)):st.t==='Exploration'?['cultural','hazardous','industrial','frontier'].findIndex(x=>(e.u||'').toLowerCase().startsWith(x)):0;list.sort((a,b)=>k(a[1])-k(b[1])||(a[1].hb?a[1].s.localeCompare(b[1].s):0)||dk(a[1])-dk(b[1])||(st.t==='Technology'&&a[1].f?(FN[a[1].f]||'').localeCompare(FN[b[1].f]||'')||preq(a[1])-preq(b[1]):0)||a[1].n.localeCompare(b[1].n,undefined,{numeric:true}))}
   else{const tm={};for(const [,e] of list)tm[e.t]=Math.min(tm[e.t]??1e9,e._o);const ed=e=>e.t==='Exploration'?['cultural','hazardous','industrial','frontier'].findIndex(x=>(e.u||'').toLowerCase().startsWith(x)):0;list.sort((a,b)=>tm[a[1].t]-tm[b[1].t]||ed(a[1])-ed(b[1])||a[1]._o-b[1]._o)}
@@ -469,11 +470,19 @@ const GENU={Carrier:'un:carrier',Cruiser:'un:cruiser',Destroyer:'un:destroyer',D
 function fleetId(e,u){const ids=[];(e.ln||[]).forEach(([t,xs])=>{if(/^Faction unit/.test(t)&&Array.isArray(xs))ids.push(...xs)});
   const own=ids.map(i=>BY[i]).find(x=>x&&x.t==='Unit'&&unitKey(x)===u&&!/upgraded/i.test(x.u||'')&&!/ II$/.test(x.n));
   if(own)return own.id;return GENU[u]&&BY[GENU[u]]?GENU[u]:''}
+const TFU=['Flagship','War Sun','Dreadnought','Carrier','Cruiser','Destroyer','Fighter','PDS','Space Dock','Mech','Infantry'];
+function tfg(e){const u=e.u||'';
+  if(e.t==='Faction')return [0,'Factions'];if(e.t==='Strategy card')return [1,'Strategy cards'];
+  if(e.t==='TF ability'){const k=['Propulsion','Biotic','Cybernetic','Warfare'].findIndex(x=>u.startsWith(x));return k<0?[6,'Generic abilities']:[2+k,['Propulsion','Biotic','Cybernetic','Warfare'][k]+' abilities']}
+  if(e.t==='Faction ability')return [7,'Echoes'];if(e.t==='Leader')return u==='Agent'?[8,'Genomes']:[9,'Paradigms'];
+  if(e.t==='Unit')return [10,'Unit upgrades'];if(e.t==='Action card')return [11,'Action cards'];if(e.t==='Agenda')return [12,'Edicts'];return [13,PL(e.t)]}
+const TFB=()=>st.s==='TF'&&!st.t&&!st.f&&!st.q;
 let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
   if(st.q&&GROUP&&e.t!==LASTT){h+=`<h3 class="tdiv">${esc(PL(e.t))} <span class="gc">${GCNT[e.t]}</span></h3>`;LASTT=e.t}
   if(!st.q&&!(e.t==='Faction'&&st.f)){const FF=st.f?ALL.find(x=>x.fk===st.f):null;const g=COMB.has(st.t)&&!st.f&&!st.s?(e.s==='TF'?'TF':e.hb?e.s:'MAIN'):st.f&&!st.t&&!st.s?(e.s==='Mon'&&LASTS!==null?LASTS:e.s==='TF'?'TF':e.hb?(FF&&FF.hb?FF.s:e.s):'MAIN'):e.s;if(g!==LASTS){h=g==='MAIN'?'':`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
     const tt=e.s==='Mon'?'Monument':(st.f&&e.gt)||e.t;const one=e.s==='Mon';if(st.t==='Technology'&&!st.f&&!st.s){const dn=(TGRP[tgi(e)]||'Other')+(e.f?' (faction)':'');if(dn!==LASTT){h+=`<h3 class="tdiv">${T[TGRP[tgi(e)]]?ic(TGRP[tgi(e)]):''} ${esc(dn==='Unit upgrade'?'Unit upgrades':dn==='Unit upgrade (faction)'?'Faction unit upgrades':dn==='Other (faction)'?'Other faction technologies':dn)}</h3>`;LASTT=dn}}
+    if(TFB()){const g=tfg(e)[1];if(g!==LASTT){const tk=g.split(' ')[0];h+=`<h3 class="tdiv">${T[tk]?ic(tk):''} ${esc(g)}</h3>`;LASTT=g}}
     if(st.t==='Exploration'&&!st.f){const dn=((e.u||'').split(' deck')[0]||'').toLowerCase();if(dn!==LASTT){h+=`<h3 class="tdiv">${esc(dn.charAt(0).toUpperCase()+dn.slice(1))}</h3>`;LASTT=dn}}if(st.f&&tt!==LASTT){h+=`<h3 class="tdiv">${esc(one?'Monument':PL(tt))}</h3>`;LASTT=tt}}
   return h+card(e,terms)}).join('')}
 
