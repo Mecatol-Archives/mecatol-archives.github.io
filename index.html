@@ -53,7 +53,7 @@ header p{margin:8px 0 0;color:#c4c9e2;max-width:62ch}
 <div class="in">
 <h1>Imperial Archive</h1>
 <p class="sub">A Twilight Imperium 4 reference</p>
-<p>Every card and component of the Fourth Edition in one place: base game, Prophecy of Kings, Thunder's Edge and Twilight's Fall. Type anything — a card name, a keyword like "sustain damage", or a rules word like "wormhole".</p>
+<p>Every card and component of the Fourth Edition in one place: base game, Prophecy of Kings, Thunder's Edge and Twilight's Fall. Type anything: a card name, a keyword like "sustain damage", or a rules word like "wormhole".</p>
 </div>
 </header>
 <div class="bar"><div class="in">
@@ -132,7 +132,44 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-s
 #nr .nrb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;max-width:560px;width:100%;max-height:80vh;overflow:auto}
 #nr h3{margin:0 0 8px}#nr .nrb:has(.nrimg){padding:0;background:none;border:0;max-width:440px}.nrimg{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:12px}#nr .nrx{margin-top:12px;min-height:44px;padding:0 22px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}
 .nrt{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}.nrt th:first-child,.nrt td.u{width:42%}.nrt tr.ha td{border-bottom:0;padding-bottom:0}.nrt tr.ab td{color:var(--mute);font-size:13.5px;padding-top:2px}.nrt th,.nrt td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.nrt th{font-size:13px;color:var(--mute);font-weight:600}.nrt td.u{font-weight:700;white-space:nowrap}.nrn{font-size:14px;color:var(--mute);margin:10px 0 0}
-@media (prefers-color-scheme:light){img.ic[alt="Space station commodity"]{filter:invert(1)}}header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;margin-right:auto;color:#f0a860;margin:-4px 0 8px;font-size:15px;opacity:.8;letter-spacing:.04em}footer a{color:var(--acc)}footer .cr{font-size:15px;margin:28px 0 6px;color:var(--fg,inherit)}footer .crl{margin:0 0 10px;padding-left:18px;line-height:1.5}footer .crl li{margin:3px 0}footer .disc{font-size:12px;opacity:.85}
+@media (prefers-color-scheme:light){img.ic[alt="Space station commodity"]{filter:invert(1)}}
+/* redesign: faction sheet cards + tabs */
+.c{position:relative;border:1px solid var(--line)!important;border-radius:6px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);background:linear-gradient(225deg,transparent 12.6px,var(--tc,var(--line)) 12.7px 15.5px,transparent 15.6px),var(--card)}
+.c.sy{background:linear-gradient(225deg,transparent 12.6px,var(--s2) 12.7px 15.5px,transparent 15.6px),var(--card)!important;background-size:auto!important}
+.c .tag{background:none!important;padding:0;color:var(--mute);font-weight:600}
+.c .tag::before{content:"";width:8px;height:8px;flex:none;background:var(--tc,var(--mute));clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);margin-right:2px}
+.c.sy .tag::before{background:linear-gradient(90deg,var(--s1) 50%,var(--s2) 50%)}
+.c.kl{padding-left:28px}
+.c .pip{position:absolute;left:10px;top:16px;display:flex;flex-direction:column;gap:4px}
+.c .pip i{display:block;width:4px;height:16px;border-radius:2px;background:var(--tc)}
+.c .pip i.tri{width:0;height:0;border-radius:0;background:none;border-left:9px solid var(--tc);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.c.ku .st span{clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%);padding:4px 14px;border-radius:0;background:color-mix(in srgb,var(--tc) 18%,var(--card))}
+.tdiv{font-size:17px!important;color:var(--ink)!important;margin-top:18px!important;display:flex;align-items:center;gap:10px}
+.tdiv::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.lk button.tc{border-left-width:1px}
+.lk button.syn{border-right-width:1px}
+.links.cl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 28px;align-items:start}
+.links.cl>.lk{grid-column:1/-1}
+.clc>div{margin-bottom:8px}
+@media (max-width:999px){.links.cl{grid-template-columns:repeat(2,minmax(0,1fr))}.links.cl .clc2{grid-column:1/-1}}
+@media (max-width:620px){.links.cl{grid-template-columns:1fr}}
+.lk button{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 7px}.lk .pc{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.lk .pc img,.lk .pc svg{flex:none}
+.ftabs{mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.ki{display:inline-flex;width:15px;height:15px;flex:none;opacity:.85}
+.ki svg,.ki img{width:100%;height:100%}
+.lore p{font-style:normal;font-size:15px;line-height:1.65;max-width:62ch;margin:8px 0 0;color:var(--mute)}
+.lore p:first-child{color:var(--ink)}
+.lore p.more{display:none}.lore.open p.more{display:block}
+.lore .rm{all:unset;cursor:pointer;color:var(--acc);font-size:14px;font-weight:600;margin-top:8px;display:inline-block}
+.lore .rm:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ftabs{grid-column:1/-1;display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.ftabs::-webkit-scrollbar{display:none}
+.ftabs button{all:unset;cursor:pointer;padding:9px 14px;border-radius:10px;font-weight:600;color:var(--mute);white-space:nowrap;display:flex;gap:6px;align-items:center;min-height:26px}
+.ftabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.ftabs button.on{background:color-mix(in srgb,var(--tc) 30%,var(--card));color:var(--ink)}
+.ftabs button small{opacity:.6;font-weight:400}
+#res .tabhide,#res .tabhead{display:none!important}
+header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;margin-right:auto;color:#f0a860;margin:-4px 0 8px;font-size:15px;opacity:.8;letter-spacing:.04em}footer a{color:var(--acc)}footer .cr{font-size:15px;margin:28px 0 6px;color:var(--fg,inherit)}footer .crl{margin:0 0 10px;padding-left:18px;line-height:1.5}footer .crl li{margin:3px 0}footer .disc{font-size:12px;opacity:.85}
 #load{padding:30px 0;color:var(--mute)}
 </style>
 <main>
@@ -203,6 +240,20 @@ function homeRI(ids){const ps=ids.map(id=>BY[id]).filter(Boolean).flatMap(x=>x.p
 const T=window.TI||{};
 const ic=(k,t)=>T[k]?`<img class="ic" src="${T[k]}" alt="${esc(t||k)}" title="${esc(t||k)}">`:'';
 const RI=(r,i)=>(r<10&&T['R'+r]?ic('R'+r,r+' resources'):`<i class="r">${r}</i>`)+(i<10&&T['I'+i]?ic('I'+i,i+' influence'):`<i class="in">${i}</i>`);
+
+const KSV={ab:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L8 11.5 3.8 14l1.1-4.8L1.2 6l4.9-.4z" fill="currentColor"/></svg>',pn:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h8l2 2v10H3z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7h5M5.5 10h5" stroke="currentColor" stroke-width="1.4"/></svg>'};
+function lrank(e){const u=e.u||'';return /^Agent/.test(u)?1:/^Commander/.test(u)?2:/^Hero/.test(u)?3:0}
+function notchSvg(n){return n===3?'<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M2 3l8 5-8 5z" fill="currentColor"/></svg>':'<svg viewBox="0 0 12 16" aria-hidden="true">'+Array.from({length:n},(_,i)=>`<rect x="${2+i*4.5}" y="2.5" width="2.6" height="11" rx="1" fill="currentColor"/>`).join('')+'</svg>'}
+function kindIcon(x){let h='',lab='';
+  if(x.t==='Faction ability'){h=KSV.ab;lab='Ability'}
+  else if(x.t==='Leader'){const n=lrank(x);if(n){h=notchSvg(n);lab=['','Agent','Commander','Hero'][n]}}
+  else if(x.t==='Unit'){const k=(x.u||'').split(' ')[0];const m={Flagship:'Flagship',Mech:'Mech','War':'War Sun',Dreadnought:'Dreadnought',Carrier:'Carrier',Cruiser:'Cruiser',Destroyer:'Destroyer',Fighter:'Fighter',Infantry:'Infantry',PDS:'PDS',Space:'Space Dock'}[k];if(m&&UICON[m]){h=`<img src="${UICON[m]}" alt="">`;lab=m}}
+  else if(x.t==='Promissory note'){h=KSV.pn;lab='Promissory note'}
+  return h?`<span class="ki" title="${esc(lab)}">${h}</span>`:''}
+const CLU=[['Faction',/^(Faction abilit|Promissory|Home system|Monument)/],['Leaders and units',/^(Leader|Faction unit)/],['Technology',/^(Starting technolog|Faction technolog|Breakthrough)/]];
+function cluster(parts){const cols=CLU.map(()=>[]);parts.forEach(([t,h])=>{const i=CLU.findIndex(c=>c[1].test(t));cols[i<0?0:i].push(h)});return cols.map((c,i)=>c.length?`<div class="clc clc${i}">${c.join('')}</div>`:'').join('')}
+function loreHtml(t,lead){const s=t.match(/[^.!?]+[.!?]+["”’']?\s*/g)||[t];const ps=[];let cur='';s.forEach(x=>{cur+=x;if(cur.length>240){ps.push(cur.trim());cur=''}});if(cur.trim())ps.push(cur.trim());if(ps.length>1&&ps[ps.length-1].length<80){ps[ps.length-2]+=' '+ps.pop()}
+  return `<div class="lore">${ps.map((p,i)=>`<p${i?' class="more"':''}>${i===0&&lead?`<b>${esc(lead)}:</b> `:''}${esc(p)}</p>`).join('')}${ps.length>1?'<button type="button" class="rm">Read the rest</button>':''}</div>`}
 function techIcon(x){if(x.t==='Exploration'){const k=edk(x);return k&&T[k]?ic(k,k+' exploration'):''}if(x.t==='Technology'){const k=Object.keys(TECH).find(k=>(x.u||'').startsWith(k));if(k)return ic(k,k+' tech');if((x.u||'').startsWith('Unit upgrade'))return ic('Unit','Unit upgrade')}
   if(x.t==='Breakthrough'){const m=(x.u||'').match(/Synergy: (\w+) \/ (\w+)/);if(m)return `<span class="syi">${ic(m[1]+'L',m[1])}${ic(m[2]+'R',m[2])}</span>`}return ''}
 function subHtml(e,terms){let u=e.u||'';if(e.t==='Exploration'&&edk(e))u=u.replace(/^\w+ deck( · )?/,'');
@@ -220,12 +271,12 @@ function card(e,terms){
   let links='';
   if(e.ln){
     const lnx=e.stn?(()=>{const l=e.ln.slice();const k=l.findIndex(g=>g[0]==='Faction abilities')+1;l.splice(k,0,['Starting technologies',[],e.stn]);return l})():e.ln;
-    links=`<div class="links">${lnx.map(([t,ids,note])=>note?`<div><h4>${esc(t)}</h4><p class="stn">${esc(note[0])}</p>${note[1]?`<p class="stnn">${esc(note[1])}</p>`:''}</div>`:`<div><h4>${esc(t)}</h4><div class="lk${/technolog/i.test(t)?' tg':''}">${ids.map(id=>BY[id]).filter(Boolean).sort(/technolog/i.test(t)?((a,b)=>tord(a)-tord(b)||a.n.localeCompare(b.n)):(()=>0)).map(x=>`<button data-go="${esc(x.id)}"${chipStyle(x)}>${techIcon(x)}${x.t==='System'&&x.pl&&x.pl.length?x.pl.map(p=>`<span class="pc">${p.lg?ic('Legendary','Legendary planet'):''}${esc(p.n)}${RI(p.r,p.i)}</span>`).join('<span class="sl">/</span>'):esc(x.n)}</button>`).join('')}</div></div>`).join('')}${st.f===e.fk&&!st.q&&!st.t&&!st.s?'':`<div class="lk"><button data-f="${esc(e.fk)}">Open the ${esc(e.n.replace(/^The /,''))} page →</button></div>`}</div>`}
-  const lore=[];if(e.fl)lore.push(`<p class="fl">${esc(e.fl)}</p>`);
-  (e.pl||[]).forEach(p=>{if(p.fl)lore.push(`<p class="fl">${e.pl.length>1?`<b>${esc(p.n)}:</b> `:''}${esc(p.fl)}</p>`)});
+    links=`<div class="links cl">${cluster(lnx.map(([t,ids,note])=>[t,note?`<div><h4>${esc(t.replace(/\s+—\s+(.*)$/,' ($1)'))}</h4><p class="stn">${esc(note[0])}</p>${note[1]?`<p class="stnn">${esc(note[1])}</p>`:''}</div>`:`<div><h4>${esc(t.replace(/\s+—\s+(.*)$/,' ($1)'))}</h4><div class="lk${/technolog/i.test(t)?' tg':''}">${ids.map(id=>BY[id]).filter(Boolean).sort(/technolog/i.test(t)?((a,b)=>tord(a)-tord(b)||a.n.localeCompare(b.n)):(()=>0)).map(x=>`<button data-go="${esc(x.id)}"${chipStyle(x)}>${kindIcon(x)}${techIcon(x)}${x.t==='System'&&x.pl&&x.pl.length?x.pl.map(p=>`<span class="pc">${p.lg?ic('Legendary','Legendary planet'):''}${esc(p.n)}${RI(p.r,p.i)}</span>`).join('<span class="sl">/</span>'):esc(x.n)}</button>`).join('')}</div></div>`]))}${st.f===e.fk&&!st.q&&!st.t&&!st.s?'':`<div class="lk"><button data-f="${esc(e.fk)}">Open the ${esc(e.n.replace(/^The /,''))} page →</button></div>`}</div>`}
+  const lore=[];if(e.fl)lore.push(loreHtml(e.fl));
+  (e.pl||[]).forEach(p=>{if(p.fl)lore.push(loreHtml(p.fl,e.pl.length>1?p.n:''))});
   const fl=lore.length?`<details><summary>Lore</summary>${lore.join('')}</details>`:'';
-  const pls=e.pl&&e.pl.length?`<div class="pls">${e.pl.map(p=>`<div class="pr"><div class="pn"><b>${fmt(p.n,terms)}</b><span class="ri" title="Resources / Influence">${RI(p.r,p.i)}</span></div>${planetSub(p,terms)}${p.lg?`<p class="tx">${ic('Legendary','Legendary')}<span class="kw">LEGENDARY</span> — ${fmt(p.lg,terms)}</p>`:''}</div>`).join('')}</div>`:'';
-  return `<article class="c${e.t==='Faction'?' fa':''}${sy?' sy':''}" id="c-${esc(e.id)}" style="--tc:${col}${sy?`;--s1:${sy[0]};--s2:${sy[1]}`:''}"><div class="top"><span class="tag"${tcol(e)?` style="--tc:${tcol(e)}"`:''}>${techIcon(e)?`<span class="tagi">${techIcon(e)}</span>`:''}${esc(e.t==='Exploration'&&edk(e)?edk(e)+' exploration':e.t==='Technology'&&tcol(e)?(Object.keys(TECH).find(k=>TECH[k]===tcol(e)))+' tech':e.s==='Mon'&&e.t==='Unit'?'Monument':e.t)}</span><span class="src" title="${esc(SRCN[e.s])}">${esc(e.s)}${e.cx?' · '+esc(e.cx):''}</span>${fac}</div>${e.im?`<button class="pic" data-im="${esc(e.im)}" aria-label="Enlarge picture of ${esc(e.n)}"><img data-b="${esc(e.im)}" alt=""></button>`:''}<h3${Math.max(...e.n.split(/[\s\-\/]+/).map(w=>w.length))>=13?' class="lw"':''}>${fmt(e.n)}</h3>${subHtml(e,terms)}${stats}${pls}${e.sf&&e.sf.length?`<p class="tx">${fmt(e.x.split('\n').filter(l=>!l.startsWith('Starting fleet')).join('\n'),terms)}</p><div class="fleet"><span class="fh">Starting fleet</span><ul class="fli">${e.sf.map(([u,n])=>`<li><img src="${UICON[u]||''}" alt=""><b>${n}×</b> ${esc(u)}</li>`).join('')}</ul></div>`:(e.x?`<p class="tx">${fmt(e.x,terms)}</p>`:'')}${e.fs?`<div class="fs">${e.fs.im?`<button class="pic" data-im="${esc(e.fs.im)}" aria-label="Enlarge picture of ${esc(e.fs.n)}"><img data-b="${esc(e.fs.im)}" alt=""></button>`:''}<div class="fsh">Flip side</div><b class="fsn">${esc(e.fs.n)}</b>${e.fs.u?` <span class="sub">${esc(e.fs.u)}</span>`:''}${e.fs.st?`<div class="st">${Object.entries(e.fs.st).map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div>`:''}${e.fs.x?`<p class="tx">${fmt(e.fs.x,terms)}</p>`:''}</div>`:''}${e.no?`<p class="no"><b>Ruling note:</b> ${fmt(e.no,terms)}</p>`:''}${e.nref?nrefTable():''}${links}${fl}</article>`}
+  const pls=e.pl&&e.pl.length?`<div class="pls">${e.pl.map(p=>`<div class="pr"><div class="pn"><b>${fmt(p.n,terms)}</b><span class="ri" title="Resources / Influence">${RI(p.r,p.i)}</span></div>${planetSub(p,terms)}${p.lg?`<p class="tx">${ic('Legendary','Legendary')}<span class="kw">LEGENDARY:</span> ${fmt(p.lg,terms)}</p>`:''}</div>`).join('')}</div>`:'';
+  return `<article class="c${e.t==='Faction'?' fa':''}${e.t==='Leader'&&lrank(e)?' kl':''}${e.t==='Unit'?' ku':''}${sy?' sy':''}" id="c-${esc(e.id)}" style="--tc:${col}${sy?`;--s1:${sy[0]};--s2:${sy[1]}`:''}">${e.t==='Leader'&&lrank(e)?`<span class="pip" aria-hidden="true">${lrank(e)===3?'<i class="tri"></i>':'<i></i>'.repeat(lrank(e))}</span>`:''}<div class="top"><span class="tag"${tcol(e)?` style="--tc:${tcol(e)}"`:''}>${techIcon(e)?`<span class="tagi">${techIcon(e)}</span>`:''}${esc(e.t==='Exploration'&&edk(e)?edk(e)+' exploration':e.t==='Technology'&&tcol(e)?(Object.keys(TECH).find(k=>TECH[k]===tcol(e)))+' tech':e.s==='Mon'&&e.t==='Unit'?'Monument':e.t)}</span><span class="src" title="${esc(SRCN[e.s])}">${esc(e.s)}${e.cx?' · '+esc(e.cx):''}</span>${fac}</div>${e.im?`<button class="pic" data-im="${esc(e.im)}" aria-label="Enlarge picture of ${esc(e.n)}"><img data-b="${esc(e.im)}" alt=""></button>`:''}<h3${Math.max(...e.n.split(/[\s\-\/]+/).map(w=>w.length))>=13?' class="lw"':''}>${fmt(e.n)}</h3>${subHtml(e,terms)}${stats}${pls}${e.sf&&e.sf.length?`<p class="tx">${fmt(e.x.split('\n').filter(l=>!l.startsWith('Starting fleet')).join('\n'),terms)}</p><div class="fleet"><span class="fh">Starting fleet</span><ul class="fli">${e.sf.map(([u,n])=>`<li><img src="${UICON[u]||''}" alt=""><b>${n}×</b> ${esc(u)}</li>`).join('')}</ul></div>`:(e.x?`<p class="tx">${fmt(e.x,terms)}</p>`:'')}${e.fs?`<div class="fs">${e.fs.im?`<button class="pic" data-im="${esc(e.fs.im)}" aria-label="Enlarge picture of ${esc(e.fs.n)}"><img data-b="${esc(e.fs.im)}" alt=""></button>`:''}<div class="fsh">Flip side</div><b class="fsn">${esc(e.fs.n)}</b>${e.fs.u?` <span class="sub">${esc(e.fs.u)}</span>`:''}${e.fs.st?`<div class="st">${Object.entries(e.fs.st).map(([k,v])=>`<span>${esc(k)} <b>${esc(v)}</b></span>`).join('')}</div>`:''}${e.fs.x?`<p class="tx">${fmt(e.fs.x,terms)}</p>`:''}</div>`:''}${e.no?`<p class="no"><b>Ruling note:</b> ${fmt(e.no,terms)}</p>`:''}${e.nref?nrefTable():''}${links}${fl}</article>`}
 
 function score(e,terms){
   const n=e._n,ph=terms.join(' ');let s=0;
@@ -280,7 +331,7 @@ function run(){
   else if(st.f&&!st.t&&!st.s)list.sort((a,b)=>fo(a[1])-fo(b[1]));
   else if(COMB.has(st.t)&&(!st.s||st.t==='Exploration')&&!st.f){const k=e=>(e.hb?2:e.s==='TF'?1:0);const dk=e=>st.t==='Technology'?tgi(e)*100+(e.f?50:preq(e)):st.t==='Exploration'?['cultural','hazardous','industrial','frontier'].findIndex(x=>(e.u||'').toLowerCase().startsWith(x)):0;list.sort((a,b)=>k(a[1])-k(b[1])||(a[1].hb?a[1].s.localeCompare(b[1].s):0)||dk(a[1])-dk(b[1])||(st.t==='Technology'&&a[1].f?(FN[a[1].f]||'').localeCompare(FN[b[1].f]||'')||preq(a[1])-preq(b[1]):0)||a[1].n.localeCompare(b[1].n,undefined,{numeric:true}))}
   else{const tm={};for(const [,e] of list)tm[e.t]=Math.min(tm[e.t]??1e9,e._o);const ed=e=>e.t==='Exploration'?['cultural','hazardous','industrial','frontier'].findIndex(x=>(e.u||'').toLowerCase().startsWith(x)):0;list.sort((a,b)=>tm[a[1].t]-tm[b[1].t]||ed(a[1])-ed(b[1])||a[1]._o-b[1]._o)}
-  shown=60;draw(terms)}
+  shown=(st.f&&!st.q)?9999:60;draw(terms)}
 
 function more(){
   const terms=st.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -308,9 +359,29 @@ let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
   if(st.q&&GROUP&&e.t!==LASTT){h+=`<h3 class="tdiv">${esc(PL(e.t))} <span class="gc">${GCNT[e.t]}</span></h3>`;LASTT=e.t}
   if(!st.q&&!(e.t==='Faction'&&st.f)){const FF=st.f?ALL.find(x=>x.fk===st.f):null;const g=COMB.has(st.t)&&!st.f&&!st.s?(e.s==='TF'?'TF':e.hb?e.s:'MAIN'):st.f&&!st.t&&!st.s?(e.s==='Mon'&&LASTS!==null?LASTS:e.s==='TF'?'TF':e.hb?(FF&&FF.hb?FF.s:e.s):'MAIN'):e.s;if(g!==LASTS){h=g==='MAIN'?'':`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
-    const tt=e.s==='Mon'?'Monument':(st.f&&e.gt)||e.t;const one=e.s==='Mon';if(st.t==='Technology'&&!st.f&&!st.s){const dn=(TGRP[tgi(e)]||'Other')+(e.f?' — faction':'');if(dn!==LASTT){h+=`<h3 class="tdiv">${T[TGRP[tgi(e)]]?ic(TGRP[tgi(e)]):''} ${esc(dn==='Unit upgrade'?'Unit upgrades':dn==='Unit upgrade — faction'?'Unit upgrades — faction':dn==='Other — faction'?'Other faction technologies':dn)}</h3>`;LASTT=dn}}
+    const tt=e.s==='Mon'?'Monument':(st.f&&e.gt)||e.t;const one=e.s==='Mon';if(st.t==='Technology'&&!st.f&&!st.s){const dn=(TGRP[tgi(e)]||'Other')+(e.f?' (faction)':'');if(dn!==LASTT){h+=`<h3 class="tdiv">${T[TGRP[tgi(e)]]?ic(TGRP[tgi(e)]):''} ${esc(dn==='Unit upgrade'?'Unit upgrades':dn==='Unit upgrade (faction)'?'Faction unit upgrades':dn==='Other (faction)'?'Other faction technologies':dn)}</h3>`;LASTT=dn}}
     if(st.t==='Exploration'&&!st.f){const dn=((e.u||'').split(' deck')[0]||'').toLowerCase();if(dn!==LASTT){h+=`<h3 class="tdiv">${esc(dn.charAt(0).toUpperCase()+dn.slice(1))}</h3>`;LASTT=dn}}if(st.f&&tt!==LASTT){h+=`<h3 class="tdiv">${esc(one?'Monument':PL(tt))}</h3>`;LASTT=tt}}
   return h+card(e,terms)}).join('')}
+
+const TABSEL={};
+function factionTabs(){
+  const res=$('#res');const fa=res.querySelector('.c.fa');if(!fa)return;
+  const tabs=[];let cur=null,grp=null;
+  [...res.children].forEach(x=>{if(x===fa)return;
+    if(x.matches('h2.div')){grp=x.textContent.trim();cur={name:grp,els:[x]};tabs.push(cur);return}
+    if(x.matches('h3.tdiv')){if(grp){cur.els.push(x);return}const nm=x.textContent.trim();x.classList.add('tabhead');cur={name:nm,els:[x]};tabs.push(cur);return}
+    if(cur)cur.els.push(x)});
+  if(tabs.length<2)return;
+  tabs.forEach(t=>t.n=t.els.filter(x=>x.tagName==='ARTICLE').length);
+  const bar=document.createElement('div');bar.className='ftabs';bar.setAttribute('role','tablist');
+  bar.innerHTML=tabs.map((t,i)=>`<button type="button" role="tab" data-i="${i}">${esc(t.name)}<small>${t.n}</small></button>`).join('');
+  bar.style.setProperty('--tc',fa.style.getPropertyValue('--tc'));
+  fa.after(bar);
+  const show=i=>{tabs.forEach((t,j)=>t.els.forEach(x=>x.classList.toggle('tabhide',i!==j)));bar.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-selected',i===j)});TABSEL[st.f]=tabs[i].name};
+  const want=tabs.findIndex(t=>t.name===TABSEL[st.f]);show(want<0?0:want);
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.lore .rm');if(b){b.parentNode.classList.add('open');b.remove()}});
 function draw(terms){
   SEEN.clear();
   const browsing=!st.q&&!st.t&&!st.s&&!st.f;
@@ -318,6 +389,7 @@ function draw(terms){
   $('#res').innerHTML=browsing?'':(list.length?(LASTS=null,LASTT=null,cards(list.slice(0,shown),hl(terms))):'<p class="empty">Nothing matches. Try fewer words or clear a filter.</p>');
   $('#more').hidden=browsing||shown>=list.length;
   $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`;
+  if(st.f&&!st.q&&!st.t&&!st.s&&!st.only)factionTabs();
   hydrate();
   $('#count').textContent=browsing?`${ALL.filter(e=>st.hb||!e.hb).length} entries`:`${list.length} result${list.length===1?'':'s'}`}
 
