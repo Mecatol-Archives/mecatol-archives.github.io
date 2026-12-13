@@ -47,25 +47,59 @@ header p{margin:8px 0 0;color:#c4c9e2;max-width:62ch}
 .row select,.row button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--fline);background:var(--field);color:#fff}
 .row select{flex:1 1 140px;padding-right:30px;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23aab2d6' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 #count{color:#a2a9c6;font-size:14px}
+
+header .lead{text-align:center;margin:10px auto 0;max-width:46ch;font-size:16px;line-height:1.45}
+.bar .in{max-width:820px}
+.row.fgr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.row.fgr select,.row.fgr button{width:100%;min-width:0;text-align:center;text-align-last:center}
+.row.cnt{justify-content:space-between;min-height:0}.row.cnt button{min-height:34px;padding:0 12px;font-size:14px}
+@media (max-width:620px){.row.fgr{grid-template-columns:1fr 1fr}}
+.bt{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+@media (max-width:1100px){.bt{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:500px){.bt{grid-template-columns:repeat(4,1fr);gap:5px}}
+.ty{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;padding:8px 2px;border-radius:10px;background:radial-gradient(70% 50% at 50% 32%,color-mix(in srgb,var(--tc) 14%,transparent),transparent 72%),var(--card);border:1px solid color-mix(in srgb,var(--tc) 18%,var(--line))}
+.ty:hover,.ty:focus-visible{border-color:var(--tc)}.ty:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
+.ty b{font-weight:600;font-size:12.5px;margin-top:4px;line-height:1.15;min-height:2.3em;display:flex;align-items:center}.ty small{color:var(--mute);font-size:11.5px}
+.ty .art{height:60px;display:grid;place-items:center}
+.ty .art img{height:54px;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.ty .art img.tile{height:50px;border-radius:0;box-shadow:none}.ty .art img.ev{height:46px;border-radius:50%}
+.ty .fan{position:relative;display:block;width:74px;height:58px}
+.ty .fan img{position:absolute;left:50%;top:3px;height:50px;transform-origin:50% 100%}
+.ty .f3 img:nth-child(1){transform:translateX(-50%) rotate(-16deg)}.ty .f3 img:nth-child(2){transform:translateX(-50%)}.ty .f3 img:nth-child(3){transform:translateX(-50%) rotate(16deg)}
+.ty .f4 img:nth-child(1){transform:translateX(-50%) rotate(-21deg)}.ty .f4 img:nth-child(2){transform:translateX(-50%) rotate(-7deg)}.ty .f4 img:nth-child(3){transform:translateX(-50%) rotate(7deg)}.ty .f4 img:nth-child(4){transform:translateX(-50%) rotate(21deg)}
+.ty .tq4{display:grid;grid-template-columns:22px 22px;gap:4px}.ty .tq4 img{width:22px;height:22px;box-shadow:none;border-radius:0}
+.ty .pl svg{width:32px;height:32px;color:var(--tc)}
+@media (max-width:500px){.ty .art{height:50px}.ty .art img{height:44px}.ty .art img.tile{height:42px}.ty .art img.ev{height:38px}.ty .fan{width:62px;height:48px}.ty .fan img{height:41px}.ty .tq4{grid-template-columns:18px 18px}.ty .tq4 img{width:18px;height:18px}.ty b{font-size:11px}.ty small{font-size:10.5px}}
+.htabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:4px;scrollbar-width:none}
+.htabs button{all:unset;cursor:pointer;white-space:nowrap;padding:10px 12px;color:var(--mute);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
+.htabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.htabs button i{font-style:normal;font-weight:400;font-size:12px;opacity:.75;margin-left:3px}
+.htabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px}
+.em{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 4px 8px;border-radius:10px;text-align:center;background:radial-gradient(60% 45% at 50% 32%,color-mix(in srgb,var(--fc) 15%,transparent),transparent 72%),var(--card);border:1px solid var(--line);font-weight:600;font-size:13.5px;line-height:1.2}
+.em:hover,.em:focus-visible{border-color:var(--fc)}.em:focus-visible{outline:2px solid var(--fc);outline-offset:2px}
+.em img{width:40px;height:40px;object-fit:contain}
+.em span{min-height:2.4em;display:flex;align-items:center;justify-content:center}
+@media (max-width:500px){.wall{grid-template-columns:repeat(4,1fr);gap:5px}.em{font-size:11.5px;padding:8px 2px 6px}.em img{width:34px;height:34px}}
+.fgh{font-size:14px;margin:16px 0 8px;color:var(--mute);font-weight:600}
 </style>
 <header>
 <svg class="stars" aria-hidden="true" id="stars"></svg>
 <div class="in">
 <h1>Imperial Archive</h1>
 <p class="sub">A Twilight Imperium 4 reference</p>
-<p>Every card and component of the Fourth Edition in one place: base game, Prophecy of Kings, Thunder's Edge and Twilight's Fall. Type anything: a card name, a keyword like "sustain damage", or a rules word like "wormhole".</p>
+<p class="lead">Every card from the base game, Prophecy of Kings, Thunder's Edge and Twilight's Fall.</p>
 </div>
 </header>
 <div class="bar"><div class="in">
-<input id="q" type="search" placeholder="Search 1,371 entries…" autocomplete="off" aria-label="Search">
-<div class="row">
+<input id="q" type="search" placeholder="Card name, keyword or rule…" autocomplete="off" aria-label="Search">
+<div class="row fgr">
 <select id="ft" aria-label="Type"></select>
 <select id="fs" aria-label="Expansion"></select>
 <select id="ff" aria-label="Faction"></select>
-<button id="clr" type="button">Clear</button>
 <button id="hbb" type="button" aria-pressed="false">Enable homebrew</button>
-<span id="count"></span>
 </div>
+<div class="row cnt"><span id="count"></span><button id="clr" type="button" hidden>Clear filters</button></div>
 </div></div>
 
 <style>
@@ -176,7 +210,8 @@ header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;mar
 <main>
 <div id="load">Loading card data…</div>
 <div id="home" hidden>
-<div class="sect"><h2>Factions</h2><div id="facs"></div></div>
+<div class="sect"><h2>Browse by card type</h2><div id="browse" class="bt"></div></div>
+<div class="sect"><h2>Factions</h2><div id="ftabs" class="htabs" role="tablist"></div><div id="facs"></div></div>
 </div>
 <button id="back" type="button" hidden></button>
 <div id="res"></div>
@@ -312,7 +347,7 @@ function run(){
   for(const e of ALL){
     if(st.only&&e.id!==st.only)continue;
     if(e.hb&&!st.hb)continue;
-    if(st.t&&e.t!==st.t)continue;if(st.s&&e.s!==st.s)continue;
+    if(st.t&&e.t!==st.t&&!(st.t==='Objective'&&/ objective$/.test(e.t)))continue;if(st.s&&e.s!==st.s)continue;
     if(st.f&&e.f!==st.f&&e.fk!==st.f&&!(e.f==='keleres'&&st.f.startsWith('keleres')))continue;
     let sc=0;
     if(terms.length){sc=score(e,terms);if(sc<0)continue;if(terms.length>1&&e._all.includes(phrase))sc+=30}
@@ -347,16 +382,33 @@ function visFacs(){return ALL.filter(e=>e.t==='Faction'&&(st.hb||!e.hb))}
 function setup(){
   const vis=ALL.filter(e=>st.hb||!e.hb);
   const tc={};vis.forEach(e=>tc[e.t]=(tc[e.t]||0)+1);
-  $('#ft').innerHTML='<option value="">All types</option>'+TYPES.map(t=>`<option value="${esc(t)}">${esc(PL(t))}</option>`).join('');
+  $('#ft').innerHTML='<option value="">All types</option><option value="Objective">Objectives (all)</option>'+TYPES.map(t=>`<option value="${esc(t)}">${esc(PL(t))}</option>`).join('');
   $('#fs').innerHTML='<option value="">All expansions</option>'+SRC.filter(s=>st.hb||!HBS.includes(s)).map(s=>`<option value="${esc(s)}">${esc(SRCN[s])}</option>`).join('');
   const facs=visFacs();
   $('#ff').innerHTML='<option value="">All factions</option>'+facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).map(f=>`<option value="${esc(f.fk)}">${esc(f.n.replace(/^The /,''))}</option>`).join('');
-  $('#facs').innerHTML=fgrid(facs,f=>`data-f="${esc(f.fk)}"`);
-  $('#q').placeholder=`Search ${vis.length.toLocaleString()} entries…`;
+  $('#facs').innerHTML=wall(facs);$('#browse').innerHTML=browseHtml(vis);drawFtabs(facs);
+  $("#q").placeholder="Card name, keyword or rule…";
   $('#hbb').textContent=st.hb?'Homebrew on':'Enable homebrew';$('#hbb').setAttribute('aria-pressed',st.hb);
   hydrate()}
 function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(groups[f.s]=groups[f.s]||[]).push(f)});
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}${FCOL[f.fk]?` style="border-left:5px solid ${FCOL[f.fk]}"`:''}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
+
+const BKI=k=>`<img src="img/backs/${k}.${k==='tile'?'png':'webp'}" alt="" loading="lazy">`,BFAN=(...ks)=>`<span class="fan f${ks.length}">${ks.map(BKI).join('')}</span>`;
+function browseHtml(vis){const c={};vis.forEach(e=>{c[e.t]=(c[e.t]||0)+1});const tf=vis.filter(e=>e.s==='TF').length;
+  const B=[['Action cards','t','Action card','#e5484d',BKI('action')],['Agendas','t','Agenda','#3e8ef7',BKI('agenda')],['Objectives','t','Objective','#f08a3c',BFAN('pub1','pub2','secret')],
+  ['Technologies','t','Technology','#30a46c',`<span class="tq4">${['Propulsion','Biotic','Cybernetic','Warfare'].map(k=>`<img src="${T[k]}" alt="">`).join('')}</span>`],
+  ['Systems','t','System','#2fb8c4',BKI('tile').replace('<img','<img class="tile"')],['Explorations','t','Exploration','#9aa3c4',BFAN('cultural','hazardous','industrial','frontier')],
+  ['Relics','t','Relic','#e2b52b',BKI('relic')],['Strategy cards','t','Strategy card','#f26fae',BFAN('sc1','sc4','sc7')],['Promissory notes','t','Promissory note','#5fb3c9',BKI('pn')],
+  ["Twilight's Fall",'s','TF','#9b6cf0',BFAN('genome','tfab','paradigm','edict')],['Galactic events','t','Galactic event','#5cc8ff',BKI('event').replace('<img','<img class="ev"')],
+  ['Plots','t','Plot','#d6409f','<span class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/></svg></span>']];
+  return B.map(([n,k,v,col,art])=>{const cnt=k==='s'?tf:v==='Objective'?(c['Public objective']||0)+(c['Secret objective']||0):(c[v]||0);return cnt?`<button class="ty" data-b${k}="${esc(v)}" style="--tc:${col}"><span class="art">${art}</span><b>${esc(n)}</b><small>${cnt}</small></button>`:''}).join('')}
+let FTAB='';
+function facGroups(facs){const g={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(g[f.s]=g[f.s]||[]).push(f)});return SRC.filter(s=>g[s]).map(s=>[s,g[s]])}
+function wall(facs){return facGroups(facs).map(([s,fs])=>`<div class="fgw" data-g="${esc(s)}"><h3 class="fgh">${esc(SRCN[s])}</h3><div class="wall">${fs.map(f=>`<button class="em" data-f="${esc(f.fk)}" style="--fc:${FCOL[f.fk]||'#8a93b8'}">${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}</span></button>`).join('')}</div></div>`).join('')}
+function drawFtabs(facs){const gs=facGroups(facs);if(FTAB&&!gs.some(g=>g[0]===FTAB))FTAB='';
+  $('#ftabs').innerHTML=`<button role="tab" data-ft="" aria-selected="${!FTAB}">All <i>${facs.length}</i></button>`+gs.map(([s,fs])=>`<button role="tab" data-ft="${esc(s)}" aria-selected="${FTAB===s}">${esc(s)} <i>${fs.length}</i></button>`).join('');
+  document.querySelectorAll('#facs .fgw').forEach(d=>d.hidden=!!FTAB&&d.dataset.g!==FTAB)}
+$('#ftabs').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;FTAB=b.dataset.ft;drawFtabs(visFacs());hydrate()});
 let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
   if(st.q&&GROUP&&e.t!==LASTT){h+=`<h3 class="tdiv">${esc(PL(e.t))} <span class="gc">${GCNT[e.t]}</span></h3>`;LASTT=e.t}
@@ -393,6 +445,7 @@ function draw(terms){
   $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`;
   if(st.f&&!st.q&&!st.t&&!st.s&&!st.only)factionTabs();
   hydrate();
+  $('#clr').hidden=browsing&&!st.only;
   $('#count').textContent=browsing?`${ALL.filter(e=>st.hb||!e.hb).length} entries`:`${list.length} result${list.length===1?'':'s'}`}
 
 function sync(){$('#q').value=st.q;$('#ft').value=st.t;$('#fs').value=st.s;$('#ff').value=st.f;save();
@@ -417,6 +470,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('[data-nref]')){ev.p
 document.addEventListener('click',ev=>{
   if(ev.target.closest('#lb')){$('#lb').hidden=true;return}
   const pc=ev.target.closest('[data-im]');if(pc){pic(pc.dataset.im).then(u=>{if(u){$('#lb img').src=u;$('#lb').hidden=false}});return}
+  const bb=ev.target.closest('[data-bt],[data-bs]');if(bb){push();st.only='';st.q='';st.f='';st.t=bb.dataset.bt||'';st.s=bb.dataset.bs||'';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)});return}
   const b=ev.target.closest('[data-f],[data-go],[data-t]');if(!b)return;
   if(b.dataset.f)fac(b.dataset.f);else if(b.dataset.go)go(b.dataset.go);else if(b.dataset.t){st.only='';st.t=b.dataset.t;sync()}});
 let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.nohl=false;st.only='';st.q=e.target.value;sync()},120)});
