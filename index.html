@@ -123,6 +123,15 @@ header .lead{text-align:center;margin:10px auto 0;max-width:46ch;font-size:16px;
 .c.lorep .lore p:first-child::first-letter{font-size:2.6em;float:left;line-height:.9;margin:4px 8px 0 0;font-weight:700;color:var(--tc,var(--acc))}
 .c.lorep .lore p.more{display:block}.c.lorep .lore p b{color:var(--tc,var(--acc))}
 @media (max-width:620px){.c.lorep{padding:16px}.c.lorep .lore p{font-size:15px}}
+@media (min-width:1000px){
+.c.fa .links.cl{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.c.fa .links.cl .clc{display:contents}
+.c.fa .links.cl .clc>div{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);margin:0}
+.c.fa .links.cl .clc>div>p{grid-column:2;margin:0}.c.fa .links.cl .clc>div>p.stnn{margin-top:-6px}
+.c.fa .links.cl h4{margin:0;font-size:12.5px}
+.c.fa .links.cl .lk.tg{display:flex}.c.fa .links.cl .lk.tg button{width:auto}
+.c.fa .links{border-top:0;padding-top:0}
+}
 </style>
 <header>
 <svg class="stars" aria-hidden="true" id="stars"></svg>
