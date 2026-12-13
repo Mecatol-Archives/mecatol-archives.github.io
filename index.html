@@ -295,7 +295,7 @@ const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twi
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let FCOL={},ALL=[],FN={},BY={},shown=60,list=[];
-const st={q:'',t:'',s:'',f:'',hb:false,nohl:false,only:''};const STOPW=new Set(['of','the','a','an','and','or','to','in','on','at','for','by','is','it','as','be','with','from','into','your','you','that','this','each','any','all','can','may','not','its','up']);function hl(t){return []}
+const st={q:'',t:'',s:'',f:'',hb:false,nohl:false,only:'',xs:''};const STOPW=new Set(['of','the','a','an','and','or','to','in','on','at','for','by','is','it','as','be','with','from','into','your','you','that','this','each','any','all','can','may','not','its','up']);function hl(t){return []}
 try{localStorage.removeItem('ti4s')}catch(e){}
 const BC={};
 const bundle=b=>BC[b]||(BC[b]=fetch('b/'+b+'.json').then(r=>r.json()).catch(()=>{delete BC[b];return {}}));
@@ -400,7 +400,7 @@ function run(){
   for(const e of ALL){
     if(st.only&&e.id!==st.only)continue;
     if(e.hb&&!st.hb)continue;
-    if(st.t&&e.t!==st.t&&!(st.t==='Objective'&&/ objective$/.test(e.t)))continue;if(st.s&&e.s!==st.s)continue;
+    if(st.xs&&e.s===st.xs)continue;if(st.t&&e.t!==st.t&&!(st.t==='Objective'&&/ objective$/.test(e.t)))continue;if(st.s&&e.s!==st.s)continue;
     if(st.f&&e.f!==st.f&&e.fk!==st.f&&!(e.f==='keleres'&&st.f.startsWith('keleres')))continue;
     let sc=0;
     if(terms.length){sc=score(e,terms);if(sc<0)continue;if(terms.length>1&&e._all.includes(phrase))sc+=30}
@@ -447,14 +447,14 @@ function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replac
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}${FCOL[f.fk]?` style="border-left:5px solid ${FCOL[f.fk]}"`:''}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
 
 const BKI=k=>`<img src="img/backs/${k}.${k==='tile'?'png':'webp'}" alt="" loading="lazy">`,BFAN=(...ks)=>`<span class="fan f${ks.length}">${ks.map(BKI).join('')}</span>`;
-function browseHtml(vis){const c={};vis.forEach(e=>{c[e.t]=(c[e.t]||0)+1});const tf=vis.filter(e=>e.s==='TF').length;
+function browseHtml(vis){const c={};vis.forEach(e=>{if(e.s!=='TF')c[e.t]=(c[e.t]||0)+1});const tf=vis.filter(e=>e.s==='TF').length;
   const B=[['Action cards','t','Action card','#e5484d',BKI('action')],['Agendas','t','Agenda','#3e8ef7',BKI('agenda')],['Objectives','t','Objective','#f08a3c',BFAN('pub1','pub2','secret')],
   ['Technologies','t','Technology','#30a46c',`<span class="tq4">${['Propulsion','Biotic','Cybernetic','Warfare'].map(k=>`<img src="${T[k]}" alt="">`).join('')}</span>`],
   ['Systems','t','System','#2fb8c4',BKI('tile').replace('<img','<img class="tile"')],['Explorations','t','Exploration','#9aa3c4',BFAN('cultural','hazardous','industrial','frontier')],
   ['Relics','t','Relic','#e2b52b',BKI('relic')],['Strategy cards','t','Strategy card','#f26fae',BFAN('sc1','sc4','sc7')],['Promissory notes','t','Promissory note','#5fb3c9',BKI('pn')],
   ["Twilight's Fall",'s','TF','#9b6cf0',BFAN('genome','tfab','paradigm','edict')],['Galactic events','t','Galactic event','#5cc8ff',BKI('event').replace('<img','<img class="ev"')],
   ['Plots','t','Plot','#6a5cff',BKI('plot')]];
-  return B.map(([n,k,v,col,art])=>{const cnt=k==='s'?tf:v==='Objective'?(c['Public objective']||0)+(c['Secret objective']||0):(c[v]||0);return cnt?`<button class="ty" data-b${k}="${esc(v)}" style="--tc:${col}"><span class="art">${art}</span><b>${esc(n)}</b><small>${cnt}</small></button>`:''}).join('')}
+  return B.map(([n,k,v,col,art])=>{const cnt=k==='s'?tf:v==='Objective'?(c['Public objective']||0)+(c['Secret objective']||0):(c[v]||0);return cnt?`<button class="ty" data-b${k}="${esc(v)}"${k==='t'?' data-xs="TF"':''} style="--tc:${col}"><span class="art">${art}</span><b>${esc(n)}</b><small>${cnt}</small></button>`:''}).join('')}
 let FTAB='';
 function facGroups(facs){const g={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(g[f.s]=g[f.s]||[]).push(f)});return SRC.filter(s=>g[s]).map(s=>[s,g[s]])}
 function wall(facs){return facGroups(facs).map(([s,fs])=>`<div class="fgw" data-g="${esc(s)}"><h3 class="fgh">${esc(SRCN[s])}</h3><div class="wall">${fs.map(f=>`<button class="em" data-f="${esc(f.fk)}" style="--fc:${FCOL[f.fk]||'#8a93b8'}">${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}</span></button>`).join('')}</div></div>`).join('')}
@@ -523,9 +523,9 @@ function label(x){if(x.f&&!x.q&&!x.t&&!x.s){const f=ALL.find(e=>e.fk===x.f);retu
 function push(){HIST.push({st:{...st},y:scrollY});drawBack()}
 function drawBack(){const b=$('#back');const h=HIST[HIST.length-1];b.hidden=!h;if(h)b.textContent='← Back to '+label(h.st)}
 function back(){const h=HIST.pop();if(!h)return;Object.assign(st,h.st);sync();drawBack();requestAnimationFrame(()=>window.scrollTo({top:h.y}))}
-function go(id){const e=BY[id];if(!e)return;push();st.q='';st.t='';st.s='';st.f='';
+function go(id){const e=BY[id];if(!e)return;push();st.q='';st.t='';st.s='';st.f='';st.xs='';
   st.q=e.n;st.t=e.t;st.nohl=true;st.only=id;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
-function fac(k){st.only='';if(st.f!==k||st.q||st.t||st.s)push();st.q='';st.t='';st.s='';st.f=k;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
+function fac(k){st.only='';st.xs='';if(st.f!==k||st.q||st.t||st.s)push();st.q='';st.t='';st.s='';st.f=k;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
 
 
 const NREF=[['Flagship','7 (x2)','1','3','Sustain Damage'],['War Sun','3 (x3)','2','6','Sustain Damage, Bombardment 3 (x3)'],['Dreadnought','5','2','1','Sustain Damage, Bombardment 5'],['Carrier','9','2','6',''],['Cruiser','6','3','1',''],['Destroyer','8','2','','Anti-Fighter Barrage 6 (x3)'],['Fighter','8','2','',''],['PDS','','','','Planetary Shield, Space Cannon 6'],['Mech','6','','','Sustain Damage'],['Infantry','8','','',''],['Space Dock','','','','']];
@@ -535,17 +535,17 @@ document.addEventListener('click',ev=>{if(ev.target.closest('[data-nref]')){ev.p
 document.addEventListener('click',ev=>{
   if(ev.target.closest('#lb')){$('#lb').hidden=true;return}
   const pc=ev.target.closest('[data-im]');if(pc){pic(pc.dataset.im).then(u=>{if(u){$('#lb img').src=u;$('#lb').hidden=false}});return}
-  const bb=ev.target.closest('[data-bt],[data-bs]');if(bb){push();st.only='';st.q='';st.f='';st.t=bb.dataset.bt||'';st.s=bb.dataset.bs||'';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)});return}
+  const bb=ev.target.closest('[data-bt],[data-bs]');if(bb){push();st.only='';st.q='';st.f='';st.t=bb.dataset.bt||'';st.s=bb.dataset.bs||'';st.xs=bb.dataset.xs||'';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)});return}
   const b=ev.target.closest('[data-f],[data-go],[data-t]');if(!b)return;
   if(b.dataset.f)fac(b.dataset.f);else if(b.dataset.go)go(b.dataset.go);else if(b.dataset.t){st.only='';st.t=b.dataset.t;sync()}});
 let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.nohl=false;st.only='';st.q=e.target.value;sync()},120)});
-$('#ft').addEventListener('change',e=>{st.only='';st.t=e.target.value;sync()});
-$('#fs').addEventListener('change',e=>{st.only='';st.s=e.target.value;sync()});
-$('#ff').addEventListener('change',e=>{st.only='';st.f=e.target.value;sync()});
+$('#ft').addEventListener('change',e=>{st.only='';st.xs='';st.t=e.target.value;sync()});
+$('#fs').addEventListener('change',e=>{st.only='';st.xs='';st.s=e.target.value;sync()});
+$('#ff').addEventListener('change',e=>{st.only='';st.xs='';st.f=e.target.value;sync()});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true});
 $('#back').addEventListener('click',back);
 $('#hbb').addEventListener('click',()=>{st.hb=!st.hb;if(!st.hb){if(HBS.includes(st.s))st.s='';const f=ALL.find(e=>e.fk===st.f);if(f&&f.hb)st.f=''}setup();sync()});
-$('#clr').addEventListener('click',()=>{HIST.length=0;drawBack();st.q=st.t=st.s=st.f=st.only='';sync();$('#q').focus()});
+$('#clr').addEventListener('click',()=>{HIST.length=0;drawBack();st.q=st.t=st.s=st.f=st.only=st.xs='';sync();$('#q').focus()});
 $('#more').addEventListener('click',more);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&FN[h]&&h!==st.f)fac(h)});
 
