@@ -452,7 +452,7 @@ function browseHtml(vis){const c={};vis.forEach(e=>{c[e.t]=(c[e.t]||0)+1});const
   ['Systems','t','System','#2fb8c4',BKI('tile').replace('<img','<img class="tile"')],['Explorations','t','Exploration','#9aa3c4',BFAN('cultural','hazardous','industrial','frontier')],
   ['Relics','t','Relic','#e2b52b',BKI('relic')],['Strategy cards','t','Strategy card','#f26fae',BFAN('sc1','sc4','sc7')],['Promissory notes','t','Promissory note','#5fb3c9',BKI('pn')],
   ["Twilight's Fall",'s','TF','#9b6cf0',BFAN('genome','tfab','paradigm','edict')],['Galactic events','t','Galactic event','#5cc8ff',BKI('event').replace('<img','<img class="ev"')],
-  ['Plots','t','Plot','#d6409f','<span class="pl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/></svg></span>']];
+  ['Plots','t','Plot','#6a5cff',BKI('plot')]];
   return B.map(([n,k,v,col,art])=>{const cnt=k==='s'?tf:v==='Objective'?(c['Public objective']||0)+(c['Secret objective']||0):(c[v]||0);return cnt?`<button class="ty" data-b${k}="${esc(v)}" style="--tc:${col}"><span class="art">${art}</span><b>${esc(n)}</b><small>${cnt}</small></button>`:''}).join('')}
 let FTAB='';
 function facGroups(facs){const g={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(g[f.s]=g[f.s]||[]).push(f)});return SRC.filter(s=>g[s]).map(s=>[s,g[s]])}
