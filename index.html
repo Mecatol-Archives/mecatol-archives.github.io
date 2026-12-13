@@ -163,7 +163,7 @@ const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twi
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let FCOL={},ALL=[],FN={},BY={},shown=60,list=[];
-const st={q:'',t:'',s:'',f:'',hb:false};
+const st={q:'',t:'',s:'',f:'',hb:false,nohl:false};const STOPW=new Set(['of','the','a','an','and','or','to','in','on','at','for','by','is','it','as','be','with','from','into','your','you','that','this','each','any','all','can','may','not','its','up']);function hl(t){return st.nohl?[]:(t||[]).filter(w=>w.length>1&&!STOPW.has(w))}
 try{localStorage.removeItem('ti4s')}catch(e){}
 const BC={};
 const bundle=b=>BC[b]||(BC[b]=fetch('b/'+b+'.json').then(r=>r.json()).catch(()=>{delete BC[b];return {}}));
@@ -254,7 +254,7 @@ function run(){
 function more(){
   const terms=st.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const next=list.slice(shown,shown+60);shown+=next.length;
-  $('#res').insertAdjacentHTML('beforeend',cards(next,terms));
+  $('#res').insertAdjacentHTML('beforeend',cards(next,hl(terms)));
   hydrate();
   $('#more').hidden=shown>=list.length;
   $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`}
@@ -283,7 +283,7 @@ function draw(terms){
   SEEN.clear();
   const browsing=!st.q&&!st.t&&!st.s&&!st.f;
   $('#home').hidden=!browsing;
-  $('#res').innerHTML=browsing?'':(list.length?(LASTS=null,LASTT=null,cards(list.slice(0,shown),terms)):'<p class="empty">Nothing matches. Try fewer words or clear a filter.</p>');
+  $('#res').innerHTML=browsing?'':(list.length?(LASTS=null,LASTT=null,cards(list.slice(0,shown),hl(terms))):'<p class="empty">Nothing matches. Try fewer words or clear a filter.</p>');
   $('#more').hidden=browsing||shown>=list.length;
   $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`;
   hydrate();
@@ -300,7 +300,7 @@ function push(){HIST.push({st:{...st},y:scrollY});drawBack()}
 function drawBack(){const b=$('#back');const h=HIST[HIST.length-1];b.hidden=!h;if(h)b.textContent='← Back to '+label(h.st)}
 function back(){const h=HIST.pop();if(!h)return;Object.assign(st,h.st);sync();drawBack();requestAnimationFrame(()=>window.scrollTo({top:h.y}))}
 function go(id){const e=BY[id];if(!e)return;push();st.q='';st.t='';st.s='';st.f='';
-  st.q=e.n;st.t=e.t;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
+  st.q=e.n;st.t=e.t;st.nohl=true;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
 function fac(k){if(st.f!==k||st.q||st.t||st.s)push();st.q='';st.t='';st.s='';st.f=k;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
 
 document.addEventListener('click',ev=>{
@@ -308,7 +308,7 @@ document.addEventListener('click',ev=>{
   const pc=ev.target.closest('[data-im]');if(pc){pic(pc.dataset.im).then(u=>{if(u){$('#lb img').src=u;$('#lb').hidden=false}});return}
   const b=ev.target.closest('[data-f],[data-go],[data-t]');if(!b)return;
   if(b.dataset.f)fac(b.dataset.f);else if(b.dataset.go)go(b.dataset.go);else if(b.dataset.t){st.t=b.dataset.t;sync()}});
-let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.target.value;sync()},120)});
+let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.nohl=false;st.q=e.target.value;sync()},120)});
 $('#ft').addEventListener('change',e=>{st.t=e.target.value;sync()});
 $('#fs').addEventListener('change',e=>{st.s=e.target.value;sync()});
 $('#ff').addEventListener('change',e=>{st.f=e.target.value;sync()});
