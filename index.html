@@ -342,7 +342,7 @@ function kindIcon(x){let h='',lab='';
   else if(x.t==='Unit'){const m=unitKey(x);if(m&&UICON[m]){h=`<img src="${UICON[m]}" alt="" data-u="${m}">`;lab=m}}
   else if(x.t==='Promissory note'){h=KSV.pn;lab='Promissory note'}
   return h?`<span class="ki" title="${esc(lab)}">${h}</span>`:''}
-const CLU=[['Faction',/^(Faction abilit|Ocean|Promissory|Home system|Monument|Trap)/],['Leaders and units',/^(Leader|Faction unit)/],['Technology',/^(Starting technolog|Plot|Faction technolog|Breakthrough)/]];
+const CLU=[['Faction',/^(Faction abilit|Promissory|Home system|Monument|Trap)/],['Leaders and units',/^(Leader|Faction unit)/],['Technology',/^(Starting technolog|Plot|Faction technolog|Breakthrough|Ocean)/]];
 function cluster(parts){const cols=CLU.map(()=>[]);parts.forEach(([t,h])=>{const i=CLU.findIndex(c=>c[1].test(t));cols[i<0?0:i].push(h)});return cols.map((c,i)=>c.length?`<div class="clc clc${i}">${c.join('')}</div>`:'').join('')}
 function loreHtml(t,lead){const s=t.match(/[^.!?]+[.!?]+["”’']?\s*/g)||[t];const ps=[];let cur='';s.forEach(x=>{cur+=x;if(cur.length>240){ps.push(cur.trim());cur=''}});if(cur.trim())ps.push(cur.trim());if(ps.length>1&&ps[ps.length-1].length<80){ps[ps.length-2]+=' '+ps.pop()}
   return `<div class="lore">${ps.map((p,i)=>`<p${i?' class="more"':''}>${i===0&&lead?`<b>${esc(lead)}:</b> `:''}${esc(p)}</p>`).join('')}${ps.length>1?'<button type="button" class="rm">Read the rest</button>':''}</div>`}
