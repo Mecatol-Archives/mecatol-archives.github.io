@@ -245,7 +245,7 @@ function score(e,terms){
   return s}
 
 const FORD=['Faction','Faction ability','Leader','Unit','Technology','Promissory note','Breakthrough','System'];
-function fo(e){const t=e.s==='Mon'?FORD.length:FORD.indexOf(e.t);const fh=e.s==='Mon'?!!(ALL.find(x=>x.fk===e.f)||{}).hb:e.hb;return (fh?2e7:0)+(e.s==='Mon'?5e6:0)+(e.s==='TF'?1e7:0)+(t<0?99:t)*1e5+Math.max(0,SRC.indexOf(e.s))*1e4+(e._o%1e4)}
+function fo(e){const t=e.s==='Mon'?FORD.length:FORD.indexOf(e.gt||e.t);const fh=e.s==='Mon'?!!(ALL.find(x=>x.fk===e.f)||{}).hb:e.hb;return (fh?2e7:0)+(e.s==='Mon'?5e6:0)+(e.s==='TF'?1e7:0)+(t<0?99:t)*1e5+(e.gt?9e3:0)+Math.max(0,SRC.indexOf(e.s))*1e4+(e._o%1e4)}
 const COMB=new Set(['Strategy card','Exploration','Technology']);
 const TGRP=['Propulsion','Biotic','Cybernetic','Warfare','Unit upgrade'];
 function tgi(e){const i=TGRP.findIndex(k=>(e.u||'').startsWith(k));return i<0?9:i}
@@ -307,7 +307,7 @@ let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
   if(st.q&&GROUP&&e.t!==LASTT){h+=`<h3 class="tdiv">${esc(PL(e.t))} <span class="gc">${GCNT[e.t]}</span></h3>`;LASTT=e.t}
   if(!st.q&&!(e.t==='Faction'&&st.f)){const FF=st.f?ALL.find(x=>x.fk===st.f):null;const g=COMB.has(st.t)&&!st.f&&!st.s?(e.s==='TF'?'TF':e.hb?e.s:'MAIN'):st.f&&!st.t&&!st.s?(e.s==='Mon'&&LASTS!==null?LASTS:e.s==='TF'?'TF':e.hb?(FF&&FF.hb?FF.s:e.s):'MAIN'):e.s;if(g!==LASTS){h=g==='MAIN'?'':`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
-    const tt=e.s==='Mon'?'Monument':e.t;const one=e.s==='Mon';if(st.t==='Technology'&&!st.f&&!st.s){const dn=(TGRP[tgi(e)]||'Other')+(e.f?' — faction':'');if(dn!==LASTT){h+=`<h3 class="tdiv">${T[TGRP[tgi(e)]]?ic(TGRP[tgi(e)]):''} ${esc(dn==='Unit upgrade'?'Unit upgrades':dn==='Unit upgrade — faction'?'Unit upgrades — faction':dn==='Other — faction'?'Other faction technologies':dn)}</h3>`;LASTT=dn}}
+    const tt=e.s==='Mon'?'Monument':(st.f&&e.gt)||e.t;const one=e.s==='Mon';if(st.t==='Technology'&&!st.f&&!st.s){const dn=(TGRP[tgi(e)]||'Other')+(e.f?' — faction':'');if(dn!==LASTT){h+=`<h3 class="tdiv">${T[TGRP[tgi(e)]]?ic(TGRP[tgi(e)]):''} ${esc(dn==='Unit upgrade'?'Unit upgrades':dn==='Unit upgrade — faction'?'Unit upgrades — faction':dn==='Other — faction'?'Other faction technologies':dn)}</h3>`;LASTT=dn}}
     if(st.t==='Exploration'&&!st.f){const dn=((e.u||'').split(' deck')[0]||'').toLowerCase();if(dn!==LASTT){h+=`<h3 class="tdiv">${esc(dn.charAt(0).toUpperCase()+dn.slice(1))}</h3>`;LASTT=dn}}if(st.f&&tt!==LASTT){h+=`<h3 class="tdiv">${esc(one?'Monument':PL(tt))}</h3>`;LASTT=tt}}
   return h+card(e,terms)}).join('')}
 function draw(terms){
