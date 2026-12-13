@@ -226,6 +226,7 @@ function score(e,terms){
     if(n===w)s+=100;else if(n.startsWith(w))s+=40;else if(n.includes(w))s+=20;
     else if(e._x.includes(w))s+=5;else s+=1}
   if(n===terms.join(' '))s+=200;
+  if(e._lbl&&terms.length&&e._lbl.includes(terms.join(' ')))s+=150;
   return s}
 
 const FORD=['Faction','Faction ability','Leader','Unit','Technology','Promissory note','Breakthrough','System'];
@@ -321,8 +322,8 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&FN[h]&&h
 
 fetch('data.json').then(r=>r.json()).then(d=>{
   ALL=d.items;FN=d.factions;FCOL=d.fcol||{};ALL.forEach(e=>{if(e.t==='Faction')FBY[e.fk]=e});
-  ALL.forEach((e,i)=>{BY[e.id]=e;e._n=e.n.toLowerCase();e._x=(e.x||'').toLowerCase();
-    e._all=[e.n,e.t,e.u,e.x,e.no,e.fs?e.fs.n+' '+(e.fs.x||''):'',e.f?FN[e.f]:'',e.s,SRCN[e.s],e.cx||'',e.cx?'codex':'',...(e.pl||[]).map(p=>[p.n,p.tr,p.sk,p.lg,p.lg?'legendary':''].join(' '))].join(' \n ').toLowerCase().replace(/\*/g,'');
+  ALL.forEach((e,i)=>{BY[e.id]=e;e._n=e.n.toLowerCase();e._x=(e.x||'').toLowerCase();{const tl=e.t.toLowerCase();e._lbl=(e.f?'faction '+tl+(e.t==='Technology'?' faction tech':''):tl+(e.t==='Technology'?' generic tech':''))+(e.t==='Promissory note'?' pn':'')+(e.t==='Action card'?' ac':'');}
+    e._all=[e.n,e.t,e.u,e.x,e.no,e.fs?e.fs.n+' '+(e.fs.x||''):'',e.f?FN[e.f]+' faction faction '+e.t+(e.t==='Technology'?' faction tech':''):(e.t==='Technology'?'generic tech':''),e.t==='Promissory note'?'pn':'',e.t==='Action card'?'ac':'',e.s,SRCN[e.s],e.cx||'',e.cx?'codex':'',...(e.pl||[]).map(p=>[p.n,p.tr,p.sk,p.lg,p.lg?'legendary':''].join(' '))].join(' \n ').toLowerCase().replace(/\*/g,'');
     e._o=(e.t==='Faction'?-1e8:0)+(e.hb?1e7:0)+Math.max(0,SRC.indexOf(e.s))*1e6+TYPES.indexOf(e.t)*1e4+i});
   setup();
   $('#load').remove();hydrate();
