@@ -584,8 +584,8 @@ function statGrid(e,u){const A=e.st||{},B=u&&u.st||{};const ks=SK;if(!SK.some(([
   const row=(lab,S,cmp)=>`<span class="sgl">${lab}</span>${ks.map(([k])=>`<span class="sgv${cmp&&better(k,A[k],S[k])?' up':''}">${S[k]!=null?esc(S[k]):'–'}</span>`).join('')}`;
   return `<span class="sg">${head}${row(u?'I':'',A,false)}${u?row('II',B,true):''}</span>`}
 function compactRow(e){const u=UPOF[e.id];const nm=u?e.n.replace(/\s+I$/,''):e.n;const isU=e.t==='Unit'||/^Unit upgrade/.test(e.u||'');
-  const grid=isU?statGrid(e,u):'';const sn=grid||`<span class="sn">${esc(snip(e.x))}</span>`;
-  return `<details class="cro${grid?' hasg':''}" data-id="${esc(e.id)}"${u?` data-up="${esc(u.id)}"`:''}><summary>${kindIcon(e)||'<span class="ki"></span>'}<span class="bd"><b>${esc(nm)}</b>${sn}</span></summary><div class="cbody"></div></details>`}
+  const stl=S=>S?Object.entries(S).map(([k,v])=>k+' '+v).join(' · '):'';const tx=snip(e.x)||stl(e.st)||(u?snip(u.x)||stl(u.st):'');const sn=`<span class="sn">${esc(tx)}</span>`;
+  return `<details class="cro" data-id="${esc(e.id)}"${u?` data-up="${esc(u.id)}"`:''}><summary>${kindIcon(e)||'<span class="ki"></span>'}<span class="bd"><b>${esc(nm)}</b>${sn}</span></summary><div class="cbody"></div></details>`}
 function compactHtml(xs){xs=withUpgrades(xs);const g=new Map();xs.forEach(([,e])=>{const k=e.f||'_';if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
   const gs=[...g];gs.sort((a,b)=>(a[0]==='_'?0:1)-(b[0]==='_'?0:1));
   return gs.map(([k,es])=>{const fa=k==='_'?null:facOf(k);const c=fa&&FCOL[fa.fk]||'#8a93b8';const nm=fa?fa.n.replace(/^The /,''):es.every(e=>e.t==='Unit'||e.t==='Technology')?'Generic units':'Other';
