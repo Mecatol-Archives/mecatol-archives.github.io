@@ -410,7 +410,7 @@ function drawSx(){const b=$('#sysf');const on=st.t==='System'&&!st.f&&!st.only;b
 $('#sysf').addEventListener('click',e=>{const b=e.target.closest('[data-sx]');if(!b)return;const k=b.dataset.sx;st.sx=st.sx.includes(k)?st.sx.filter(x=>x!==k):st.sx.concat(k);run()});
 
 const CACT=/(^|\n|[.:)]\s+)(component\s+)?action:/i;
-function hasCAct(e){return e.t!=='Action card'&&CACT.test(e.x||'')}
+function hasCAct(e){return CACT.test(e.x||'')}
 function run(){
   const wantAct=/(^|\s)action:(\s|$)/i.test(st.q);
   const q0=wantAct?st.q.replace(/(^|\s)action:(?=\s|$)/ig,' '):st.q;
