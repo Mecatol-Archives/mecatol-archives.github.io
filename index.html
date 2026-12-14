@@ -575,7 +575,12 @@ function withUpgrades(xs){if(!ftSel().includes('Unit'))return xs;const ES=effSrc
   const ups=ALL.filter(e=>e.t==='Technology'&&/^Unit upgrade/.test(e.u||'')&&e.id!=='te:ws'&&(st.hb||!e.hb)&&(!ES||ES.includes(e.s)));const used=new Set(),out=[];
   const base=n=>n.replace(/\s+(I|II)$/,'');
   xs.forEach(x=>{out.push(x);const e=x[1];if(e.t!=='Unit')return;const u=ups.find(t=>!used.has(t.id)&&(t.f||'')===(e.f||'')&&base(t.n)===base(e.n));if(u){used.add(u.id);UPOF[e.id]=u}else delete UPOF[e.id]});
-  ups.forEach(t=>{if(!used.has(t.id)&&xs.some(([,e])=>(e.f||'')===(t.f||'')&&e.t==='Unit'))out.push([0,t])});return out}
+  ups.forEach(t=>{if(!used.has(t.id)&&xs.some(([,e])=>(e.f||'')===(t.f||'')&&e.t==='Unit'))out.push([0,t])});
+  ALL.filter(b=>b.t==='Breakthrough'&&b.fs&&b.fs.u&&unitKey({u:b.fs.u})&&(st.hb||!b.hb)&&(!ES||ES.includes(b.s))).forEach(b=>{
+    const v={id:'btu:'+b.id,n:b.fs.n,t:'Unit',u:b.fs.u,st:b.fs.st,x:b.fs.x||'',f:b.f,s:b.s,_bt:b};BTU[v.id]=v;
+    let at=-1;out.forEach(([,e],i)=>{if((e.f||'')===(b.f||''))at=i});if(at<0)out.push([0,v]);else out.splice(at+1,0,[0,v])});
+  return out}
+const BTU={};
 const SK=[['Cost','Cost'],['Combat','Combat'],['Move','Move'],['Capacity','Cap.']];
 function better(k,a,b){const n=v=>parseFloat(String(v));if(a==null||b==null)return b!=null&&a==null;if(String(a)===String(b))return false;
   if(k==='Combat')return n(b)<n(a)||(n(b)===n(a)&&String(b)!==String(a));if(k==='Cost')return n(b)<n(a);return n(b)>n(a)}
@@ -584,8 +589,8 @@ function statGrid(e,u){const A=e.st||{},B=u&&u.st||{};const ks=SK;if(!SK.some(([
   const row=(lab,S,cmp)=>`<span class="sgl">${lab}</span>${ks.map(([k])=>`<span class="sgv${cmp&&better(k,A[k],S[k])?' up':''}">${S[k]!=null?esc(S[k]):'–'}</span>`).join('')}`;
   return `<span class="sg">${head}${row(u?'I':'',A,false)}${u?row('II',B,true):''}</span>`}
 function compactRow(e){const u=UPOF[e.id];const nm=u?e.n.replace(/\s+I$/,''):e.n;const isU=e.t==='Unit'||/^Unit upgrade/.test(e.u||'');
-  const stl=S=>S?Object.entries(S).map(([k,v])=>k+' '+v).join(' · '):'';const ab=snip(e.x),sl=stl(e.st);const sn=isU?(sl?`<span class="sn sst">${esc(sl)}</span>`:'')+(ab?`<span class="sn">${esc(ab)}</span>`:''):`<span class="sn">${esc(ab)}</span>`;
-  return `<details class="cro" data-id="${esc(e.id)}"${u?` data-up="${esc(u.id)}"`:''}><summary>${kindIcon(e)||'<span class="ki"></span>'}<span class="bd"><b>${esc(nm)}</b>${sn}</span></summary><div class="cbody"></div></details>`}
+  const btb=e._bt?`<span class="btb">Breakthrough · ${esc(e._bt.n)}</span>`:'';const stl=S=>S?Object.entries(S).map(([k,v])=>k+' '+v).join(' · '):'';const ab=snip(e.x),sl=stl(e.st);const sn=isU?(sl?`<span class="sn sst">${esc(sl)}</span>`:'')+(ab?`<span class="sn">${esc(ab)}</span>`:''):`<span class="sn">${esc(ab)}</span>`;
+  return `<details class="cro" data-id="${esc(e._bt?e._bt.id:e.id)}"${u?` data-up="${esc(u.id)}"`:''}><summary>${kindIcon(e)||'<span class="ki"></span>'}<span class="bd"><b>${esc(nm)}</b>${btb}${sn}</span></summary><div class="cbody"></div></details>`}
 function compactHtml(xs){xs=withUpgrades(xs);const g=new Map();xs.forEach(([,e])=>{const k=e.f||'_';if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
   const gs=[...g];gs.sort((a,b)=>(a[0]==='_'?0:1)-(b[0]==='_'?0:1));
   return gs.map(([k,es])=>{const fa=k==='_'?null:facOf(k);const c=fa&&FCOL[fa.fk]||'#8a93b8';const nm=fa?fa.n.replace(/^The /,''):es.every(e=>e.t==='Unit'||e.t==='Technology')?'Generic units':'Other';
@@ -798,6 +803,6 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 .sg .sgl{font-size:12px;font-weight:700;color:var(--mute);min-width:14px}
 .sg .sgv{font-variant-numeric:tabular-nums;color:var(--ink)}
 .sg .sgv.up{color:var(--acc);font-weight:700}
-.cro .cbody .c+.c{margin-top:8px}.sg{grid-template-columns:20px repeat(4,minmax(0,64px));gap:1px 8px;margin-top:4px}.cro .sn.sst{color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}</style>
+.cro .cbody .c+.c{margin-top:8px}.sg{grid-template-columns:20px repeat(4,minmax(0,64px));gap:1px 8px;margin-top:4px}.cro .sn.sst{color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}.cro .btb{display:inline-block;margin:2px 0 3px;font-size:12px;font-weight:700;color:#00b5ad;border:1px solid color-mix(in srgb,#00b5ad 50%,transparent);border-radius:999px;padding:1px 8px}</style>
 </body>
 </html>
