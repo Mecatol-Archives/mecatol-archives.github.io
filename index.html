@@ -409,9 +409,13 @@ function drawSx(){const b=$('#sysf');const on=st.t==='System'&&!st.f&&!st.only;b
   b.innerHTML=SXG.map(([g,ks])=>`<div class="sxg" role="group" aria-label="${esc(g)}"><span class="sxl">${esc(g)}</span>${ks.map(([k,l])=>`<button type="button" class="sxb${g==='Tech specialty'?' sxi':''}" data-sx="${k}" aria-pressed="${st.sx.includes(k)}"${g==='Tech specialty'?` aria-label="${esc(k)} specialty" title="${esc(k)} specialty"`:''}>${k==='anom'||k==='empty'?'':ic(k,g==='Tech specialty'?'':l)}${g==='Tech specialty'?'':esc(l)}</button>`).join('')}</div>`).join('')}
 $('#sysf').addEventListener('click',e=>{const b=e.target.closest('[data-sx]');if(!b)return;const k=b.dataset.sx;st.sx=st.sx.includes(k)?st.sx.filter(x=>x!==k):st.sx.concat(k);run()});
 
+const CACT=/(^|\n|[.:)]\s+)(component\s+)?action:/i;
+function hasCAct(e){return e.t!=='Action card'&&CACT.test(e.x||'')}
 function run(){
-  const terms=st.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const phrase=st.q.toLowerCase().trim();
+  const wantAct=/(^|\s)action:(\s|$)/i.test(st.q);
+  const q0=wantAct?st.q.replace(/(^|\s)action:(?=\s|$)/ig,' '):st.q;
+  const terms=q0.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const phrase=q0.toLowerCase().trim();
   list=[];
   for(const e of ALL){
     if(st.only&&e.id!==st.only)continue;
@@ -419,6 +423,7 @@ function run(){
     if(st.xs&&e.s===st.xs)continue;if(st.t&&e.t!==st.t&&!(st.t==='Objective'&&/ objective$/.test(e.t)))continue;if(st.s&&e.s!==st.s)continue;
     if(st.f&&e.f!==st.f&&e.fk!==st.f&&!(e.f==='keleres'&&st.f.startsWith('keleres')))continue;
     if(SXON()&&!sxOk(e))continue;
+    if(wantAct&&!hasCAct(e))continue;
     let sc=0;
     if(terms.length){sc=score(e,terms);if(sc<0)continue;if(terms.length>1&&e._all.includes(phrase))sc+=30}
     list.push([sc,e])}
