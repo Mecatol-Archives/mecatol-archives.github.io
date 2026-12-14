@@ -618,12 +618,13 @@ const SUBS={Leader:[['Agent','Agents',e=>/^Agent/.test(e.u||'')],['Commander','C
  Breakthrough:[['Propulsion','Propulsion',e=>/Propulsion/.test(e.u||'')],['Biotic','Biotic',e=>/Biotic/.test(e.u||'')],['Cybernetic','Cybernetic',e=>/Cybernetic/.test(e.u||'')],['Warfare','Warfare',e=>/Synergy:.*Warfare/.test(e.u||'')]],
  'Strategy card':[['Cur','Current',e=>e.tl!=='Previous version'],['Old','Previous versions',e=>e.tl==='Previous version']],
  Reference:[['Card','Reference cards',e=>!e.tl],['Codex','Twilight Codex',e=>e.tl==='Codex'],['LRR','Rules Reference 2.0',e=>e.tl==='Rule'&&/^Rules Reference/.test(e.u||'')],['TE','Thunder\'s Edge rules',e=>e.tl==='Rule'&&!/^Rules Reference/.test(e.u||'')]]};
+SUBS.TFB=[['F','Factions',e=>tfg(e)[0]===0],['SC','Strategy cards',e=>tfg(e)[0]===1],['Ab','Abilities',e=>tfg(e)[0]>=2&&tfg(e)[0]<=6],['Ec','Echoes',e=>tfg(e)[0]===7],['Ge','Genomes',e=>tfg(e)[0]===8],['Pa','Paradigms',e=>tfg(e)[0]===9],['UU','Unit upgrades',e=>tfg(e)[0]===10],['AC','Action cards',e=>tfg(e)[0]===11],['Ed','Edicts',e=>tfg(e)[0]===12]];
 function srcSubs(T){const ss=[...new Set(ALL.filter(e=>(st.hb||!e.hb)&&tkey(e)===T).map(e=>e.s))];ss.sort((a,b)=>SRC.indexOf(a)-SRC.indexOf(b));return ss.length>1?ss.map(x=>[x,SH[x]||x,e=>e.s===x]):null}
 function subDefs(T){return SUBS[T]||srcSubs(T)}
-function subType(){const t=ftSel();if(t.length===2&&OBJ2.every(x=>t.includes(x)))return 'Objective';return t.length===1&&t[0]!=='System'&&subDefs(t[0])?t[0]:''}
+function subType(){if(TFB())return 'TFB';const t=ftSel();if(t.length===2&&OBJ2.every(x=>t.includes(x)))return 'Objective';return t.length===1&&t[0]!=='System'&&subDefs(t[0])?t[0]:''}
 function subOk(e){const T=subType();if(!T||!st.sub)return true;const d=(subDefs(T)||[]).find(x=>x[0]===st.sub);return !d||d[2](e)}
 function drawSub(){const b=$('#subf'),T=subType();const on=!!T&&!st.f&&!st.only&&!st.lm;b.hidden=!on;if(!on){st.sub='';return}
-  const ft=ftSel();const pool=ALL.filter(e=>(st.hb||!e.hb)&&ft.includes(tkey(e))&&(!effSrc()||effSrc().includes(e.s)||(T==='TF ability'&&e.s==='TF')));
+  const ft=ftSel();const pool=T==='TFB'?ALL.filter(e=>e.s==='TF'&&(st.hb||!e.hb)):ALL.filter(e=>(st.hb||!e.hb)&&ft.includes(tkey(e))&&(!effSrc()||effSrc().includes(e.s)||(T==='TF ability'&&e.s==='TF')));
   b.innerHTML=`<button type="button" data-sub="" aria-pressed="${!st.sub}">All <i>${pool.length}</i></button>`+subDefs(T).filter(([k,l,f])=>pool.some(f)).map(([k,l,f])=>`<button type="button" data-sub="${k}" aria-pressed="${st.sub===k}">${['Propulsion','Biotic','Cybernetic','Warfare'].includes(k)?ic(k,''):k==='Unit'&&UICON['War Sun']?`<img class="ic" src="${UICON['War Sun']}" alt="">`:''}${l} <i>${pool.filter(f).length}</i></button>`).join('')}
 $('#subf').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;st.sub=b.dataset.sub;st.us='';run()});
 function drawRtabs(){const b=$('#rtabs');const on=!!st.q&&!st.lm&&!st.only&&Object.keys(RTC).length>1;b.hidden=!on;if(!on)return;
