@@ -552,7 +552,7 @@ function draw(terms){
   drawSx();
   fitNames();
   hydrate();
-  $('#clr').hidden=browsing&&!st.only;if(st.t!=='System')st.sx=[];
+  $('#clr').hidden=browsing&&!st.only;drawBack();if(st.t!=='System')st.sx=[];
   $('#count').textContent=browsing?`${ALL.filter(e=>st.hb||!e.hb).length} entries`:`${list.length} result${list.length===1?'':'s'}`}
 
 function sync(){$('#q').value=st.q;$('#ft').value=st.t;$('#fs').value=st.s;$('#ff').value=st.f;save();
@@ -563,8 +563,8 @@ const UICON={"Carrier":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCA
 const HIST=[];
 function label(x){if(x.f&&!x.q&&!x.t&&!x.s){const f=ALL.find(e=>e.fk===x.f);return f?f.n.replace(/^The /,''):'faction'}if(x.q)return '“'+x.q+'”';if(x.t)return x.t+'s';if(x.s)return SRCN[x.s];return 'start'}
 function push(){HIST.push({st:{...st},y:scrollY});drawBack()}
-function drawBack(){const b=$('#back');const h=HIST[HIST.length-1];b.hidden=!h;if(h)b.textContent='← Back to '+label(h.st)}
-function back(){const h=HIST.pop();if(!h)return;const hb=st.hb;Object.assign(st,h.st);st.hb=hb;sync();drawBack();requestAnimationFrame(()=>window.scrollTo({top:h.y}))}
+function drawBack(){const b=$('#back');const h=HIST[HIST.length-1];const away=!!(st.q||st.t||st.s||st.f||st.only);b.hidden=!h&&!away;b.textContent='← Back to '+(h?label(h.st):'start')}
+function back(){const h=HIST.pop();if(!h){st.q=st.t=st.s=st.f=st.only=st.xs='';st.sx=[];sync();drawBack();window.scrollTo({top:0});return}const hb=st.hb;Object.assign(st,h.st);st.hb=hb;sync();drawBack();requestAnimationFrame(()=>window.scrollTo({top:h.y}))}
 function go(id){const e=BY[id];if(!e)return;push();st.q='';st.t='';st.s='';st.f='';st.xs='';
   st.q=e.n;st.t=e.t;st.nohl=true;st.only=id;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
 function fac(k){st.only='';st.xs='';if(st.f!==k||st.q||st.t||st.s)push();st.q='';st.t='';st.s='';st.f=k;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
