@@ -1,5 +1,5 @@
 // Offline support: keep the app shell and data cached, refresh in the background.
-const CACHE = 'ti-repo-v176';
+const CACHE = 'ti-repo-v177';
 const SHELL = ['./', './index.html', './data.json', './icons.js', './manifest.webmanifest', './icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
