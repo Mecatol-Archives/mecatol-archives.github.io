@@ -14,8 +14,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Imperial Archive</title>
 <meta name="claude:search" content="A fast searchable reference for Twilight Imperium Fourth Edition: every faction, ability, leader, unit, technology, action card, agenda, objective, exploration card, relic, planet and system from the base game, Prophecy of Kings and Thunder's Edge, with card pictures and map tiles, plus optional homebrew (Discordant Stars, Uncharted Space, Monuments+). Type to search card text instantly, filter by card type, expansion and faction, and open a faction to see all its pieces. Dark starfield look with tech-colored accents, like a rules compendium or card database; called Imperial Archive (formerly TI Repository).">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <script>try{const t=localStorage.getItem('ia-theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f3f8,#0b0f1e);--card:light-dark(#fff,#141a30);--ink:light-dark(#151a2e,#eceefb);--mute:light-dark(#5a6078,#a2a9c6);--line:light-dark(#d9dceb,#28304f);--bgo:light-dark(rgba(244,243,248,.93),rgba(11,15,30,.9));--acc:light-dark(#c4560f,#f7922c);--band:#0b0f1e;--field:#182040;--fline:#333f6b;--bline:#28304f;--fire:linear-gradient(180deg,#ffd75e,#f7922c 55%,#d9441c);--gold:#f2c14e;--red:#e5484d;--blu:#3e8ef7;--grn:#30a46c;--yel:#e2b52b}
@@ -25,8 +23,8 @@
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-400i.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-700.woff2) format("woff2");font-weight:700 900;font-display:swap}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h2,h3{font-family:"Source Sans 3",Inter,sans-serif;letter-spacing:0}h3{line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h2,h3{font-family:"Source Sans 3",sans-serif;letter-spacing:0}h3{line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -219,7 +217,7 @@ mark{background:none;color:inherit;box-shadow:inset 0 -.32em color-mix(in srgb,v
 #more[hidden]{display:none}
 .ic{width:22px;height:22px;object-fit:contain;vertical-align:middle;display:inline-block}.lk .ic{width:20px;height:20px;margin-right:5px}.lk .pc .ic{margin:0 0 0 3px}.lk .pc .ic+.ic{margin-left:1px}.lk .pc .ic:first-child{margin:0 4px 0 0}.ri .ic{width:30px;height:30px}.req .ic{margin-right:2px}.sub.pt .ic{width:20px;height:20px;margin-right:3px}.syi{display:inline-flex;margin-right:5px}.syi .ic{width:18px;height:18px;margin:0}.tag{display:inline-flex;align-items:center;gap:4px}.tagi{display:inline-flex}.tagi .ic{width:16px;height:16px;margin:0}.tagi .syi{margin:0}.tagi .syi .ic{width:15px;height:15px}
 .fleet{margin-top:10px}.fli{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px}.fli li{display:flex;align-items:center;gap:8px;font-size:15px}.fli img{width:26px;height:26px;object-fit:contain}.fli b{min-width:24px}.fh{font-size:13px;color:var(--mute);font-weight:600}.fu{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.un{position:relative;display:grid;justify-items:center;gap:2px;width:72px;padding:8px 4px 6px;border-radius:10px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.un img{width:40px;height:40px;object-fit:contain}.un b{position:absolute;top:4px;right:6px;font-size:14px;background:var(--acc);color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 5px}.un small{font-size:12px;color:var(--mute);text-align:center;line-height:1.1}
-.div{grid-column:1/-1;font-size:22px;margin:14px 0 0;padding-top:14px;border-top:2px solid var(--line)}.tdiv{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--mute);margin:6px 0 -4px;font-family:"Source Sans 3",Inter,system-ui,sans-serif}.div.first{margin-top:0;padding-top:0;border-top:0}
+.div{grid-column:1/-1;font-size:22px;margin:14px 0 0;padding-top:14px;border-top:2px solid var(--line)}.tdiv{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--mute);margin:6px 0 -4px;font-family:"Source Sans 3",system-ui,sans-serif}.div.first{margin-top:0;padding-top:0;border-top:0}
 #more{display:block;margin:18px auto;padding:0 22px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
 .empty{padding:30px 0;color:var(--mute)}
 footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
