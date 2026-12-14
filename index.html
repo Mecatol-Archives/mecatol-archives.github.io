@@ -16,7 +16,7 @@
 <meta name="claude:search" content="A fast searchable reference for Twilight Imperium Fourth Edition: every faction, ability, leader, unit, technology, action card, agenda, objective, exploration card, relic, planet and system from the base game, Prophecy of Kings and Thunder's Edge, with card pictures and map tiles, plus optional homebrew (Discordant Stars, Uncharted Space, Monuments+). Type to search card text instantly, filter by card type, expansion and faction, and open a faction to see all its pieces. Dark starfield look with tech-colored accents, like a rules compendium or card database; called Imperial Archive (formerly TI Repository).">
 <script>try{const t=localStorage.getItem('ia-theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-@font-face{font-family:"Slider TI4";src:url(fonts/slider-ti4.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Aldrich";src:url(fonts/aldrich.woff2) format("woff2");font-display:swap}@font-face{font-family:"Slider TI4";src:url(fonts/slider-ti4.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#f4f3f8,#0b0f1e);--card:light-dark(#fff,#141a30);--ink:light-dark(#151a2e,#eceefb);--mute:light-dark(#5a6078,#a2a9c6);--line:light-dark(#d9dceb,#28304f);--bgo:light-dark(rgba(244,243,248,.93),rgba(11,15,30,.9));--acc:light-dark(#c4560f,#f7922c);--band:#0b0f1e;--field:#182040;--fline:#333f6b;--bline:#28304f;--fire:linear-gradient(180deg,#ffd75e,#f7922c 55%,#d9441c);--gold:#f2c14e;--red:#e5484d;--blu:#3e8ef7;--grn:#30a46c;--yel:#e2b52b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -24,8 +24,8 @@
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-400i.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-700.woff2) format("woff2");font-weight:700 900;font-display:swap}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Slider TI4","Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h2,h3{font-family:"Slider TI4","Source Sans 3",sans-serif;letter-spacing:0}h3{line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Aldrich,"Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,.cro summary .bd>b,.utr b,#res .lsrc b,.btile b,button.tile b{font-family:"Slider TI4","Source Sans 3",sans-serif;letter-spacing:0}h3{line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -285,7 +285,7 @@ header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;mar
 <button id="lb" type="button" hidden aria-label="Close picture"><img alt=""></button>
 </main>
 <footer class="fp"><p class="a"><b>Unofficial fan-made reference.</b> Free and non-commercial. Not affiliated with, sponsored or endorsed by Fantasy Flight Games or Asmodee.</p>
-<p class="cr2">Logo by ShaMedic. Slider TI4 font used with permission of the AsyncTI4 team. Card text and data from <a href="https://github.com/AsyncTI4/TI4_map_generator_bot">AsyncTI4</a>. Card pictures from the Tabletop Playground mods by <a href="https://github.com/Lonwyr/TI4-TTPG">Lonwyr</a>, <a href="https://github.com/TI4-Online/TI4-TTPG">TI4-Online</a> and <a href="https://github.com/darrellanderson/TI4-TTPG-TS">Darrell Anderson</a>. Rules Reference 2.0 text and clarification notes via <a href="https://tirules2.com" rel="noopener">tirules2</a>. Rules wording from the <a href="https://twilight-imperium.fandom.com/wiki/Official_Rules">TI wiki</a>. Discordant Stars, Uncharted Space, Blue Reverie and Monuments+ belong to their creators; find them and more on the <a href="https://discord.gg/FnGTHP9UZU" rel="noopener">TI4 Homebrew Hub Discord</a>. Codex cards are listed under Thunder's Edge.</p>
+<p class="cr2">Logo by ShaMedic. Slider TI4 font used with permission of the AsyncTI4 team. Aldrich font by MADType (SIL Open Font License). Card text and data from <a href="https://github.com/AsyncTI4/TI4_map_generator_bot">AsyncTI4</a>. Card pictures from the Tabletop Playground mods by <a href="https://github.com/Lonwyr/TI4-TTPG">Lonwyr</a>, <a href="https://github.com/TI4-Online/TI4-TTPG">TI4-Online</a> and <a href="https://github.com/darrellanderson/TI4-TTPG-TS">Darrell Anderson</a>. Rules Reference 2.0 text and clarification notes via <a href="https://tirules2.com" rel="noopener">tirules2</a>. Rules wording from the <a href="https://twilight-imperium.fandom.com/wiki/Official_Rules">TI wiki</a>. Discordant Stars, Uncharted Space, Blue Reverie and Monuments+ belong to their creators; find them and more on the <a href="https://discord.gg/FnGTHP9UZU" rel="noopener">TI4 Homebrew Hub Discord</a>. Codex cards are listed under Thunder's Edge.</p>
 <p class="cp">Twilight Imperium and all official card text, art and lore © Fantasy Flight Games.</p></footer>
 
 <script src="icons.js"></script>
