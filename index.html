@@ -153,7 +153,7 @@ footer.fp{text-align:center;padding:28px 22px 36px;border-top:1px solid var(--li
 </div>
 </header>
 <div class="bar"><div class="in">
-<div class="qw"><input id="q" type="search" placeholder="Search cards or rules…" autocomplete="off" aria-label="Search"><button id="lm" type="button" aria-pressed="false" title="Search flavor text only">Flavor text</button></div>
+<div class="qw"><input id="q" type="search" placeholder="Search cards or rules…" autocomplete="off" aria-label="Search"></div>
 <div class="row fgr">
 <button id="ft" class="fsel" type="button" aria-haspopup="dialog" aria-expanded="false">All types</button>
 <button id="fs" class="fsel" type="button" aria-haspopup="dialog" aria-expanded="false">Base + PoK + TE</button>
@@ -633,7 +633,6 @@ function drawRtabs(){const b=$('#rtabs');const on=!!st.q&&!st.lm&&!st.only&&Obje
   b.innerHTML=`<button type="button" role="tab" data-rt="" aria-selected="${!st.rt}">All <i>${tot}</i></button>`+ks.map(([k,n])=>`<button type="button" role="tab" data-rt="${esc(k)}" aria-selected="${st.rt===k}">${esc(PL(k))} <i>${n}</i></button>`).join('')}
 $('#rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;st.rt=b.dataset.rt;run()});
 let RTC={};
-$('#lm').addEventListener('click',()=>{st.lm=!st.lm;$('#lm').setAttribute('aria-pressed',st.lm);$('#q').placeholder=st.lm?'Search flavor text and lore…':'Search cards or rules…';st.rt='';run();$('#q').focus()});
 function loreList(xs,terms){return xs.slice(0,shown).map(([,e])=>{const f=e._fl;const lf=f.toLowerCase();const i=terms.length?lf.indexOf(terms[0]):0;const a=Math.max(0,i-110),z=Math.min(f.length,(i<0?0:i)+220);
   let q=(a>0?'…':'')+esc(f.slice(a,z))+(z<f.length?'…':'');terms.forEach(w=>{if(w.length>1)q=q.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});
   const c=e.f&&FCOL[e.f]||'var(--mute)';return `<button type="button" class="lore" data-go="${esc(e.id)}" style="--tc:${c}"><q>${q}</q><span class="lsrc"><b>${esc(e.n)}</b> · ${esc(e.tl||e.t)}${e.f&&FN[e.f]?' · '+esc(FN[e.f]):''} · ${esc(e.s)}</span></button>`}).join('')}
