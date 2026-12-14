@@ -510,8 +510,8 @@ const REINF={Flagship:'1','War Sun':'2',Dreadnought:'5',Carrier:'4',Cruiser:'8',
 const OBK=e=>e.t==='Secret objective'?2:/Stage II/.test(e.u||'')?1:0,OBN=['Stage I public objectives','Stage II public objectives','Secret objectives'];
 function pcs(p){const r=[p.pc,p.lc].filter(Boolean);return r.length?`<span class="pcs${p.lc?' lgc':''}">${r.map((x,i)=>`<button type="button" data-im="${esc(x)}" aria-label="Enlarge ${i||!p.pc?'legendary ability':'planet'} card of ${esc(p.n)}"><img data-b="${esc(x)}" alt=""></button>`).join('')}</span>`:''}
 function gal(e){const r=[];e.pl.forEach(p=>{if(p.pc)r.push([p.pc,p.n+' planet card']);if(p.lc)r.push([p.lc,p.n+' legendary ability card'])});return r.length?`<div class="gal">${r.map(([x,l])=>`<button type="button" data-im="${esc(x)}" aria-label="Enlarge ${esc(l)}"><img data-b="${esc(x)}" alt=""></button>`).join('')}</div>`:''}
-const SYG=['Blue-backed, 1 planet','Blue-backed, 2 planets','Blue-backed, 3 planets','Red-backed systems','Legendary planets','Home systems','The Fracture','Other systems','Ocean cards'];
-function sysg(e){const u=e.u||'',pl=e.pl||[];if(/Ocean card/.test(u))return 8;if(/Home system/.test(u))return 5;if(/fracture/i.test(e.id))return 6;if(pl.some(p=>p.lg)||/^Planet/.test(u))return 4;if(/Red-backed/.test(u))return 3;if(/Blue-backed/.test(u))return Math.min(Math.max(pl.length,1),3)-1;return 7}
+const SYG=['Blue-backed, 1 planet','Blue-backed, 2 planets','Blue-backed, 3 planets','Red-backed systems','Legendary planets','Home systems','The Fracture','Other systems','Hyperlanes','Ocean cards'];
+function sysg(e){const u=e.u||'',pl=e.pl||[];if(/Ocean card/.test(u))return 9;if(/Hyperlane/.test(u))return 8;if(/Home system/.test(u))return 5;if(/fracture/i.test(e.id))return 6;if(pl.some(p=>p.lg)||/^Planet/.test(u))return 4;if(/Red-backed/.test(u))return 3;if(/Blue-backed/.test(u))return Math.min(Math.max(pl.length,1),3)-1;return 7}
 function tnum(e){const m=(e.u||'').match(/Tile (\D*)(\d+)(\w*)/);return m?(+m[2])+(m[3]?.5:0):9999}
 let LASTS=null,LASTT=null;
 function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
