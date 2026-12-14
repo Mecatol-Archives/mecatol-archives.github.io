@@ -276,6 +276,7 @@ header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;mar
 <div class="sect"><h2>Factions</h2><div id="ftabs" class="htabs" role="tablist"></div><div id="facs"></div></div>
 </div>
 <button id="back" type="button" hidden></button>
+<div id="sysf" hidden></div>
 <div id="res"></div>
 <button id="more" type="button" hidden>Show more</button>
 <div id="nr" hidden><div class="nrb"></div><button type="button" class="nrx">Close</button></div>
@@ -297,7 +298,7 @@ const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twi
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let FCOL={},ALL=[],FN={},BY={},shown=60,list=[];
-const st={q:'',t:'',s:'',f:'',hb:false,nohl:false,only:'',xs:''};const STOPW=new Set(['of','the','a','an','and','or','to','in','on','at','for','by','is','it','as','be','with','from','into','your','you','that','this','each','any','all','can','may','not','its','up']);function hl(t){return []}
+const st={q:'',t:'',s:'',f:'',hb:false,nohl:false,only:'',xs:'',sx:[]};const STOPW=new Set(['of','the','a','an','and','or','to','in','on','at','for','by','is','it','as','be','with','from','into','your','you','that','this','each','any','all','can','may','not','its','up']);function hl(t){return []}
 try{localStorage.removeItem('ti4s')}catch(e){}
 const BC={};
 const bundle=b=>BC[b]||(BC[b]=fetch('b/'+b+'.json').then(r=>r.json()).catch(()=>{delete BC[b];return {}}));
@@ -396,6 +397,18 @@ const TGRP=['Propulsion','Biotic','Cybernetic','Warfare','Unit upgrade'];
 function tgi(e){const i=TGRP.findIndex(k=>(e.u||'').startsWith(k));return i<0?9:i}
 function preq(e){return ((e.u||'').match(/(\d)×/g)||[]).reduce((s,x)=>s+(+x[0]),0)}
 let GCNT={},GROUP=false;
+const SXG=[['Tech skip',[['Propulsion','Blue'],['Biotic','Green'],['Cybernetic','Yellow'],['Warfare','Red']]],['Trait',[['Cultural','Cultural'],['Hazardous','Hazardous'],['Industrial','Industrial']]],['Features',[['Legendary','Legendary'],['WHalpha','Wormhole'],['anom','Anomaly'],['empty','No planets']]]];
+const ANOM=/asteroid field|nebula|gravity rift|supernova|entropic scar/i;
+function SXON(){return st.t==='System'&&!st.f&&st.sx.length>0}
+function sxHas(e,k){const pl=e.pl||[],ft=((e.x||'').match(/^Features:(.*)$/m)||['',''])[1];
+  if(k==='Legendary')return pl.some(p=>p.lg);if(k==='WHalpha')return /wormhole/i.test(ft);if(k==='anom')return ANOM.test(ft);if(k==='empty')return !pl.length&&!/^pt:/.test(e.id);
+  if(['Cultural','Hazardous','Industrial'].includes(k))return pl.some(p=>(p.tr||'').includes(k));
+  return pl.some(p=>(p.sk||'').includes(k))}
+function sxOk(e){return SXG.every(([,ks])=>{const on=ks.filter(([k])=>st.sx.includes(k));return !on.length||on.some(([k])=>sxHas(e,k))})}
+function drawSx(){const b=$('#sysf');const on=st.t==='System'&&!st.f&&!st.only;b.hidden=!on;if(!on)return;
+  b.innerHTML=SXG.map(([g,ks])=>`<div class="sxg" role="group" aria-label="${esc(g)}"><span class="sxl">${esc(g)}</span>${ks.map(([k,l])=>`<button type="button" class="sxb" data-sx="${k}" aria-pressed="${st.sx.includes(k)}">${k==='anom'||k==='empty'?'':ic(k,l)}${esc(l)}</button>`).join('')}</div>`).join('')}
+$('#sysf').addEventListener('click',e=>{const b=e.target.closest('[data-sx]');if(!b)return;const k=b.dataset.sx;st.sx=st.sx.includes(k)?st.sx.filter(x=>x!==k):st.sx.concat(k);run()});
+
 function run(){
   const terms=st.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const phrase=st.q.toLowerCase().trim();
@@ -405,6 +418,7 @@ function run(){
     if(e.hb&&!st.hb)continue;
     if(st.xs&&e.s===st.xs)continue;if(st.t&&e.t!==st.t&&!(st.t==='Objective'&&/ objective$/.test(e.t)))continue;if(st.s&&e.s!==st.s)continue;
     if(st.f&&e.f!==st.f&&e.fk!==st.f&&!(e.f==='keleres'&&st.f.startsWith('keleres')))continue;
+    if(SXON()&&!sxOk(e))continue;
     let sc=0;
     if(terms.length){sc=score(e,terms);if(sc<0)continue;if(terms.length>1&&e._all.includes(phrase))sc+=30}
     list.push([sc,e])}
@@ -535,9 +549,10 @@ function draw(terms){
   $('#more').hidden=browsing||shown>=list.length;
   $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`;
   if(st.f&&!st.q&&!st.t&&!st.s&&!st.only)factionTabs();
+  drawSx();
   fitNames();
   hydrate();
-  $('#clr').hidden=browsing&&!st.only;
+  $('#clr').hidden=browsing&&!st.only;if(st.t!=='System')st.sx=[];
   $('#count').textContent=browsing?`${ALL.filter(e=>st.hb||!e.hb).length} entries`:`${list.length} result${list.length===1?'':'s'}`}
 
 function sync(){$('#q').value=st.q;$('#ft').value=st.t;$('#fs').value=st.s;$('#ff').value=st.f;save();
@@ -572,7 +587,7 @@ $('#ff').addEventListener('change',e=>{st.only='';st.xs='';st.f=e.target.value;s
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true});
 $('#back').addEventListener('click',back);
 $('#hbb').addEventListener('click',()=>{st.hb=!st.hb;if(!st.hb){if(HBS.includes(st.s))st.s='';const f=ALL.find(e=>e.fk===st.f);if(f&&f.hb)st.f=''}setup();sync()});
-$('#clr').addEventListener('click',()=>{HIST.length=0;drawBack();st.q=st.t=st.s=st.f=st.only=st.xs='';sync();$('#q').focus()});
+$('#clr').addEventListener('click',()=>{HIST.length=0;drawBack();st.q=st.t=st.s=st.f=st.only=st.xs='';st.sx=[];sync();$('#q').focus()});
 $('#more').addEventListener('click',more);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&FN[h]&&h!==st.f)fac(h)});
 
@@ -591,6 +606,6 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 <script>try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
 <style>#res .ftabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:4px}#res .ftabs button{justify-content:center;text-align:center;padding:9px 6px}
 @media (min-width:900px){#res .ftabs{display:flex;flex-wrap:nowrap}#res .ftabs button{flex:1 1 auto;padding:9px 4px}}@media (min-width:900px) and (max-width:1150px){#res .ftabs button{font-size:14px}}
-@media (max-width:620px){#res .ftabs{grid-template-columns:repeat(3,minmax(0,1fr))}#res .ftabs button{box-sizing:border-box;min-width:0;width:100%;font-size:14px;line-height:1.15;padding:8px 4px;white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;min-height:44px}}.fsl{all:unset;box-sizing:border-box;cursor:pointer;font-weight:700;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}.fsl:hover{color:var(--tc,#fff)}.fsl:focus-visible{outline:2px solid var(--tc,#fff);outline-offset:2px;border-radius:4px}</style>
+@media (max-width:620px){#res .ftabs{grid-template-columns:repeat(3,minmax(0,1fr))}#res .ftabs button{box-sizing:border-box;min-width:0;width:100%;font-size:14px;line-height:1.15;padding:8px 4px;white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;min-height:44px}}.fsl{all:unset;box-sizing:border-box;cursor:pointer;font-weight:700;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}.fsl:hover{color:var(--tc,#fff)}.fsl:focus-visible{outline:2px solid var(--tc,#fff);outline-offset:2px;border-radius:4px}#sysf{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}#sysf[hidden]{display:none}.sxg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sxl{font-size:13px;color:var(--mute);font-weight:600;margin-inline-end:2px}.sxb{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.sxb .ic{width:18px;height:18px}.sxb:hover{border-color:var(--acc)}.sxb[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}.sxb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}@media (max-width:620px){#sysf{gap:10px}.sxg{width:100%}.sxl{width:100%}}</style>
 </body>
 </html>
