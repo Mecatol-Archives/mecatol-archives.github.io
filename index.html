@@ -576,7 +576,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.lore .rm');if(b
 
 const CPT=new Set(['Faction ability','Leader','Promissory note','Breakthrough','Monument','Unit','Reference','Agenda']);
 const RGK=e=>e.tl==='Codex'?'~1':e.tl==='Rule'?(/^Rules Reference/.test(e.u||'')?'~2':'~3'):'~0';const RGN={'~A1':'Laws','~A2':'Directives','~A3':'Removed with Prophecy of Kings','~0':'Reference cards','~1':'Twilight Codex','~2':'Living Rules Reference 2.0','~3':"Thunder's Edge rules"};
-function compactMode(){const t=ftSel();return !st.f&&!st.only&&!st.q&&t.length>0&&t.every(x=>CPT.has(x))}
+function compactMode(){const t=ftSel();return !st.f&&!st.only&&!st.q&&t.length>0&&t.every(x=>x==='Reference')}
 function facOf(f){return ALL.find(x=>x.t==='Faction'&&x.fk===f)||ALL.find(x=>x.t==='Faction'&&x.fk&&x.fk.startsWith(f))}
 function snip(x){const t=String(x||'').replace(/\n+/g,' ').replace(/[*_{}\[\]]/g,'').trim();return t}
 const UPOF={};
