@@ -565,6 +565,16 @@ function factionTabs(){
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.lore .rm');if(b){b.parentNode.classList.add('open');b.remove()}});
+
+const CPT=new Set(['Faction ability','Leader','Promissory note','Breakthrough','Monument']);
+function compactMode(){const t=ftSel();return !st.f&&!st.only&&!st.q&&t.length>0&&t.every(x=>CPT.has(x))}
+function facOf(f){return ALL.find(x=>x.t==='Faction'&&x.fk===f)||ALL.find(x=>x.t==='Faction'&&x.fk&&x.fk.startsWith(f))}
+function snip(x){const t=String(x||'').replace(/\n+/g,' ').replace(/[*_{}\[\]]/g,'').trim();return t}
+function compactHtml(xs){const g=new Map();xs.forEach(([,e])=>{const k=e.f||'_';if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
+  return [...g].map(([k,es])=>{const fa=k==='_'?null:facOf(k);const c=fa&&FCOL[fa.fk]||'#8a93b8';const nm=fa?fa.n.replace(/^The /,''):'Other';
+    const n=es.length;
+    return `<section class="cgp" style="--fc:${c}"><div class="cgh">${fa&&fa.im?`<img data-b="${esc(fa.im)}" alt="">`:''}<h3>${esc(nm)}</h3>${fa?`<button type="button" class="cgo" data-f="${esc(fa.fk)}" aria-label="Open ${esc(nm)}">${n>1?n+' · ':''}Open ›</button>`:''}</div><div class="cgl">${es.map(e=>`<details class="cro" data-id="${esc(e.id)}"><summary>${kindIcon(e)||'<span class="ki"></span>'}<span class="bd"><b>${esc(e.n)}</b><span class="sn">${esc(snip(e.x))}</span></span></summary><div class="cbody"></div></details>`).join('')}</div></section>`}).join('')}
+document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains('cro')||!d.open)return;const b=d.querySelector('.cbody');if(!b.innerHTML){const x=BY[d.dataset.id];if(x){b.innerHTML=card(x,[]);hydrate();fitNames()}}},true);
 let HOMEK='';
 function draw(terms){
   SEEN.clear();
@@ -572,8 +582,9 @@ function draw(terms){
   $('#home').hidden=!browsing;
   if(browsing){const ex=effSrc()||srcsVis(),hbok=e=>st.hb||!e.hb;const facs=visFacs().filter(f=>ex.includes(f.s)||(f.s==='TF'&&!fsSel().length));
     const key=ex.join(',')+'|'+st.hb;if(HOMEK!==key){HOMEK=key;$('#browse').innerHTML=browseHtml(ALL.filter(e=>hbok(e)&&(ex.includes(e.s)||e.s==='TF')));$('#facs').innerHTML=wall(facs);drawFtabs(facs)}}
-  $('#res').innerHTML=browsing?'':(list.length?(LASTS=null,LASTT=null,cards(list.slice(0,shown),hl(terms))):'<p class="empty">Nothing matches. Try fewer words or clear a filter.</p>');
-  $('#more').hidden=browsing||shown>=list.length;
+  const cpt=!browsing&&compactMode();
+  $('#res').innerHTML=browsing?'':(list.length?(cpt?compactHtml(list):(LASTS=null,LASTT=null,cards(list.slice(0,shown),hl(terms)))):'<p class="empty">Nothing matches. Try fewer words or clear a filter.</p>');
+  $('#more').hidden=browsing||cpt||shown>=list.length;
   $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`;
   if(st.f&&!st.q&&!st.t&&!st.s&&!st.only)factionTabs();
   drawSx();if(SHEET)drawSheet();
@@ -751,6 +762,19 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 #sheet .sha:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (min-width:700px){#sheet{align-items:center}#sheet .shw{border-radius:18px;border-bottom:1px solid #333f6b;max-height:80vh}#sheet .grab{display:none}}
 @media (prefers-reduced-motion:reduce){#sheet .tg,#sheet .tg:after{transition:none}}
-@media (max-width:620px){.row.fgr{grid-template-columns:1fr 1fr}.row.fgr #hbb{grid-column:1/-1}}</style>
+@media (max-width:620px){.row.fgr{grid-template-columns:1fr 1fr}.row.fgr #hbb{grid-column:1/-1}}
+.cgp{margin:0 0 18px}.cgh{display:flex;align-items:center;gap:10px;margin:0 2px 8px;padding-bottom:6px;border-bottom:2px solid var(--fc)}
+.cgh img{width:34px;height:34px;object-fit:contain;flex:none}.cgh h3{font-size:19px;flex:1;margin:0}
+.cgo{all:unset;cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;padding:8px 2px;white-space:nowrap}.cgo:focus-visible{outline:2px solid var(--acc);border-radius:6px}
+.cgl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cro{border-bottom:1px solid var(--line)}.cro:last-child{border-bottom:0}
+.cro>summary{list-style:none;display:flex;gap:10px;align-items:flex-start;padding:11px 14px;cursor:pointer;min-height:44px}
+.cro>summary::-webkit-details-marker{display:none}
+.cro>summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:10px}
+.cro>summary .ki{flex:none;width:18px;height:18px;margin-top:3px;color:var(--fc)}.cro>summary .ki svg,.cro>summary .ki img{width:100%;height:100%}
+.cro .bd{flex:1;min-width:0}.cro .bd b{display:block;font-size:16px}
+.cro .sn{display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cro[open]>summary{background:color-mix(in srgb,var(--fc) 10%,transparent)}.cro[open] .sn{display:none}
+.cro .cbody{padding:0 8px 8px}.cro .cbody .c{margin:0}.cro>summary{color:var(--ink)}.cro .bd b{color:var(--ink)}</style>
 </body>
 </html>
