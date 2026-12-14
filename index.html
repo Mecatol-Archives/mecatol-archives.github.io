@@ -594,7 +594,7 @@ function compactRow(e){const u=UPOF[e.id];const nm=u?e.n.replace(/\s+I$/,''):e.n
   return `<details class="cro" data-id="${esc(e._bt?e._bt.id:e.id)}"${u?` data-up="${esc(u.id)}"`:''}><summary>${kindIcon(e)||'<span class="ki"></span>'}<span class="bd"><b>${esc(nm)}</b>${btb}${sn}</span></summary><div class="cbody"></div></details>`}
 function compactHtml(xs){xs=withUpgrades(xs);const g=new Map();xs.forEach(([,e])=>{const k=e.f||'_';if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
   const gs=[...g];gs.sort((a,b)=>(a[0]==='_'?0:1)-(b[0]==='_'?0:1));
-  return gs.map(([k,es])=>{const fa=k==='_'?null:facOf(k);const c=fa&&FCOL[fa.fk]||'#8a93b8';const nm=fa?fa.n.replace(/^The /,''):es.every(e=>e.t==='Unit'||e.t==='Technology')?'Generic units':'Other';
+  return gs.map(([k,es])=>{const fa=k==='_'?null:facOf(k);const c=fa&&FCOL[fa.fk]||'#8a93b8';const nm=fa?fa.n.replace(/^The /,''):es.every(e=>e.t==='Unit'||e.t==='Technology')?'Generic units':es.every(e=>e.t==='Promissory note')?'Generic promissory notes':'Other';
     const n=es.length;
     return `<section class="cgp" style="--fc:${c}"><div class="cgh">${fa&&fa.im?`<img data-b="${esc(fa.im)}" alt="">`:''}<h3>${esc(nm)}</h3>${fa?`<button type="button" class="cgo" data-f="${esc(fa.fk)}" aria-label="Open ${esc(nm)}">${n>1?n+' · ':''}Open ›</button>`:''}</div><div class="cgl">${es.map(compactRow).join('')}</div></section>`}).join('')}
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains('cro')||!d.open)return;const b=d.querySelector('.cbody');if(!b.innerHTML){const x=BY[d.dataset.id],u=d.dataset.up&&BY[d.dataset.up];if(x){b.innerHTML=card(x,[])+(u?card(u,[]):'');hydrate();fitNames()}}},true);
