@@ -16,6 +16,7 @@
 <meta name="claude:search" content="A fast searchable reference for Twilight Imperium Fourth Edition: every faction, ability, leader, unit, technology, action card, agenda, objective, exploration card, relic, planet and system from the base game, Prophecy of Kings and Thunder's Edge, with card pictures and map tiles, plus optional homebrew (Discordant Stars, Uncharted Space, Monuments+). Type to search card text instantly, filter by card type, expansion and faction, and open a faction to see all its pieces. Dark starfield look with tech-colored accents, like a rules compendium or card database; called Imperial Archive (formerly TI Repository).">
 <script>try{const t=localStorage.getItem('ia-theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
+@font-face{font-family:Aldrich;src:url(fonts/aldrich.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#f4f3f8,#0b0f1e);--card:light-dark(#fff,#141a30);--ink:light-dark(#151a2e,#eceefb);--mute:light-dark(#5a6078,#a2a9c6);--line:light-dark(#d9dceb,#28304f);--bgo:light-dark(rgba(244,243,248,.93),rgba(11,15,30,.9));--acc:light-dark(#c4560f,#f7922c);--band:#0b0f1e;--field:#182040;--fline:#333f6b;--bline:#28304f;--fire:linear-gradient(180deg,#ffd75e,#f7922c 55%,#d9441c);--gold:#f2c14e;--red:#e5484d;--blu:#3e8ef7;--grn:#30a46c;--yel:#e2b52b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -23,8 +24,8 @@
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-400i.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
 @font-face{font-family:"Source Sans 3";src:url(fonts/ss3-700.woff2) format("woff2");font-weight:700 900;font-display:swap}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h2,h3{font-family:"Source Sans 3",sans-serif;letter-spacing:0}h3{line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Aldrich,"Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h2,h3{font-family:Aldrich,"Source Sans 3",sans-serif;letter-spacing:0}h3{line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -152,7 +153,7 @@ footer.fp{text-align:center;padding:28px 22px 36px;border-top:1px solid var(--li
 </div>
 </header>
 <div class="bar"><div class="in">
-<div class="qw"><input id="q" type="search" placeholder="Card name, keyword or rule…" autocomplete="off" aria-label="Search"><button id="lm" type="button" aria-pressed="false" title="Search flavor text only">Flavor text</button></div>
+<div class="qw"><input id="q" type="search" placeholder="Search cards or rules…" autocomplete="off" aria-label="Search"><button id="lm" type="button" aria-pressed="false" title="Search flavor text only">Flavor text</button></div>
 <div class="row fgr">
 <button id="ft" class="fsel" type="button" aria-haspopup="dialog" aria-expanded="false">All types</button>
 <button id="fs" class="fsel" type="button" aria-haspopup="dialog" aria-expanded="false">Base + PoK + TE</button>
@@ -217,11 +218,11 @@ mark{background:none;color:inherit;box-shadow:inset 0 -.32em color-mix(in srgb,v
 #more[hidden]{display:none}
 .ic{width:22px;height:22px;object-fit:contain;vertical-align:middle;display:inline-block}.lk .ic{width:20px;height:20px;margin-right:5px}.lk .pc .ic{margin:0 0 0 3px}.lk .pc .ic+.ic{margin-left:1px}.lk .pc .ic:first-child{margin:0 4px 0 0}.ri .ic{width:30px;height:30px}.req .ic{margin-right:2px}.sub.pt .ic{width:20px;height:20px;margin-right:3px}.syi{display:inline-flex;margin-right:5px}.syi .ic{width:18px;height:18px;margin:0}.tag{display:inline-flex;align-items:center;gap:4px}.tagi{display:inline-flex}.tagi .ic{width:16px;height:16px;margin:0}.tagi .syi{margin:0}.tagi .syi .ic{width:15px;height:15px}
 .fleet{margin-top:10px}.fli{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px}.fli li{display:flex;align-items:center;gap:8px;font-size:15px}.fli img{width:26px;height:26px;object-fit:contain}.fli b{min-width:24px}.fh{font-size:13px;color:var(--mute);font-weight:600}.fu{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.un{position:relative;display:grid;justify-items:center;gap:2px;width:72px;padding:8px 4px 6px;border-radius:10px;background:color-mix(in srgb,var(--ink) 6%,transparent)}.un img{width:40px;height:40px;object-fit:contain}.un b{position:absolute;top:4px;right:6px;font-size:14px;background:var(--acc);color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 5px}.un small{font-size:12px;color:var(--mute);text-align:center;line-height:1.1}
-.div{grid-column:1/-1;font-size:22px;margin:14px 0 0;padding-top:14px;border-top:2px solid var(--line)}.tdiv{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--mute);margin:6px 0 -4px;font-family:"Source Sans 3",system-ui,sans-serif}.div.first{margin-top:0;padding-top:0;border-top:0}
+.div{grid-column:1/-1;font-size:22px;margin:14px 0 0;padding-top:14px;border-top:2px solid var(--line)}.tdiv{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--mute);margin:6px 0 -4px;font-family:Aldrich,"Source Sans 3",system-ui,sans-serif}.div.first{margin-top:0;padding-top:0;border-top:0}
 #more{display:block;margin:18px auto;padding:0 22px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
 .empty{padding:30px 0;color:var(--mute)}
 footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
-@font-face{font-family:"Michroma";src:url(fonts/michroma.woff2) format("woff2");font-display:swap}header h1{font-family:Michroma,"Source Sans 3",sans-serif;font-weight:400;letter-spacing:.04em;margin-top:.2em;text-transform:uppercase;background:linear-gradient(180deg,#aa140f,#e14614 22%,#faaa28 52%,#ffec78 90%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}.tdiv .gc{font-weight:400;opacity:.6;font-size:.85em;margin-left:4px}.nl{all:unset;cursor:pointer;color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+@font-face{font-family:"Michroma";src:url(fonts/michroma.woff2) format("woff2");font-display:swap}header h1{font-family:Aldrich,"Source Sans 3",sans-serif;font-weight:400;letter-spacing:.04em;margin-top:.2em;text-transform:uppercase;background:linear-gradient(180deg,#aa140f,#e14614 22%,#faaa28 52%,#ffec78 90%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}.tdiv .gc{font-weight:400;opacity:.6;font-size:.85em;margin-left:4px}.nl{all:unset;cursor:pointer;color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
 #nr{position:fixed;inset:0;z-index:21;background:rgba(5,6,15,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}#nr[hidden]{display:none}
 #nr .nrb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;max-width:560px;width:100%;max-height:80vh;overflow:auto}
 #nr h3{margin:0 0 8px}#nr .nrb:has(.nrimg){padding:0;background:none;border:0;max-width:440px}.nrimg{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:12px}#nr .nrx{margin-top:12px;min-height:44px;padding:0 22px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}
@@ -473,7 +474,7 @@ function setup(){
   const facs=visFacs();
   $('#ff').innerHTML='<option value="">All factions</option>'+facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).map(f=>`<option value="${esc(f.fk)}">${esc(f.n.replace(/^The /,''))}</option>`).join('');
   $('#facs').innerHTML=wall(facs);$('#browse').innerHTML=browseHtml(vis);drawFtabs(facs);HOMEK='';
-  $("#q").placeholder="Card name, keyword or rule…";
+  $("#q").placeholder="Search cards or rules…";
   $('#hbb').textContent=st.hb?'Homebrew on':'Enable homebrew';$('#hbb').setAttribute('aria-pressed',st.hb);
   hydrate()}
 function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(groups[f.s]=groups[f.s]||[]).push(f)});
@@ -481,7 +482,7 @@ function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replac
 
 const BKI=k=>`<img src="img/backs/${k}.${k==='tile'?'png':'webp'}" alt="" loading="lazy">`,BFAN=(...ks)=>`<span class="fan f${ks.length}">${ks.map(BKI).join('')}</span>`;
 function browseHtml(vis){const c={};vis.forEach(e=>{if(e.s!=='TF'){const m=e.t==='Action card'&&/(\d+) copies/.exec(e.u||'');const k=tkey(e);c[k]=(c[k]||0)+(m?+m[1]:1)}});const tf=vis.filter(e=>e.s==='TF').length;c['TF ability']=vis.filter(e=>e.t==='TF ability').length;const TV=t=>`<span class="tvi">${tvis(t)}</span>`;
-  const EMB=['fa:titans','fa:letnev','fa:bastion'].map(i=>BY[i]&&BY[i].im).filter(Boolean);const B=[['Factions','t','Faction','#7f6fb0',`<span class="emc">${EMB.map(m=>`<img data-b="${esc(m)}" alt="">`).join('')}</span>`],['Faction abilities','t','Faction ability','#7f6fb0',TV('Faction ability')],['Leaders','t','Leader','#9b86c9',TV('Leader')],['Units','t','Unit','#8f9bb3',TV('Unit')],...(st.hb?[['Monuments','t','Monument','#c9a35c',TV('Monument')]]:[]),['Breakthroughs','t','Breakthrough','#00b5ad',TV('Breakthrough')],['Action cards','t','Action card','#e5484d',BKI('action')],['Agendas','t','Agenda','#3e8ef7',BKI('agenda')],['Objectives','t','Objective','#f08a3c',BFAN('pub1','pub2','secret')],
+  const EMB=['fa:titans','fa:letnev','fa:bastion'].map(i=>BY[i]&&BY[i].im).filter(Boolean);const B=[['Factions','t','Faction','#7f6fb0',`<span class="emc">${EMB.map(m=>`<img data-b="${esc(m)}" alt="">`).join('')}</span>`],['Faction abilities','t','Faction ability','#7f6fb0',TV('Faction ability')],['Leaders','t','Leader','#9b86c9',`<span class="fan f3 ldf">${['ld:letnevagent','ld:letnevcommander','ld:letnevhero'].map(i=>BY[i]&&BY[i].im?`<img data-b="${esc(BY[i].im)}" alt="">`:'').join('')}</span>`],['Units','t','Unit','#8f9bb3',TV('Unit')],...(st.hb?[['Monuments','t','Monument','#c9a35c',TV('Monument')]]:[]),['Breakthroughs','t','Breakthrough','#00b5ad',TV('Breakthrough')],['Action cards','t','Action card','#e5484d',BKI('action')],['Agendas','t','Agenda','#3e8ef7',BKI('agenda')],['Objectives','t','Objective','#f08a3c',BFAN('pub1','pub2','secret')],
   ['Technologies','t','Technology','#30a46c',`<span class="tq4">${['Propulsion','Biotic','Cybernetic','Warfare'].map(k=>`<img src="${T[k]}" alt="">`).join('')}</span>`],
   ['Systems','t','System','#2fb8c4',BKI('tile').replace('<img','<img class="tile"')],['Explorations','t','Exploration','#9aa3c4',BFAN('cultural','hazardous','industrial','frontier')],
   ['Relics','t','Relic','#e2b52b',BKI('relic')],['Strategy cards','t','Strategy card','#f26fae',BFAN('sc1','sc4','sc7')],['Promissory notes','t','Promissory note','#5fb3c9',BKI('pn')],
@@ -632,7 +633,7 @@ function drawRtabs(){const b=$('#rtabs');const on=!!st.q&&!st.lm&&!st.only&&Obje
   b.innerHTML=`<button type="button" role="tab" data-rt="" aria-selected="${!st.rt}">All <i>${tot}</i></button>`+ks.map(([k,n])=>`<button type="button" role="tab" data-rt="${esc(k)}" aria-selected="${st.rt===k}">${esc(PL(k))} <i>${n}</i></button>`).join('')}
 $('#rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;st.rt=b.dataset.rt;run()});
 let RTC={};
-$('#lm').addEventListener('click',()=>{st.lm=!st.lm;$('#lm').setAttribute('aria-pressed',st.lm);$('#q').placeholder=st.lm?'Search flavor text and lore…':'Card name, keyword or rule…';st.rt='';run();$('#q').focus()});
+$('#lm').addEventListener('click',()=>{st.lm=!st.lm;$('#lm').setAttribute('aria-pressed',st.lm);$('#q').placeholder=st.lm?'Search flavor text and lore…':'Search cards or rules…';st.rt='';run();$('#q').focus()});
 function loreList(xs,terms){return xs.slice(0,shown).map(([,e])=>{const f=e._fl;const lf=f.toLowerCase();const i=terms.length?lf.indexOf(terms[0]):0;const a=Math.max(0,i-110),z=Math.min(f.length,(i<0?0:i)+220);
   let q=(a>0?'…':'')+esc(f.slice(a,z))+(z<f.length?'…':'');terms.forEach(w=>{if(w.length>1)q=q.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});
   const c=e.f&&FCOL[e.f]||'var(--mute)';return `<button type="button" class="lore" data-go="${esc(e.id)}" style="--tc:${c}"><q>${q}</q><span class="lsrc"><b>${esc(e.n)}</b> · ${esc(e.tl||e.t)}${e.f&&FN[e.f]?' · '+esc(FN[e.f]):''} · ${esc(e.s)}</span></button>`}).join('')}
