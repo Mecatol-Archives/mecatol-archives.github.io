@@ -405,10 +405,11 @@ function sxHas(e,k){const pl=e.pl||[],ft=((e.x||'').match(/^Features:(.*)$/m)||[
   if(k==='Legendary')return pl.some(p=>p.lg);if(k==='WHalpha')return /wormhole/i.test(ft);if(k==='anom')return ANOM.test(ft);if(k==='empty')return !pl.length&&!/^pt:/.test(e.id);
   if(['Cultural','Hazardous','Industrial'].includes(k))return pl.some(p=>(p.tr||'').includes(k));
   return pl.some(p=>(p.sk||'').includes(k))}
-function sxOk(e){return SXG.every(([,ks])=>{const on=ks.filter(([k])=>st.sx.includes(k));return !on.length||on.some(([k])=>sxHas(e,k))})}
+let SXM='all';
+function sxOk(e){return SXM==='any'?st.sx.some(k=>sxHas(e,k)):st.sx.every(k=>sxHas(e,k))}
 function drawSx(){const b=$('#sysf');const on=st.t==='System'&&!st.f&&!st.only;b.hidden=!on;if(!on)return;
-  b.innerHTML=SXG.map(([g,ks])=>`<div class="sxg" role="group" aria-label="${esc(g)}"><span class="sxl">${esc(g)}</span>${ks.map(([k,l])=>`<button type="button" class="sxb${g==='Tech specialty'?' sxi':''}" data-sx="${k}" aria-pressed="${st.sx.includes(k)}"${g==='Tech specialty'?` aria-label="${esc(k)} specialty" title="${esc(k)} specialty"`:''}>${k==='anom'||k==='empty'?'':ic(k,g==='Tech specialty'?'':l)}${g==='Tech specialty'?'':esc(l)}</button>`).join('')}</div>`).join('')}
-$('#sysf').addEventListener('click',e=>{const b=e.target.closest('[data-sx]');if(!b)return;const k=b.dataset.sx;st.sx=st.sx.includes(k)?st.sx.filter(x=>x!==k):st.sx.concat(k);run()});
+  b.innerHTML=`<div class="sxm" role="radiogroup" aria-label="How filters combine"><span class="sxl">Show systems with</span><button type="button" role="radio" data-sxm="all" aria-checked="${SXM==='all'}">all of these</button><button type="button" role="radio" data-sxm="any" aria-checked="${SXM==='any'}">any of these</button></div>`+SXG.map(([g,ks])=>`<div class="sxg" role="group" aria-label="${esc(g)}"><span class="sxl">${esc(g)}</span>${ks.map(([k,l])=>`<button type="button" class="sxb${g==='Tech specialty'?' sxi':''}" data-sx="${k}" aria-pressed="${st.sx.includes(k)}"${g==='Tech specialty'?` aria-label="${esc(k)} specialty" title="${esc(k)} specialty"`:''}>${k==='anom'||k==='empty'?'':ic(k,g==='Tech specialty'?'':l)}${g==='Tech specialty'?'':esc(l)}</button>`).join('')}</div>`).join('')}
+$('#sysf').addEventListener('click',e=>{const m=e.target.closest('[data-sxm]');if(m){SXM=m.dataset.sxm;run();return}const b=e.target.closest('[data-sx]');if(!b)return;const k=b.dataset.sx;st.sx=st.sx.includes(k)?st.sx.filter(x=>x!==k):st.sx.concat(k);run()});
 
 const CACT=/(^|\n|[.:)]\s+)(component\s+)?action:/i;
 function hasCAct(e){return CACT.test(e.x||'')}
@@ -803,6 +804,6 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 .sg .sgl{font-size:12px;font-weight:700;color:var(--mute);min-width:14px}
 .sg .sgv{font-variant-numeric:tabular-nums;color:var(--ink)}
 .sg .sgv.up{color:var(--acc);font-weight:700}
-.cro .cbody .c+.c{margin-top:8px}.sg{grid-template-columns:20px repeat(4,minmax(0,64px));gap:1px 8px;margin-top:4px}.cro .sn.sst{color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}.cro .btb{display:inline-block;margin:2px 0 3px;font-size:12px;font-weight:700;color:#00b5ad;border:1px solid color-mix(in srgb,#00b5ad 50%,transparent);border-radius:999px;padding:1px 8px}</style>
+.cro .cbody .c+.c{margin-top:8px}.sg{grid-template-columns:20px repeat(4,minmax(0,64px));gap:1px 8px;margin-top:4px}.cro .sn.sst{color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}.cro .btb{display:inline-block;margin:2px 0 3px;font-size:12px;font-weight:700;color:#00b5ad;border:1px solid color-mix(in srgb,#00b5ad 50%,transparent);border-radius:999px;padding:1px 8px}.sxm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;padding-bottom:8px;border-bottom:1px solid var(--line)}.row .sxm button,.sxm button{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600;display:inline-flex;align-items:center}.sxm button[aria-checked=true]{background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}.sxm button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}</style>
 </body>
 </html>
