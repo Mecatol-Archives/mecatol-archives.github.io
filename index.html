@@ -648,8 +648,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&
 let TERMS=[];
 function ruleDoc(es){const opts=es.map(e=>`<option value="r-${esc(e.id)}">${esc((/^Rules Reference (\d+)/.exec(e.u||'')||['',''])[1]+' '+e.n)}</option>`).join('');
   const para=t=>esc(t).split('\n').filter(l=>l.trim()).map(l=>{const m=l.match(/^(\d+\.\d+)\s(.*)/);if(m)return `<p><b class="rnum">${m[1]}</b> ${m[2]}</p>`;if(/^[a-z]\.\s/.test(l))return `<p class="rsub">${l}</p>`;return `<p>${l}</p>`}).join('');
-  return `<label class="rjump">Jump to <select onchange="const t=document.getElementById(this.value);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})"><option value="">a rule…</option>${opts}</select></label>`+es.map(e=>{const num=(/^Rules Reference (\d+)/.exec(e.u||'')||['',''])[1];
-    return `<section class="rsec" id="r-${esc(e.id)}"><h3>${num?`<span class="rnum">${num}</span> `:''}${esc(e.n)}</h3>${e.no?`<p class="rnote"><b>Ruling note:</b> ${esc(e.no)}</p>`:''}${para(e.x||'')}${e.nref?nrefTable():''}${e.nt?`<details class="nts"><summary>Clarifications (tirules2)</summary>${para(e.nt)}</details>`:''}${e.ln&&e.ln[0]?`<p class="rrel">Related: ${e.ln[0][1].filter(i=>BY[i]).map(i=>`<a href="#r-${esc(i)}">${esc(BY[i].n)}</a>`).join(', ')}</p>`:''}</section>`}).join('')}
+  return `<label class="rjump">Jump to <select onchange="const t=document.getElementById(this.value);if(t){t.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}"><option value="">a rule…</option>${opts}</select></label><button type="button" class="rall" onclick="const d=this.parentElement.querySelectorAll('.rsec'),o=[...d].some(x=>!x.open);d.forEach(x=>x.open=o);this.textContent=o?'Collapse all':'Expand all'">Expand all</button><div class="rgrid">`+es.map(e=>{const num=(/^Rules Reference (\d+)/.exec(e.u||'')||['',''])[1];
+    return `<details class="rsec" id="r-${esc(e.id)}"><summary><h3>${num?`<span class="rnum">${num}</span> `:''}${esc(e.n)}</h3></summary>${e.no?`<p class="rnote"><b>Ruling note:</b> ${esc(e.no)}</p>`:''}${para(e.x||'')}${e.nref?nrefTable():''}${e.nt?`<details class="nts"><summary>Clarifications (tirules2)</summary>${para(e.nt)}</details>`:''}${e.ln&&e.ln[0]?`<p class="rrel">Related: ${e.ln[0][1].filter(i=>BY[i]).map(i=>`<a href="#r-${esc(i)}" onclick="const t=document.getElementById('r-${esc(i)}');if(t){event.preventDefault();t.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}">${esc(BY[i].n)}</a>`).join(', ')}</p>`:''}</details>`}).join('')+'</div>'}
 const PDFS=[['Living Rules Reference','https://www.fantasyflightgames.com/en/products/twilight-imperium-fourth-edition/'],['Codex I: Ordinian','https://images-cdn.fantasyflightgames.com/filer_public/c7/c2/c7c2ac85-8d7a-46f1-a9c0-d633d89865ef/ti_codex_1_rules_compressed.pdf'],['Codex II: Affinity','https://images-cdn.fantasyflightgames.com/filer_public/fc/c2/fcc2f4d3-8817-4936-a371-1417327fa5fa/ti_codex_2_rules_compressed.pdf'],['Codex III: Vigil','https://images-cdn.fantasyflightgames.com/filer_public/35/e1/35e10f37-4b6d-4479-a117-4e2c571ddfa7/ti_codex_volume_3_vigil_v2_1-compressed.pdf'],['Codex IV: Liberation','https://images-cdn.fantasyflightgames.com/filer_public/f6/be/f6be8343-a4fc-47e4-a722-efe3e01fc5d9/ti_codex_4_rules.pdf']];
 let HOMEK='';
 function draw(terms){TERMS=terms;
@@ -879,7 +879,21 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 .ut td:first-child{text-align:left;white-space:normal;display:flex;gap:8px;align-items:center}.ut td:first-child .ki{width:20px;height:20px;flex:none}.ut td:first-child .ki img,.ut td:first-child .ki svg{width:100%;height:100%}
 .ut td b{display:block}.ut td small{color:var(--mute);font-size:12px}.utr{cursor:pointer}.utr:hover,.utr.open{background:color-mix(in srgb,var(--acc) 9%,transparent)}.utr:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .utd td{display:table-cell!important;text-align:left;white-space:normal;padding:8px}.utd .c{margin:0 0 8px}
-.rdoc .rsec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px;scroll-margin-top:130px}
+.rdoc .rsec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px;scroll-margin-top:130px}#res>.rdoc,#res:has(.rdoc)>.cgp{grid-column:1/-1}
+#res:has(.rdoc)>.cgp:not(.rdoc)>.cgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+#res:has(.rdoc)>.cgp:not(.rdoc)>.cgl>.cro{border-right:1px solid var(--line)}
+.rdoc .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;align-items:start}
+.rdoc .rgrid>.rsec{margin:0;padding:0}
+.rdoc .rsec>summary{list-style:none;cursor:pointer;padding:10px 14px;display:flex;align-items:center;gap:8px}
+.rdoc .rsec>summary::-webkit-details-marker{display:none}
+.rdoc .rsec>summary::after{content:"+";margin-left:auto;color:var(--mute);font-size:18px;line-height:1}
+.rdoc .rsec[open]>summary::after{content:"−"}
+.rdoc .rsec>summary h3{margin:0;font-size:16px}
+.rdoc .rsec[open]{grid-column:1/-1;padding:0 18px 12px}
+.rdoc .rsec[open]>summary{padding:12px 0 4px}
+.rdoc .rsec[open]>summary h3{font-size:19px}
+.rdoc .rsec[open]>:not(summary){max-width:78ch}
+.rdoc .rall{margin:0 0 10px 10px;padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:14px;cursor:pointer}
 .rdoc h3{font-size:19px;margin:0 0 6px}.rnum{color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
 .rdoc p{margin:6px 0;line-height:1.5}.rdoc .rsub{padding-left:18px;color:color-mix(in srgb,var(--ink) 85%,transparent)}
 .rnote{border-left:3px solid #e5484d;background:rgba(229,72,77,.08);padding:6px 10px;border-radius:0 8px 8px 0;font-size:14.5px}
