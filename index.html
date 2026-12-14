@@ -354,7 +354,7 @@ function subHtml(e,terms){let u=(e.u||'').replace(/\s*·\s*\d+ copies/,'').repla
   if(e.t==='Breakthrough'){const m=u.match(/Synergy: (\w+) \/ (\w+)/);if(m)return `<div class="sub">Synergy: ${ic(m[1],m[1])} ${esc(m[1])} / ${ic(m[2],m[2])} ${esc(m[2])}</div>`}
   let ul='';const um=u.match(/\s*·?\s*Unlock:\s*(.+)$/);if(e.t==='Leader'&&um){u=u.slice(0,um.index);ul=`<div class="ul"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg><span>${fmt(um[1],terms)}</span></div>`}
   return (u?`<div class="sub">${fmt(u,terms)}</div>`:'')+ul}
-function planetSub(p,terms){const bits=[];if(p.pk)bits.push(ic(p.pk,p.pk+' card')+esc(p.pk+' card'));(p.tr||'').split(', ').filter(x=>x&&x!=='Mr').forEach(t=>bits.push((T[t]?ic(t,t==='Spacestation'?'Space station commodity':t):'')+esc(t==='Spacestation'?'Space station · +1 commodity':t)));(p.sk||'').split(', ').filter(Boolean).forEach(t=>bits.push((T[t]?ic(t,t+' skip'):'')+esc(t)+' skip'));return bits.length?`<div class="sub pt">${bits.join(' · ')}</div>`:''}
+function planetSub(p,terms){const bits=[];if(p.pk)bits.push(ic(p.pk,p.pk+' card')+esc(p.pk+' card'));(p.tr||'').split(', ').filter(x=>x&&x!=='Mr').forEach(t=>bits.push((T[t]?ic(t,t==='Spacestation'?'Space station commodity':t):'')+esc(t==='Spacestation'?'Space station · +1 commodity':t)));(p.sk||'').split(', ').filter(Boolean).forEach(t=>bits.push((T[t]?ic(t,t+' specialty'):'')+esc(t)+' specialty'));return bits.length?`<div class="sub pt">${bits.join(' · ')}</div>`:''}
 const TORD=['Propulsion','Biotic','Cybernetic','Warfare'];
 function tord(x){const i=TORD.findIndex(k=>(x.u||'').startsWith(k));return i<0?9:i}
 function card(e,terms){
@@ -397,7 +397,7 @@ const TGRP=['Propulsion','Biotic','Cybernetic','Warfare','Unit upgrade'];
 function tgi(e){const i=TGRP.findIndex(k=>(e.u||'').startsWith(k));return i<0?9:i}
 function preq(e){return ((e.u||'').match(/(\d)×/g)||[]).reduce((s,x)=>s+(+x[0]),0)}
 let GCNT={},GROUP=false;
-const SXG=[['Tech skip',[['Propulsion','Blue'],['Biotic','Green'],['Cybernetic','Yellow'],['Warfare','Red']]],['Trait',[['Cultural','Cultural'],['Hazardous','Hazardous'],['Industrial','Industrial']]],['Features',[['Legendary','Legendary'],['WHalpha','Wormhole'],['anom','Anomaly'],['empty','No planets']]]];
+const SXG=[['Tech specialty',[['Propulsion','Blue'],['Biotic','Green'],['Cybernetic','Yellow'],['Warfare','Red']]],['Trait',[['Cultural','Cultural'],['Hazardous','Hazardous'],['Industrial','Industrial']]],['Features',[['Legendary','Legendary'],['WHalpha','Wormhole'],['anom','Anomaly'],['empty','No planets']]]];
 const ANOM=/asteroid field|nebula|gravity rift|supernova|entropic scar/i;
 function SXON(){return st.t==='System'&&!st.f&&st.sx.length>0}
 function sxHas(e,k){const pl=e.pl||[],ft=((e.x||'').match(/^Features:(.*)$/m)||['',''])[1];
@@ -612,7 +612,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
   ALL=d.items;FN=d.factions;FCOL=d.fcol||{};ALL.forEach(e=>{if(e.t==='Faction')FBY[e.fk]=e});
   ALL.forEach((e,i)=>{BY[e.id]=e;e._n=e.n.toLowerCase();e._x=(e.x||'').toLowerCase();{const tl=e.t.toLowerCase();const AL={'Technology':['tech'],'Promissory note':['pn','promissory'],'Action card':['ac'],'Faction ability':['ability'],'Secret objective':['so','secret'],'Public objective':['po','public'],'Strategy card':['sc','strategy']};const al=[tl,...(AL[e.t]||[])];e._lbl='|'+al.concat(e.f?al.map(a=>'faction '+a):[]).concat(e.t==='Technology'&&!e.f?['generic tech','generic technology']:[]).join('|')+'|';}
     {const SKC={Propulsion:'blue',Biotic:'green',Cybernetic:'yellow',Warfare:'red'},ex=[];
-     (e.pl||[]).forEach(p=>(p.sk||'').split(/,\s*/).forEach(k=>{if(SKC[k])ex.push(SKC[k]+' skip',k.toLowerCase()+' skip',SKC[k]+' skips',k.toLowerCase()+' skips','skip','skips','tech skip','tech skips')}));
+     (e.pl||[]).forEach(p=>(p.sk||'').split(/,\s*/).forEach(k=>{if(SKC[k])for(const w of ['skip','skips','specialty','specialties','speciality','specialities'])ex.push(SKC[k]+' '+w,k.toLowerCase()+' '+w,w,'tech '+w,'technology '+w)}));
      if(e.t==='Technology'&&!e.f){const c=Object.keys(SKC).find(k=>(e.u||'').startsWith(k));if(c)ex.push(SKC[c]+' tech',SKC[c]+' techs',SKC[c]+' technology')}
      if(e.t==='Technology'&&e.f){const c=Object.keys(SKC).find(k=>(e.u||'').startsWith(k));if(c)ex.push(SKC[c]+' tech',SKC[c]+' techs',SKC[c]+' technology')}
      if(ex.length)e._lbl=(e._lbl||'|')+[...new Set(ex)].join('|')+'|'}
