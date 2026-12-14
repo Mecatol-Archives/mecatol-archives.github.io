@@ -271,7 +271,7 @@ header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;mar
 <main>
 <div id="load">Loading card data…</div>
 <div id="home" hidden>
-<div class="sect"><h2>Browse by card type</h2><div id="browse" class="bt"></div></div>
+<div class="sect"><h2>Categories</h2><div id="browse" class="bt"></div></div>
 <div class="sect"><h2>Factions</h2><div id="ftabs" class="htabs" role="tablist"></div><div id="facs"></div></div>
 </div>
 <button id="back" type="button" hidden></button>
@@ -474,14 +474,14 @@ function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replac
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}${FCOL[f.fk]?` style="border-left:5px solid ${FCOL[f.fk]}"`:''}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
 
 const BKI=k=>`<img src="img/backs/${k}.${k==='tile'?'png':'webp'}" alt="" loading="lazy">`,BFAN=(...ks)=>`<span class="fan f${ks.length}">${ks.map(BKI).join('')}</span>`;
-function browseHtml(vis){const c={};vis.forEach(e=>{if(e.s!=='TF'){const m=e.t==='Action card'&&/(\d+) copies/.exec(e.u||'');c[e.t]=(c[e.t]||0)+(m?+m[1]:1)}});const tf=vis.filter(e=>e.s==='TF').length;
-  const B=[['Action cards','t','Action card','#e5484d',BKI('action')],['Agendas','t','Agenda','#3e8ef7',BKI('agenda')],['Objectives','t','Objective','#f08a3c',BFAN('pub1','pub2','secret')],
+function browseHtml(vis){const c={};vis.forEach(e=>{if(e.s!=='TF'){const m=e.t==='Action card'&&/(\d+) copies/.exec(e.u||'');const k=tkey(e);c[k]=(c[k]||0)+(m?+m[1]:1)}});const tf=vis.filter(e=>e.s==='TF').length;c['TF ability']=vis.filter(e=>e.t==='TF ability').length;const TV=t=>`<span class="tvi">${tvis(t)}</span>`;
+  const B=[['Factions','t','Faction','#7f6fb0',TV('Faction')],['Faction abilities','t','Faction ability','#7f6fb0',TV('Faction ability')],['Leaders','t','Leader','#9b86c9',TV('Leader')],['Units','t','Unit','#8f9bb3',TV('Unit')],...(st.hb?[['Monuments','t','Monument','#c9a35c',TV('Monument')]]:[]),['Breakthroughs','t','Breakthrough','#00b5ad',TV('Breakthrough')],['Action cards','t','Action card','#e5484d',BKI('action')],['Agendas','t','Agenda','#3e8ef7',BKI('agenda')],['Objectives','t','Objective','#f08a3c',BFAN('pub1','pub2','secret')],
   ['Technologies','t','Technology','#30a46c',`<span class="tq4">${['Propulsion','Biotic','Cybernetic','Warfare'].map(k=>`<img src="${T[k]}" alt="">`).join('')}</span>`],
   ['Systems','t','System','#2fb8c4',BKI('tile').replace('<img','<img class="tile"')],['Explorations','t','Exploration','#9aa3c4',BFAN('cultural','hazardous','industrial','frontier')],
   ['Relics','t','Relic','#e2b52b',BKI('relic')],['Strategy cards','t','Strategy card','#f26fae',BFAN('sc1','sc4','sc7')],['Promissory notes','t','Promissory note','#5fb3c9',BKI('pn')],
   ["Twilight's Fall",'s','TF','#9b6cf0',BFAN('genome','tfab','paradigm','edict')],['Galactic events','t','Galactic event','#5cc8ff',BKI('event').replace('<img','<img class="ev"')],
-  ['Plots','t','Plot','#6a5cff',BKI('plot')]];
-  return B.map(([n,k,v,col,art])=>{const cnt=k==='s'?tf:v==='Objective'?(c['Public objective']||0)+(c['Secret objective']||0):(c[v]||0);return cnt?`<button class="ty" data-b${k}="${esc(v)}"${k==='t'?' data-xs="TF"':''} style="--tc:${col}"><span class="art">${art}</span><b>${esc(n)}</b><small>${cnt}</small></button>`:''}).join('')}
+  ['Plots','t','Plot','#6a5cff',BKI('plot')],['TF abilities','t','TF ability','#7c66dc',BKI('tfab')],['Reference','t','Reference','#8a93b8',TV('Reference')]];
+  return B.map(([n,k,v,col,art])=>{const cnt=k==='s'?tf:v==='Objective'?(c['Public objective']||0)+(c['Secret objective']||0):(c[v]||0);return cnt?`<button class="ty" data-b${k}="${esc(v)}"${k==='t'&&v!=='TF ability'?' data-xs="TF"':''} style="--tc:${col}"><span class="art">${art}</span><b>${esc(n)}</b><small>${cnt}</small></button>`:''}).join('')}
 let FTAB='';
 function facGroups(facs){const g={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(g[f.s]=g[f.s]||[]).push(f)});return SRC.filter(s=>g[s]).map(s=>[s,g[s]])}
 function wall(facs){return facGroups(facs).map(([s,fs])=>`<div class="fgw" data-g="${esc(s)}"><h3 class="fgh">${esc(SRCN[s])}</h3><div class="wall">${fs.map(f=>`<button class="em" data-f="${esc(f.fk)}" style="--fc:${FCOL[f.fk]||'#8a93b8'}">${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}</span></button>`).join('')}</div></div>`).join('')}
@@ -804,6 +804,6 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 .sg .sgl{font-size:12px;font-weight:700;color:var(--mute);min-width:14px}
 .sg .sgv{font-variant-numeric:tabular-nums;color:var(--ink)}
 .sg .sgv.up{color:var(--acc);font-weight:700}
-.cro .cbody .c+.c{margin-top:8px}.sg{grid-template-columns:20px repeat(4,minmax(0,64px));gap:1px 8px;margin-top:4px}.cro .sn.sst{color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}.cro .btb{display:inline-block;margin:2px 0 3px;font-size:12px;font-weight:700;color:#00b5ad;border:1px solid color-mix(in srgb,#00b5ad 50%,transparent);border-radius:999px;padding:1px 8px}.sxm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;padding-bottom:8px;border-bottom:1px solid var(--line)}.row .sxm button,.sxm button{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600;display:inline-flex;align-items:center}.sxm button[aria-checked=true]{background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}.sxm button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}</style>
+.cro .cbody .c+.c{margin-top:8px}.sg{grid-template-columns:20px repeat(4,minmax(0,64px));gap:1px 8px;margin-top:4px}.cro .sn.sst{color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}.cro .btb{display:inline-block;margin:2px 0 3px;font-size:12px;font-weight:700;color:#00b5ad;border:1px solid color-mix(in srgb,#00b5ad 50%,transparent);border-radius:999px;padding:1px 8px}.sxm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;padding-bottom:8px;border-bottom:1px solid var(--line)}.row .sxm button,.sxm button{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600;display:inline-flex;align-items:center}.sxm button[aria-checked=true]{background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}.sxm button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.tvi{display:grid;place-items:center;height:100%}.tvi img{max-height:56px;max-width:64px;object-fit:contain;border-radius:4px}.tvi .tsv{width:40px;height:40px}.tvi .tq4 img{width:24px;height:24px}</style>
 </body>
 </html>
