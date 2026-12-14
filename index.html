@@ -594,6 +594,11 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&FN[h]&&h
 fetch('data.json').then(r=>r.json()).then(d=>{
   ALL=d.items;FN=d.factions;FCOL=d.fcol||{};ALL.forEach(e=>{if(e.t==='Faction')FBY[e.fk]=e});
   ALL.forEach((e,i)=>{BY[e.id]=e;e._n=e.n.toLowerCase();e._x=(e.x||'').toLowerCase();{const tl=e.t.toLowerCase();const AL={'Technology':['tech'],'Promissory note':['pn','promissory'],'Action card':['ac'],'Faction ability':['ability'],'Secret objective':['so','secret'],'Public objective':['po','public'],'Strategy card':['sc','strategy']};const al=[tl,...(AL[e.t]||[])];e._lbl='|'+al.concat(e.f?al.map(a=>'faction '+a):[]).concat(e.t==='Technology'&&!e.f?['generic tech','generic technology']:[]).join('|')+'|';}
+    {const SKC={Propulsion:'blue',Biotic:'green',Cybernetic:'yellow',Warfare:'red'},ex=[];
+     (e.pl||[]).forEach(p=>(p.sk||'').split(/,\s*/).forEach(k=>{if(SKC[k])ex.push(SKC[k]+' skip',k.toLowerCase()+' skip',SKC[k]+' skips',k.toLowerCase()+' skips','skip','skips','tech skip','tech skips')}));
+     if(e.t==='Technology'&&!e.f){const c=Object.keys(SKC).find(k=>(e.u||'').startsWith(k));if(c)ex.push(SKC[c]+' tech',SKC[c]+' techs',SKC[c]+' technology')}
+     if(e.t==='Technology'&&e.f){const c=Object.keys(SKC).find(k=>(e.u||'').startsWith(k));if(c)ex.push(SKC[c]+' tech',SKC[c]+' techs',SKC[c]+' technology')}
+     if(ex.length)e._lbl=(e._lbl||'|')+[...new Set(ex)].join('|')+'|'}
     e._all=[e.n,e.t,e.u,e.x,e.no,e.fs?e.fs.n+' '+(e.fs.x||''):'',e.f?FN[e.f]:'',e._lbl.replace(/\|/g,' '),e.s,SRCN[e.s],e.cx||'',e.cx?'codex':'',...(e.pl||[]).map(p=>[p.n,p.tr,p.sk,p.lg,p.lg?'legendary':''].join(' '))].join(' \n ').toLowerCase().replace(/\*/g,'');
     e._o=(e.t==='Faction'?-1e8:0)+(e.hb?1e7:0)+Math.max(0,SRC.indexOf(e.s))*1e6+TYPES.indexOf(e.t)*1e4+i});
   setup();
