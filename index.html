@@ -584,7 +584,7 @@ function statGrid(e,u){const A=e.st||{},B=u&&u.st||{};const ks=SK;if(!SK.some(([
   const row=(lab,S,cmp)=>`<span class="sgl">${lab}</span>${ks.map(([k])=>`<span class="sgv${cmp&&better(k,A[k],S[k])?' up':''}">${S[k]!=null?esc(S[k]):'–'}</span>`).join('')}`;
   return `<span class="sg">${head}${row(u?'I':'',A,false)}${u?row('II',B,true):''}</span>`}
 function compactRow(e){const u=UPOF[e.id];const nm=u?e.n.replace(/\s+I$/,''):e.n;const isU=e.t==='Unit'||/^Unit upgrade/.test(e.u||'');
-  const stl=S=>S?Object.entries(S).map(([k,v])=>k+' '+v).join(' · '):'';const tx=snip(e.x)||stl(e.st)||(u?snip(u.x)||stl(u.st):'');const sn=`<span class="sn">${esc(tx)}</span>`;
+  const stl=S=>S?Object.entries(S).map(([k,v])=>k+' '+v).join(' · '):'';const ab=snip(e.x),sl=stl(e.st);const sn=isU?(sl?`<span class="sn sst">${esc(sl)}</span>`:'')+(ab?`<span class="sn">${esc(ab)}</span>`:''):`<span class="sn">${esc(ab)}</span>`;
   return `<details class="cro" data-id="${esc(e.id)}"${u?` data-up="${esc(u.id)}"`:''}><summary>${kindIcon(e)||'<span class="ki"></span>'}<span class="bd"><b>${esc(nm)}</b>${sn}</span></summary><div class="cbody"></div></details>`}
 function compactHtml(xs){xs=withUpgrades(xs);const g=new Map();xs.forEach(([,e])=>{const k=e.f||'_';if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
   const gs=[...g];gs.sort((a,b)=>(a[0]==='_'?0:1)-(b[0]==='_'?0:1));
@@ -798,6 +798,6 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 .sg .sgl{font-size:12px;font-weight:700;color:var(--mute);min-width:14px}
 .sg .sgv{font-variant-numeric:tabular-nums;color:var(--ink)}
 .sg .sgv.up{color:var(--acc);font-weight:700}
-.cro .cbody .c+.c{margin-top:8px}.sg{grid-template-columns:20px repeat(4,minmax(0,64px));gap:1px 8px;margin-top:4px}</style>
+.cro .cbody .c+.c{margin-top:8px}.sg{grid-template-columns:20px repeat(4,minmax(0,64px));gap:1px 8px;margin-top:4px}.cro .sn.sst{color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}</style>
 </body>
 </html>
