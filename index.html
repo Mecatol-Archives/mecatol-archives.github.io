@@ -331,7 +331,7 @@ const EXC={Cultural:'#3e8ef7',Hazardous:'#e5484d',Industrial:'#30a46c',Frontier:
 function homeRI(ids){const ps=ids.map(id=>BY[id]).filter(Boolean).flatMap(x=>x.pl||[]);return ps.length?`<p class="ri2">${ps.map(p=>`${esc(p.n)}: <b>${p.r}</b> resources, <b>${p.i}</b> influence`).join('<br>')}</p>`:''}
 const T=window.TI||{};
 const ic=(k,t)=>T[k]?`<img class="ic" src="${T[k]}" alt="${esc(t||k)}" title="${esc(t||k)}">`:'';
-const RI=(r,i)=>(r<10&&T['R'+r]?ic('R'+r,r+' resources'):`<i class="r">${r}</i>`)+(i<10&&T['I'+i]?ic('I'+i,i+' influence'):`<i class="in">${i}</i>`);
+const RI=(r,i)=>(r<10&&T['R'+r]?ic('R'+r,r+' resources'):`<i class="r">${r}</i>`)+(i<10&&T['I'+i]?ic('I'+i,i+' influence'):i==='X'?`<svg class="ic" viewBox="0 0 40 40" role="img" aria-label="X influence"><path d="M11 4h18l10 16-10 16H11L1 20z" fill="#0d2a3d" stroke="#46b4e8" stroke-width="3.5" stroke-linejoin="round"/><text x="20" y="27" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="sans-serif">X</text></svg>`:`<i class="in">${i}</i>`);
 
 const KSV={ab:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg>',pn:'<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4"/><path d="M8 12h8M8 16h5"/></g></svg>'};
 function lrank(e){const u=e.u||'';return /^Agent/.test(u)?1:/^Commander/.test(u)?2:/^Hero/.test(u)?3:0}
