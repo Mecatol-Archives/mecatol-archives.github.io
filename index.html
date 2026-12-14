@@ -570,18 +570,28 @@ const CPT=new Set(['Faction ability','Leader','Promissory note','Breakthrough','
 function compactMode(){const t=ftSel();return !st.f&&!st.only&&!st.q&&t.length>0&&t.every(x=>CPT.has(x))}
 function facOf(f){return ALL.find(x=>x.t==='Faction'&&x.fk===f)||ALL.find(x=>x.t==='Faction'&&x.fk&&x.fk.startsWith(f))}
 function snip(x){const t=String(x||'').replace(/\n+/g,' ').replace(/[*_{}\[\]]/g,'').trim();return t}
+const UPOF={};
 function withUpgrades(xs){if(!ftSel().includes('Unit'))return xs;const ES=effSrc();
   const ups=ALL.filter(e=>e.t==='Technology'&&/^Unit upgrade/.test(e.u||'')&&e.id!=='te:ws'&&(st.hb||!e.hb)&&(!ES||ES.includes(e.s)));const used=new Set(),out=[];
   const base=n=>n.replace(/\s+(I|II)$/,'');
-  xs.forEach(x=>{out.push(x);const e=x[1];if(e.t!=='Unit')return;const u=ups.find(t=>!used.has(t.id)&&(t.f||'')===(e.f||'')&&base(t.n)===base(e.n));if(u){used.add(u.id);UPPAIR[u.id]=e;out.push([0,u])}});
+  xs.forEach(x=>{out.push(x);const e=x[1];if(e.t!=='Unit')return;const u=ups.find(t=>!used.has(t.id)&&(t.f||'')===(e.f||'')&&base(t.n)===base(e.n));if(u){used.add(u.id);UPOF[e.id]=u}else delete UPOF[e.id]});
   ups.forEach(t=>{if(!used.has(t.id)&&xs.some(([,e])=>(e.f||'')===(t.f||'')&&e.t==='Unit'))out.push([0,t])});return out}
-const UPPAIR={};
+const SK=[['Cost','Cost'],['Combat','Combat'],['Move','Move'],['Capacity','Cap.']];
+function better(k,a,b){const n=v=>parseFloat(String(v));if(a==null||b==null)return b!=null&&a==null;if(String(a)===String(b))return false;
+  if(k==='Combat')return n(b)<n(a)||(n(b)===n(a)&&String(b)!==String(a));if(k==='Cost')return n(b)<n(a);return n(b)>n(a)}
+function statGrid(e,u){const A=e.st||{},B=u&&u.st||{};const ks=SK;if(!SK.some(([k])=>A[k]!=null||B[k]!=null))return '';
+  const head=`<span></span>${ks.map(([,l])=>`<span class="sgh">${l}</span>`).join('')}`;
+  const row=(lab,S,cmp)=>`<span class="sgl">${lab}</span>${ks.map(([k])=>`<span class="sgv${cmp&&better(k,A[k],S[k])?' up':''}">${S[k]!=null?esc(S[k]):'–'}</span>`).join('')}`;
+  return `<span class="sg">${head}${row(u?'I':'',A,false)}${u?row('II',B,true):''}</span>`}
+function compactRow(e){const u=UPOF[e.id];const nm=u?e.n.replace(/\s+I$/,''):e.n;const isU=e.t==='Unit'||/^Unit upgrade/.test(e.u||'');
+  const grid=isU?statGrid(e,u):'';const sn=grid||`<span class="sn">${esc(snip(e.x))}</span>`;
+  return `<details class="cro${grid?' hasg':''}" data-id="${esc(e.id)}"${u?` data-up="${esc(u.id)}"`:''}><summary>${kindIcon(e)||'<span class="ki"></span>'}<span class="bd"><b>${esc(nm)}</b>${sn}</span></summary><div class="cbody"></div></details>`}
 function compactHtml(xs){xs=withUpgrades(xs);const g=new Map();xs.forEach(([,e])=>{const k=e.f||'_';if(!g.has(k))g.set(k,[]);g.get(k).push(e)});
   const gs=[...g];gs.sort((a,b)=>(a[0]==='_'?0:1)-(b[0]==='_'?0:1));
   return gs.map(([k,es])=>{const fa=k==='_'?null:facOf(k);const c=fa&&FCOL[fa.fk]||'#8a93b8';const nm=fa?fa.n.replace(/^The /,''):es.every(e=>e.t==='Unit'||e.t==='Technology')?'Generic units':'Other';
     const n=es.length;
-    return `<section class="cgp" style="--fc:${c}"><div class="cgh">${fa&&fa.im?`<img data-b="${esc(fa.im)}" alt="">`:''}<h3>${esc(nm)}</h3>${fa?`<button type="button" class="cgo" data-f="${esc(fa.fk)}" aria-label="Open ${esc(nm)}">${n>1?n+' · ':''}Open ›</button>`:''}</div><div class="cgl">${es.map(e=>`<details class="cro" data-id="${esc(e.id)}"><summary>${kindIcon(UPPAIR[e.id]||e)||'<span class="ki"></span>'}<span class="bd"><b>${esc(e.n)}</b><span class="sn">${esc((e.t==='Unit'||UPPAIR[e.id])&&e.st?Object.entries(e.st).map(([k,v])=>k+' '+v).join(' · '):snip(e.x))}</span></span></summary><div class="cbody"></div></details>`).join('')}</div></section>`}).join('')}
-document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains('cro')||!d.open)return;const b=d.querySelector('.cbody');if(!b.innerHTML){const x=BY[d.dataset.id];if(x){b.innerHTML=card(x,[]);hydrate();fitNames()}}},true);
+    return `<section class="cgp" style="--fc:${c}"><div class="cgh">${fa&&fa.im?`<img data-b="${esc(fa.im)}" alt="">`:''}<h3>${esc(nm)}</h3>${fa?`<button type="button" class="cgo" data-f="${esc(fa.fk)}" aria-label="Open ${esc(nm)}">${n>1?n+' · ':''}Open ›</button>`:''}</div><div class="cgl">${es.map(compactRow).join('')}</div></section>`}).join('')}
+document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains('cro')||!d.open)return;const b=d.querySelector('.cbody');if(!b.innerHTML){const x=BY[d.dataset.id],u=d.dataset.up&&BY[d.dataset.up];if(x){b.innerHTML=card(x,[])+(u?card(u,[]):'');hydrate();fitNames()}}},true);
 let HOMEK='';
 function draw(terms){
   SEEN.clear();
@@ -782,6 +792,12 @@ fetch('data.json').then(r=>r.json()).then(d=>{
 .cro .bd{flex:1;min-width:0}.cro .bd b{display:block;font-size:16px}
 .cro .sn{display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cro[open]>summary{background:color-mix(in srgb,var(--fc) 10%,transparent)}.cro[open] .sn{display:none}
-.cro .cbody{padding:0 8px 8px}.cro .cbody .c{margin:0}.cro>summary{color:var(--ink)}.cro .bd b{color:var(--ink)}</style>
+.cro .cbody{padding:0 8px 8px}.cro .cbody .c{margin:0}.cro>summary{color:var(--ink)}.cro .bd b{color:var(--ink)}
+.sg{display:grid;gap:2px 10px;margin-top:6px;font-size:14px;align-items:baseline;max-width:320px}
+.sg .sgh{font-size:12px;color:var(--mute);font-weight:600}
+.sg .sgl{font-size:12px;font-weight:700;color:var(--mute);min-width:14px}
+.sg .sgv{font-variant-numeric:tabular-nums;color:var(--ink)}
+.sg .sgv.up{color:var(--acc);font-weight:700}
+.cro .cbody .c+.c{margin-top:8px}.sg{grid-template-columns:20px repeat(4,minmax(0,64px));gap:1px 8px;margin-top:4px}</style>
 </body>
 </html>
