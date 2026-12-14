@@ -390,7 +390,7 @@ function score(e,terms){
 
 const FORD=['Faction','Faction ability','Leader','Unit','Technology','Promissory note','Breakthrough','System'];
 function fo(e){let t=e.s==='Mon'?FORD.length:FORD.indexOf(e.gt||e.t);if(t<0&&e.ga)t=FORD.indexOf(e.ga)+.5;const fh=e.s==='Mon'?!!(ALL.find(x=>x.fk===e.f)||{}).hb:e.hb;return (fh?2e7:0)+(e.s==='Mon'?5e6:0)+(e.s==='TF'?1e7:0)+(t<0?99:t)*1e5+(e.gt?9e3:0)+Math.max(0,SRC.indexOf(e.s))*1e4+(e._o%1e4)}
-const COMB=new Set(['Strategy card','Exploration','Technology','Objective']);
+const COMB=new Set(['Strategy card','Exploration','Technology','Objective','System']);
 const TGRP=['Propulsion','Biotic','Cybernetic','Warfare','Unit upgrade'];
 function tgi(e){const i=TGRP.findIndex(k=>(e.u||'').startsWith(k));return i<0?9:i}
 function preq(e){return ((e.u||'').match(/(\d)×/g)||[]).reduce((s,x)=>s+(+x[0]),0)}
@@ -421,7 +421,7 @@ function run(){
     list.sort((a,b)=>GROUP?(nm(a[1].t)-nm(b[1].t)||ti(a[1].t)-ti(b[1].t)||(kw&&a[1].t==='Unit'?gen(a[1])-gen(b[1]):0)||b[0]-a[0]||gen(a[1])-gen(b[1])||a[1]._o-b[1]._o):(b[0]-a[0]||gen(a[1])-gen(b[1])||a[1]._o-b[1]._o));
   }
   else if(st.t==='Objective'&&!st.q){list.sort((a,b)=>(!!a[1].hb-!!b[1].hb)||OBK(a[1])-OBK(b[1])||a[1].n.localeCompare(b[1].n))}
-  else if(st.t==='System'&&!st.q&&!st.f)list.sort((a,b)=>SRC.indexOf(a[1].s)-SRC.indexOf(b[1].s)||sysg(a[1])-sysg(b[1])||tnum(a[1])-tnum(b[1])||a[1].n.localeCompare(b[1].n));
+  else if(st.t==='System'&&!st.q&&!st.f)list.sort((a,b)=>(!!a[1].hb-!!b[1].hb)||sysg(a[1])-sysg(b[1])||SRC.indexOf(a[1].s)-SRC.indexOf(b[1].s)||tnum(a[1])-tnum(b[1])||a[1].n.localeCompare(b[1].n));
   else if(TFB())list.sort((a,b)=>{const x=tfg(a[1]),y=tfg(b[1]);return x[0]-y[0]||(x[0]===1?parseInt((a[1].u||'').replace(/\D/g,''))-parseInt((b[1].u||'').replace(/\D/g,'')):0)||(x[0]===10?TFU.indexOf(unitKey(a[1]))-TFU.indexOf(unitKey(b[1])):0)||a[1].n.localeCompare(b[1].n)});
   else if(st.f&&!st.t&&!st.s)list.sort((a,b)=>(a[1].t==='Faction'?-1:0)-(b[1].t==='Faction'?-1:0)||fo(a[1])-fo(b[1]));
   else if(COMB.has(st.t)&&(!st.s||st.t==='Exploration')&&!st.f){const k=e=>(e.hb?2:e.s==='TF'?1:0);const dk=e=>st.t==='Technology'?tgi(e)*100+(e.f?50:preq(e)):st.t==='Exploration'?['cultural','hazardous','industrial','frontier'].findIndex(x=>(e.u||'').toLowerCase().startsWith(x)):0;list.sort((a,b)=>k(a[1])-k(b[1])||(a[1].hb?a[1].s.localeCompare(b[1].s):0)||dk(a[1])-dk(b[1])||(st.t==='Technology'&&a[1].f?(FN[a[1].f]||'').localeCompare(FN[b[1].f]||'')||preq(a[1])-preq(b[1]):0)||a[1].n.localeCompare(b[1].n,undefined,{numeric:true}))}
@@ -497,7 +497,7 @@ function cards(xs,terms){return xs.map(x=>{const e=x[1];let h='';
   if(!st.q&&!(e.t==='Faction'&&st.f)){const FF=st.f?ALL.find(x=>x.fk===st.f):null;const g=COMB.has(st.t)&&!st.f&&!st.s?(e.s==='TF'?'TF':e.hb?e.s:'MAIN'):st.f&&!st.t&&!st.s?(e.s==='Mon'&&LASTS!==null?LASTS:e.s==='TF'?'TF':e.hb?(FF&&FF.hb?FF.s:e.s):'MAIN'):e.s;if(g!==LASTS){h=g==='MAIN'?'':`<h2 class="div${LASTS===null?' first':''}">${esc(SRCN[g]||g)}</h2>`;LASTT=null}LASTS=g;
     const tt=e.s==='Mon'?'Monument':(st.f&&e.gt)||e.t;const one=e.s==='Mon';if(st.t==='Technology'&&!st.f&&!st.s){const dn=(TGRP[tgi(e)]||'Other')+(e.f?' (faction)':'');if(dn!==LASTT){h+=`<h3 class="tdiv">${T[TGRP[tgi(e)]]?ic(TGRP[tgi(e)]):''} ${esc(dn==='Unit upgrade'?'Unit upgrades':dn==='Unit upgrade (faction)'?'Faction unit upgrades':dn==='Other (faction)'?'Other faction technologies':dn)}</h3>`;LASTT=dn}}
     if(st.t==='Objective'&&!st.q&&!st.f){const g=OBN[OBK(e)]+(e.hb?' ('+e.s+')':'');if(g!==LASTT){h+=`<h3 class="tdiv">${esc(g)}</h3>`;LASTT=g}}
-    if(st.t==='System'&&!st.q&&!st.f){const g=e.s+'|'+sysg(e);if(g!==LASTT){h+=`<h3 class="tdiv">${esc(SYG[sysg(e)])}</h3>`;LASTT=g}}
+    if(st.t==='System'&&!st.q&&!st.f){const g=(e.hb?e.s:'')+'|'+sysg(e);if(g!==LASTT){h+=`<h3 class="tdiv">${esc(SYG[sysg(e)])}</h3>`;LASTT=g}}
     if(TFB()){const g=tfg(e)[1];if(g!==LASTT){const tk=g.split(' ')[0];h+=`<h3 class="tdiv">${T[tk]?ic(tk):''} ${esc(g)}</h3>`;LASTT=g}}
     if(st.t==='Exploration'&&!st.f){const dn=((e.u||'').split(' deck')[0]||'').toLowerCase();if(dn!==LASTT){h+=`<h3 class="tdiv">${esc(dn.charAt(0).toUpperCase()+dn.slice(1))}</h3>`;LASTT=dn}}if(st.f&&tt!==LASTT){h+=`<h3 class="tdiv">${esc(one?'Monument':PL(tt))}</h3>`;LASTT=tt}}
   return h+card(e,terms)}).join('')}
