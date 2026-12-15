@@ -1237,6 +1237,7 @@ html.mfon body>*:not(#mframe){display:none!important}#mframe{position:fixed;inse
 .tef.tfs{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 .rjump{display:none!important}
 .cgp.nonly .rall{display:none!important}.cgp.nonly .rgrid{columns:auto!important}.cgp.nonly .rsec>summary::after{display:none}
+@media(min-width:701px){.cgp.nonly .rgrid>.rsec{max-width:820px}.cgp.nonly .rsec .rbd{display:block!important}.cgp.nonly .rmn{display:grid;grid-template-columns:minmax(0,1fr) 165px;column-gap:20px;align-items:start}.cgp.nonly .rmn>*{grid-column:1}.cgp.nonly .rmn .nrw{display:contents}.cgp.nonly .rmn .nrw .nrn{grid-column:1}.cgp.nonly .rmn .nrimg{grid-column:2;grid-row:1/span 6;max-width:165px;margin-top:-34px}}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
