@@ -597,7 +597,7 @@ function facGroups(facs){const g={};facs.slice().sort((a,b)=>a.n.replace(/^The /
 function wall(facs){return ''}
 function wallHtml(fs,tot){const n=tot||fs.length,cols=Math.min(Math.max(Math.ceil(n/2),1),15);return `<div class="wall" style="--fcols:${cols}">${fs.map(f=>`<button class="em" data-f="${esc(f.fk)}" style="--fc:${FCOL[f.fk]||'#8a93b8'}">${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}</span></button>`).join('')}</div>`}
 let LASTFACS=null;
-function drawFtabs(facs){LASTFACS=facs;const gs=facGroups(facs);if(FTAB&&!gs.some(g=>g[0]===FTAB))FTAB='';const exTF=(effSrc()||[]).includes('TF');
+function drawFtabs(facs){LASTFACS=facs;const exTF=(effSrc()||[]).includes('TF');const gs=facGroups(facs).filter(g=>g[0]!=='TF'||exTF);if(FTAB&&!gs.some(g=>g[0]===FTAB))FTAB='';
   $('#ftabs').innerHTML=`<button role="tab" data-ft="" aria-selected="${!FTAB}">All <i>${facs.filter(f=>f.s!=='TF'||exTF).length}</i></button>`+gs.map(([s,fs])=>`<button role="tab" data-ft="${esc(s)}" aria-selected="${FTAB===s}">${esc(s)} <i>${fs.length}</i></button>`).join('');
   const ALLN=n=>n.replace(/^The /,'');const sel=FTAB?(gs.find(g=>g[0]===FTAB)||[,[]])[1]:facs.filter(f=>f.s!=='TF'||exTF).slice().sort((a,b)=>ALLN(a.n).localeCompare(ALLN(b.n)));$('#facs').innerHTML=wallHtml(sel,facs.filter(f=>f.s!=='TF'||exTF).length)}
 $('#ftabs').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;FTAB=b.dataset.ft;drawFtabs(LASTFACS||visFacs());hydrate()});
