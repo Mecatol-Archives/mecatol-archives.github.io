@@ -121,6 +121,7 @@ button,input,select{font:inherit;color:inherit}
 .tmx.ho{grid-template-columns:170px 1fr 1fr 1fr}.tmx.ho .tcl{grid-template-columns:80px 1fr}.tmx.ho .tcl img{width:80px}.tmx.ho .tcc{opacity:1!important}@media (max-width:760px){.tmx.ho{grid-template-columns:1fr}.tmx.ho .tcc::before{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.tmx.ho .tcc::before{content:attr(data-k)}}
 #ft[hidden]{display:none!important}body.noft .row.fgr{grid-template-columns:1fr 1fr!important}body.noft .row.fgr #hbb{grid-column:auto!important}
 .libi{color:var(--mute);margin:-6px 0 12px;font-size:14.5px}
+#fmore{display:block;width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:600 15px "Source Sans 3",sans-serif;cursor:pointer}#fmore[hidden]{display:none}@media (max-width:700px){body:not(.fx) #facs .em:nth-child(n+9){display:none}}@media (min-width:701px){#fmore{display:none!important}}
 </style>
 </head>
 <body>
@@ -364,8 +365,8 @@ header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;mar
 <main>
 <div id="load">Loading card data…</div>
 <div id="home" hidden>
+<div class="sect"><h2>Factions</h2><div id="ftabs" class="htabs" role="tablist"></div><div id="facs"></div><button id="fmore" type="button" hidden></button></div>
 <div class="sect"><h2>Categories</h2><div id="browse" class="bt"></div></div>
-<div class="sect"><h2>Factions</h2><div id="ftabs" class="htabs" role="tablist"></div><div id="facs"></div></div>
 <div class="sect"><h2>Library</h2><p class="libi">Rules, official PDFs and retired cards</p><div id="libs" class="bt"></div></div>
 </div>
 <button id="back" type="button" hidden></button>
@@ -1150,5 +1151,8 @@ html.mfon body>*:not(#mframe){display:none!important}#mframe{position:fixed;inse
 .rrel{font-size:14px;color:var(--mute)}.rrel a,.rpdf a{color:var(--acc)}
 .rjump{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-weight:600;color:var(--mute)}.rjump select{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:inherit}
 .rpdf{font-size:14px;color:var(--mute);margin:0 0 10px}.ty .art .emc{display:flex;align-items:center;justify-content:center}.ty .art .emc{max-width:100%;overflow:hidden}.ty .art .emc img{height:30px!important;width:30px!important;flex:none;object-fit:contain;border-radius:0;box-shadow:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));margin:0 -3px}.ty .art .emc img:nth-child(2){height:40px!important;width:40px!important;position:relative;z-index:1}.ty .art .tvi img{border-radius:0;box-shadow:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}.subf button .ic{width:20px;height:20px;flex:none}.ty .art .emc{width:100%}.ty .art .emc img{height:auto!important;width:30%!important;max-width:30px;aspect-ratio:1;margin:0 -2%}.ty .art .emc img:nth-child(2){height:auto!important;width:42%!important;max-width:40px}h1.logo{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:inherit!important;white-space:normal;font-size:0;margin:.2em auto 0;width:min(100%,760px);max-width:100%;padding:0}h1.logo img{display:block;width:100%;height:auto}header .sub{margin-top:10px}</style>
+<script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
+const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
+B.onclick=()=>{x=!x;try{localStorage.setItem('mecatol-fx',x?'1':'0')}catch(e){}up();if(!x)F.parentNode.scrollIntoView({block:'start'})};new MutationObserver(up).observe(F,{childList:true,subtree:true});up()})()</script>
 </body>
 </html>
