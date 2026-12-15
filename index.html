@@ -256,7 +256,7 @@ footer.fp{text-align:center;padding:28px 22px 36px;border-top:1px solid var(--li
 <select id="ff" aria-label="Faction" hidden tabindex="-1"></select>
 <button id="hbb" type="button" aria-pressed="false">Enable homebrew</button>
 </div>
-<div class="row cnt"><span id="count"></span><span class="cntr"><button id="clr" type="button" hidden>Clear filters</button><button id="idxb" type="button" title="Open the A–Z index of everything">A–Z index</button><button id="lorb" type="button" title="Open the lore index">Lore</button><button id="lay" type="button" aria-label="Switch layout" title="Switch layout"></button><button id="thm" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></span></div>
+<div class="row cnt"><span id="count"></span><span class="cntr"><button id="clr" type="button" hidden>Clear filters</button><button id="idxb" type="button" title="Open the A–Z index of everything">A–Z index</button><button id="lay" type="button" aria-label="Switch layout" title="Switch layout"></button><button id="thm" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></span></div>
 </div></div>
 
 <style>
@@ -536,7 +536,7 @@ function run(){
     if(st.only&&e.id!==st.only)continue;
     if(e.hb&&!st.hb)continue;
     if(e.t==='Faction'&&TFB())continue;
-    if(!st.only){if(TFM){if(tfOut(e))continue;if(e.s!=='TF'&&!(TFA.has(st.t)&&!st.q&&!st.f)&&!(st.f&&e.t==='Faction'))continue}else if(e.s==='TF')continue}
+    if(!st.only&&st.sub!=='Idx'){if(TFM){if(tfOut(e))continue;if(e.s!=='TF'&&!(TFA.has(st.t)&&!st.q&&!st.f)&&!(st.f&&e.t==='Faction'))continue}else if(e.s==='TF')continue}
     if(st.xs&&e.s===st.xs)continue;if(st.t&&tkey(e)!==st.t&&!(st.t==='Objective'&&/ objective$/.test(e.t)))continue;if(ES&&!ES.includes(e.s))continue;if(st.ts.length&&!st.ts.includes(tkey(e)))continue;
     if(st.f&&e.f!==st.f&&e.fk!==st.f&&e.f2!==st.f&&!((e.f==='keleres'||e.f2==='keleres')&&st.f.startsWith('keleres')))continue;
     if(SXON()&&!sxOk(e))continue;
@@ -581,6 +581,7 @@ function more(){
 let FBY={};
 function visFacs(){return ALL.filter(e=>e.t==='Faction'&&(st.hb||!e.hb)&&(TFM?e.s==='TF':e.s!=='TF'))}
 function setup(){
+  window.__ALL=ALL.map(e=>e.t==='Faction'?e:Object.assign(Object.create(e),{fn:e.f&&FN[e.f]?FN[e.f].replace(/^The /,''):''}));window.__pick=e=>{const o=BY[e.id]||e;$('#q').blur();if(o.t==='Faction'&&o.fk)fac(o.fk);else go(o.id)};
   const vis=ALL.filter(e=>st.hb||!e.hb);
   const tc={};vis.forEach(e=>tc[e.t]=(tc[e.t]||0)+1);
   drawFt();
@@ -678,9 +679,12 @@ function jumpTab(id){if(!(st.f&&!st.q&&!st.t&&!st.s&&!st.only)||!FTABS)return fa
   requestAnimationFrame(()=>{window.scrollTo({top:a.getBoundingClientRect().top+scrollY-off-16,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
     a.classList.remove('flash');void a.offsetWidth;a.classList.add('flash')});
   return true}
+addEventListener('keydown',ev=>{if(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight'||ev.altKey||ev.ctrlKey||ev.metaKey)return;const a=document.activeElement;if(a&&(/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)||a.isContentEditable))return;if(document.documentElement.classList.contains('pvon'))return;const b=document.querySelector(ev.key==='ArrowLeft'?'.fnb.pv':'.fnb.nx');if(b){ev.preventDefault();b.click()}});
 function facNav(){const N=n=>n.replace(/^The /,'');const fs=visFacs().slice().sort((a,b)=>N(a.n).localeCompare(N(b.n)));const i=fs.findIndex(f=>f.fk===st.f);if(i<0||fs.length<2)return;const pv=fs[(i-1+fs.length)%fs.length],nx=fs[(i+1)%fs.length];
- const b=(f,cls,lab)=>`<button type="button" class="fnb ${cls}" data-f="${esc(f.fk)}">${cls==='nx'?'':'‹ '}<span><small>${lab}</small>${esc(N(f.n))}</span>${cls==='nx'?' ›':''}</button>`;
- $('#res').insertAdjacentHTML('afterbegin',`<nav class="fnav" aria-label="Other factions">${b(pv,'pv','Previous')}${b(nx,'nx','Next')}</nav>`)}
+ const b=(f,cls,lab)=>`<button type="button" class="fnb ${cls}" data-f="${esc(f.fk)}" title="${lab}: ${esc(N(f.n))} (${cls==='nx'?'→':'←'} key)" aria-label="${lab} faction: ${esc(N(f.n))}">${cls==='nx'?'':'<i>‹</i>'}<span><small>${lab}</small>${esc(N(f.n))}</span>${cls==='nx'?'<i>›</i>':''}</button>`;
+ $('#res').insertAdjacentHTML('afterbegin',`<nav class="fnav" aria-label="Other factions">${b(pv,'pv','Previous')}${b(nx,'nx','Next')}</nav>`);fnPos()}
+function fnPos(){const r=$('#res').getBoundingClientRect(),g=Math.min(r.left,innerWidth-r.right);document.querySelectorAll('.fnb').forEach(x=>{const on=g>=170;x.classList.toggle('side',on);const v=on?Math.round((g-150)/2)+'px':'6px';if(x.classList.contains('pv'))x.style.left=v;else x.style.right=v})}
+addEventListener('resize',()=>{if(document.querySelector('.fnb'))fnPos()});
 function factionTabs(){
   const res=$('#res');const fa=res.querySelector('.c.fa');if(!fa)return;
   const tabs=[];let cur=null,grp=null;
@@ -736,8 +740,8 @@ function statGrid(e,u){const A=e.st||{},B=u&&u.st||{};const ks=SK;if(!SK.some(([
 function compactRow(e,fl){const u=UPOF[e.id];const nm=u?e.n.replace(/\s+I$/,''):e.n;const isU=e.t==='Unit'||/^Unit upgrade/.test(e.u||'');
   const syn=e.t==='Breakthrough'&&/^Synergy:/.test(e.u||'')?`<span class="syn"><img class="synp" src="img/syn/${(/^Synergy:\s*(\w+)\s*\/\s*(\w+)/.exec(e.u)||[0,'none']).slice(1).join('-')}.webp" alt="">${e.u.replace(/^Synergy:\s*/,'').split(/\s*\/\s*/).map(esc).join('<i>+</i>')}</span>`:'';const btb=e._bt?`<span class="btb">Breakthrough · ${esc(e._bt.n)}</span>`:'';const stl=S=>S?Object.entries(S).map(([k,v])=>k+' '+v).join(' · '):'';const ab=snip(e.x),sl=stl(e.st);const sn=isU?(sl?`<span class="sn sst">${esc(sl)}</span>`:'')+(ab?`<span class="sn">${esc(ab)}</span>`:''):`<span class="sn">${esc(ab)}</span>`;
   return `<details class="cro" data-id="${esc(e._bt?e._bt.id:e.id)}"${u?` data-up="${esc(u.id)}"`:''}><summary>${kindIcon(e)||(e.t==='Reference'?'':'<span class="ki"></span>')}<span class="bd">${fl&&e.f&&FN[e.f]?`<span class="cfn" style="color:${FCOL[e.f]||'var(--mute)'}">${esc(FN[e.f])}</span>`:''}<b>${/^Rules Reference \d/.test(e.u||'')?`<span class="lrn">${esc(e.u.replace('Rules Reference ',''))}</span>`:''}${esc(nm)}</b>${btb}${syn}${sn}</span></summary><div class="cbody"></div></details>`}
-const IDXL=e=>e.t==='Reference'?(e.tl==='Rule'?'Rule':e.tl==='Codex'?'Codex':'Reference card'):e.t==='Outdated'?'Outdated '+(e.ot||'').toLowerCase():e.t==='Unit'&&e.s==='Mon'?'Monument':e.t;
-function idxItems(){const seen=new Set();return ALL.filter(e=>(st.hb||!e.hb)&&e.n&&!e._ph).map(e=>{const nm=e.n.replace(/^The /,'').replace(/\s*Ω+$/,'').trim();const sk=nm.replace(/^\d+\.\s+/,'');const lab=IDXL(e);const k=nm.toLowerCase()+'|'+lab+'|'+(e.f||'');if(seen.has(k))return null;seen.add(k);return [e.t==='Strategy card'||e.ot==='Strategy card'?sk:nm,lab,e,sk]}).filter(Boolean).sort((a,b)=>a[3].localeCompare(b[3],'en',{sensitivity:'base'})||a[1].localeCompare(b[1]))}
+const IDXL=e=>e.s==='TF'&&e.t==='Agenda'?'Edict':e.s==='TF'&&e.t==='Leader'?(/^Agent/.test(e.u||'')?'Genome':'Paradigm'):e.t==='TF ability'?'Ability':e.t==='Reference'?(e.tl==='Rule'?'Rule':e.tl==='Codex'?'Codex':'Reference card'):e.t==='Outdated'?'Outdated '+(e.ot||'').toLowerCase():e.t==='Unit'&&e.s==='Mon'?'Monument':e.t;
+function idxItems(){const seen=new Set();return ALL.filter(e=>(st.hb||!e.hb)&&e.n&&!e._ph&&(TFM?(e.s==='TF'||e.t==='Reference'||(TFA.has(e.t==='Secret objective'||e.t==='Public objective'?'Objective':e.t)&&!tfOut(e))):e.s!=='TF')).map(e=>{const nm=e.n.replace(/^The /,'').replace(/\s*Ω+$/,'').trim();const sk=nm.replace(/^\d+\.\s+/,'');const lab=IDXL(e);const k=nm.toLowerCase()+'|'+lab+'|'+(e.f||'');if(seen.has(k))return null;seen.add(k);return [e.t==='Strategy card'||e.ot==='Strategy card'?sk:nm,lab,e,sk]}).filter(Boolean).sort((a,b)=>a[3].localeCompare(b[3],'en',{sensitivity:'base'})||a[1].localeCompare(b[1]))}
 function indexHtml(){const xs=idxItems();const L={};xs.forEach(x=>{let c=x[3].normalize('NFD')[0].toUpperCase();if(!/[A-Z]/.test(c))c='#';(L[c]=L[c]||[]).push(x)});const ks=Object.keys(L).sort((a,b)=>a==='#'?-1:b==='#'?1:a.localeCompare(b));
  return `<section class="idx"><p class="idxi">${xs.length} entries, A to Z. Tap a name to open it.</p><nav class="idxj" aria-label="Jump to letter">${ks.map(k=>`<a href="#ix-${k==='#'?'0':k}" onclick="event.preventDefault();document.getElementById('ix-${k==='#'?'0':k}').scrollIntoView({behavior:'smooth',block:'start'})">${k}</a>`).join('')}</nav>${ks.map(k=>`<div class="idxg" id="ix-${k==='#'?'0':k}"><h3 class="idxh">${k}</h3><ul class="idxl">${L[k].map(([nm,lab,e])=>`<li><button type="button" data-go="${esc(e.id)}" style="--tc:${TC[e.t]||'var(--mute)'}"><span class="idn">${esc(nm)}</span> <span class="idt">${esc(lab)}${e.f&&FN[e.f]?' · '+esc(FN[e.f].replace(/^The /,'')):''}${e.hb?' · '+esc(e.s):''}</span></button></li>`).join('')}</ul></div>`).join('')}</section>`}
 function loreEntries(e){const o=[];if(e.fl)o.push(['',e.fl]);if(e.fs&&e.fs.fl)o.push([e.fs.n||'Other side',e.fs.fl]);(e.pl||[]).forEach(p=>{if(p.fl)o.push([(e.pl.length>1||p.n!==e.n)?p.n:'',p.fl])});return o}
@@ -824,7 +828,7 @@ function drawSub(){const b=$('#subf'),T=subType();const on=!!T&&!st.f&&!st.only&
   b.innerHTML=`<button type="button" data-sub="" aria-pressed="${!st.sub}">All <i>${pool.length}</i></button>`+subDefs(T).filter(([k,l,f])=>k!=='Idx'&&k!=='Lore'&&pool.some(f)).map(([k,l,f])=>`<button type="button" data-sub="${k}" aria-pressed="${st.sub===k}">${['Propulsion','Biotic','Cybernetic','Warfare'].includes(k)?ic(k,''):k==='Unit'&&UICON['War Sun']?`<img class="ic" src="${UICON['War Sun']}" alt="">`:k==='Fac'&&T==='Technology'?`<img class="ic fte" src="img/facsym.webp" alt="">`:''}${l}${k==='Table'?'':` <i>${k==='Idx'?idxItems().length:pool.filter(f).length}</i>`}</button>`).join('')}
 $('#subf').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;st.sub=b.dataset.sub;st.us='';run()});
 $('#idxb').addEventListener('click',()=>{push();st.only='';st.q='';st.f='';st.s='';st.ss=[];st.ts=[];st.tfb=false;st.xs='';st.t='Reference';st.sub='Idx';st.us='';$('#q').value='';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})});
-$('#lorb').addEventListener('click',()=>{push();st.only='';st.q='';st.f='';st.s='';st.ss=[];st.ts=[];st.tfb=false;st.xs='';st.t='Reference';st.sub='Lore';st.us='';$('#q').value='';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})});
+false&&$('#lorb')?.addEventListener('click',()=>{push();st.only='';st.q='';st.f='';st.s='';st.ss=[];st.ts=[];st.tfb=false;st.xs='';st.t='Reference';st.sub='Lore';st.us='';$('#q').value='';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})});
 function drawRtabs(){const b=$('#rtabs');const on=!!st.q&&!st.lm&&!st.only&&Object.keys(RTC).length>1;b.hidden=!on;if(!on)return;
   const tot=Object.values(RTC).reduce((a,c)=>a+c,0);const ks=Object.entries(RTC).sort((a,c)=>c[1]-a[1]);
   b.innerHTML=`<button type="button" role="tab" data-rt="" aria-selected="${!st.rt}">All <i>${tot}</i></button>`+ks.map(([k,n])=>`<button type="button" role="tab" data-rt="${esc(k)}" aria-selected="${st.rt===k}">${esc(PL(k))} <i>${n}</i></button>`).join('')}
@@ -904,7 +908,7 @@ function fsSel(){return st.s?[st.s]:st.ss}
 let TFM=false;try{TFM=localStorage.getItem('mecatol-tfm')==='1'}catch(e){}const TFA=new Set(['System','Objective','Exploration','Relic']);const TFX=new Set(['re:mawofworlds','re:prophetstears','re:quantumcore','ob:baf','ob:dp','ob:dtd','ob:sb','pt:thundersedge']);const tfOut=e=>TFX.has(e.id)||(e.t==='System'&&(/fracture/i.test(e.id)||/fracture/i.test(e.u||'')));
 function srcsVis(){return SRC.filter(s=>st.hb||!HBS.includes(s))}
 function DEFS(){return srcsVis().filter(s=>s!=='TF')}
-function effSrc(){if(st.s)return [st.s];if(TFM&&!st.only){if(TFA.has(st.t)&&!st.q)return DEFS();if(!st.f)return ['TF']}if(st.ss.length)return st.ss;if(st.f||st.tfb||st.only)return null;const d=DEFS();if(ftSel().includes('TF ability'))d.push('TF');return d}
+function effSrc(){if(st.s)return [st.s];if(TFM&&!st.only&&st.sub!=='Idx'){if(TFA.has(st.t)&&!st.q)return DEFS();if(!st.f)return ['TF']}if(st.ss.length)return st.ss;if(st.f||st.tfb||st.only)return null;const d=DEFS();if(ftSel().includes('TF ability'))d.push('TF');return d}
 function ftLabel(){const a=ftSel();if(!a.length)return 'All types';if(st.t==='Objective')return 'Objectives';return a.length===1?PL(a[0]):a.length===2?a.map(PL).join(' + '):a.length+' types'}
 function fsLabel(){const a=fsSel();if(!a.length)return st.hb?'All expansions':'Base + PoK + TE';return a.length===1?SRCN[a[0]].replace(' (homebrew)',''):a.length<=3?a.map(x=>SH[x]).join(' + '):a.length+' expansions'}
 function drawFt(){if(!st.hb&&ftSel().includes('Monument')){if(st.t==='Monument')st.t='';st.ts=st.ts.filter(x=>x!=='Monument')}$('#ft').textContent=ftLabel();$('#ft').classList.toggle('on',ftSel().length>0);if(SHEET==='ft')drawSheet()}
@@ -1193,12 +1197,27 @@ html.mfon body>*:not(#mframe){display:none!important}#mframe{position:fixed;inse
 @media(min-width:800px){#res>.c.fatf{justify-self:start;width:calc((100% - 24px)*2/3 + 12px);box-sizing:border-box}}
 .tcat.ed{color:#9b6cf0;border-color:color-mix(in srgb,#9b6cf0 45%,transparent);background:color-mix(in srgb,#9b6cf0 10%,transparent)}
 .fcg{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}.fcd{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}.fcd .tpi{all:unset;cursor:zoom-in;display:block}.fcd img{width:100%;height:auto;display:block;border-radius:8px}.fcd figcaption{display:flex;align-items:center;gap:8px;padding:6px 2px 0;font-size:14px}.fcd figcaption b{font-family:'Slider TI4',sans-serif;min-width:26px;text-align:center;border-radius:6px;background:var(--line);padding:2px 4px}.fcd .fac{all:unset;cursor:pointer;font-weight:600}
-.fnav{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px}.fnb{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;font-size:15px;max-width:48%}.fnb span{display:flex;flex-direction:column;line-height:1.15}.fnb.nx span{text-align:right}.fnb small{font-weight:400;font-size:11px;color:var(--mute)}.fnb:focus-visible{outline:2px solid #f7922c}
+.fnav{display:contents}.fnb{all:unset;box-sizing:border-box;cursor:pointer;position:fixed;top:50%;transform:translateY(-50%);z-index:30;display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 4px 16px rgba(0,0,0,.18);font-weight:600;font-size:15px;width:150px}.fnb.pv{left:6px}.fnb.nx{right:6px;justify-content:flex-end}.fnb:hover{border-color:#f7922c}.fnb i{font-style:normal;font-size:22px;line-height:1}.fnb:not(.side){padding:0;width:40px;height:40px;border-radius:50%;justify-content:center!important;opacity:.9}.fnb:not(.side) span{display:none!important}.fnb span{display:flex;flex-direction:column;line-height:1.15}.fnb.nx span{text-align:right}.fnb small{font-weight:400;font-size:11px;color:var(--mute)}.fnb:focus-visible{outline:2px solid #f7922c}
 .fcd .tpi{width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;padding:0!important;border:0!important}.fcd .tpi img{width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;object-fit:contain}
 .ttab.t-Outdated .tpi img,.ttab.t-Outdated .tps img,.ttab.t-Outdated .tpx img{filter:grayscale(1) brightness(.9)}
+#acl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden;max-height:60vh;overflow-y:auto}.aco{all:unset;box-sizing:border-box;display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--line,#eee)}.aco:last-child{border-bottom:0}.aco b{font-weight:600}.aco small{color:var(--mute,#777);font-size:12px;white-space:nowrap}.aco.on,.aco:hover{background:color-mix(in srgb,#f7922c 14%,transparent)}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
 B.onclick=()=>{x=!x;try{localStorage.setItem('mecatol-fx',x?'1':'0')}catch(e){}up();if(!x)F.parentNode.scrollIntoView({block:'start'})};new MutationObserver(up).observe(F,{childList:true,subtree:true});up()})()</script>
+<script>(()=>{const Q=document.getElementById('q'),W=Q.closest('.qw');const L=document.createElement('div');L.id='acl';L.setAttribute('role','listbox');L.hidden=true;W.appendChild(L);let it=[],hi=-1;
+const nz=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/^the /,'');
+function ok(e){if(e.hb&&!document.getElementById('hbb').getAttribute('aria-pressed').includes('true'))return false;const tf=document.body.classList.contains('tfm');return tf?e.s==='TF'||e.t==='Faction'&&false:e.s!=='TF'}
+function sug(v){v=nz(v.trim());if(v.length<2)return [];const a=[],b=[],c=[],seen=new Set();
+ for(const e of window.__ALL||[]){if(!e.n||!ok(e)||e.t==='Outdated')continue;const n=nz(e.n);const k=n+'|'+e.t;if(seen.has(k))continue;
+  if(n.startsWith(v)){a.push(e);seen.add(k)}else if(n.split(/[\s\-–(]+/).some(w=>w.startsWith(v))){b.push(e);seen.add(k)}else if(v.length>2&&n.includes(v)){c.push(e);seen.add(k)}}
+ const so=(x,y)=>(x.t==='Faction'?0:1)-(y.t==='Faction'?0:1)||x.n.length-y.n.length;const r=[...a.sort(so),...b.sort(so),...c.sort(so)];return [...r.filter(e=>e.t==='Faction'&&!c.includes(e)),...r.filter(e=>!(e.t==='Faction'&&!c.includes(e)))].slice(0,8)}
+const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function draw(){if(!it.length){L.hidden=true;return}L.innerHTML=it.map((e,i)=>`<button type="button" role="option" class="aco${i===hi?' on':''}" data-i="${i}"><b>${esc(e.n)}</b><small>${esc(e.s==='TF'&&e.t==='Leader'?(/^Agent/.test(e.u||'')?'Genome':'Paradigm'):e.t==='TF ability'?'Ability':e.t==='Reference'?(e.tl==='Rule'?'Rule':'Reference'):e.t)}${e.fn?' · '+esc(e.fn):''}</small></button>`).join('');L.hidden=false}
+function pick(e){L.hidden=true;it=[];hi=-1;window.__pick&&window.__pick(e)}
+Q.addEventListener('input',()=>{it=sug(Q.value);hi=-1;draw()});
+Q.addEventListener('keydown',ev=>{if(L.hidden)return;if(ev.key==='ArrowDown'){hi=(hi+1)%it.length;draw();ev.preventDefault()}else if(ev.key==='ArrowUp'){hi=(hi-1+it.length)%it.length;draw();ev.preventDefault()}else if(ev.key==='Enter'&&hi>=0){ev.preventDefault();pick(it[hi])}else if(ev.key==='Escape'){L.hidden=true}});
+L.addEventListener('mousedown',ev=>ev.preventDefault());L.addEventListener('click',ev=>{const b=ev.target.closest('.aco');if(b)pick(it[+b.dataset.i])});
+Q.addEventListener('blur',()=>setTimeout(()=>{L.hidden=true},150));Q.addEventListener('focus',()=>{if(Q.value.trim().length>1){it=sug(Q.value);draw()}});})()</script>
 </body>
 </html>
