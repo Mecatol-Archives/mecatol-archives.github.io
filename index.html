@@ -416,12 +416,21 @@ $('#sysf').addEventListener('click',e=>{const m=e.target.closest('[data-sxm]');i
 
 const CACT=/(^|\n|[.:)]\s+)(component\s+)?action:/i;
 function hasCAct(e){return CACT.test(e.x||'')}
+
+const FALIAS={cr:'crimson',crim:'crimson',jn:'jolnar',jol:'jolnar',l1:'l1z1x',lizix:'l1z1x',l:'l1z1x',nrx:'naaz',nr:'naaz',vr:'cabal',vuil:'cabal',vuilraith:'cabal',norr:'sardakk',ul:'titans',keleres:'keleres',kel:'keleres',ghosts:'ghost',creuss:'ghost',barony:'letnev',emirates:'hacan',federation:'sol',clan:'saar',mentak:'mentak',yin:'yin',winnu:'winnu',argent:'argent',dws:'deepwrought',rn:'ralnel',ral:'ralnel',fo:'firmament',obsidian:'firmament'};
+const UAL=[[/^(fs|flag|flagship)$/,e=>e.t==='Unit'&&/^Flagship/.test(e.u||'')],[/^(mech|mechs|mch)$/,e=>e.t==='Unit'&&/^Mech/.test(e.u||'')],[/^(ws|warsun|sun)$/,e=>(e.t==='Unit'&&/^War Sun/.test(e.u||''))||(e.t==='Technology'&&/war sun/i.test(e.ut||e.n))],[/^(dn|dread|dreadnought)$/,e=>(e.t==='Unit'&&/^Dreadnought/.test(e.u||''))||(e.t==='Technology'&&/dreadnought/i.test(e.ut||''))],[/^(cv|carrier)$/,e=>(e.t==='Unit'&&/^Carrier/.test(e.u||''))||(e.t==='Technology'&&/carrier/i.test(e.ut||''))],[/^(ca|cruiser|crs)$/,e=>(e.t==='Unit'&&/^Cruiser/.test(e.u||''))||(e.t==='Technology'&&/cruiser/i.test(e.ut||''))],[/^(dd|destroyer)$/,e=>(e.t==='Unit'&&/^Destroyer/.test(e.u||''))||(e.t==='Technology'&&/destroyer/i.test(e.ut||''))],[/^(ff|fighter|ftr)$/,e=>(e.t==='Unit'&&/^Fighter/.test(e.u||''))||(e.t==='Technology'&&/fighter/i.test(e.ut||''))],[/^(inf|infantry|gf)$/,e=>(e.t==='Unit'&&/^Infantry/.test(e.u||''))||(e.t==='Technology'&&/infantry/i.test(e.ut||''))],[/^(pds)$/,e=>(e.t==='Unit'&&/^Pds/.test(e.u||''))||(e.t==='Technology'&&/pds/i.test(e.ut||''))],[/^(sd|dock|spacedock)$/,e=>(e.t==='Unit'&&/^Spacedock/.test(e.u||''))||(e.t==='Technology'&&/space ?dock/i.test(e.ut||''))],[/^(ag|agent)$/,e=>e.t==='Leader'&&/^Agent/.test(e.u||'')],[/^(com|cmdr|commander|comm)$/,e=>e.t==='Leader'&&/^Commander/.test(e.u||'')],[/^(hero|h)$/,e=>e.t==='Leader'&&/^Hero/.test(e.u||'')],[/^(leaders?|lead)$/,e=>e.t==='Leader'],[/^(pn|pns|promissory|note)$/,e=>e.t==='Promissory note'],[/^(bt|bts|breakthrough)$/,e=>e.t==='Breakthrough'],[/^(tech|techs|ft)$/,e=>e.t==='Technology'],[/^(ab|abilities|ability|fa)$/,e=>e.t==='Faction ability'],[/^(hs|home)$/,e=>e.t==='System'],[/^(units?)$/,e=>e.t==='Unit'],[/^(mon|monument)$/,e=>e.t==='Unit'&&/Monument/.test(e.u||'')]];
+let FWORDS=null;
+function facTok(w){if(FALIAS[w])return FALIAS[w];if(!FWORDS){FWORDS=[];for(const [k,n] of Object.entries(FN)){const ws=[k,...n.toLowerCase().replace(/[^a-z0-9 -]/g,'').split(/[\s-]+/)].filter(x=>x&&!['the','of','and'].includes(x));const fa=ALL.find(x=>x.t==='Faction'&&x.fk===k);FWORDS.push([k,ws,fa?(fa.hb?2:fa.s==='TF'?3:0):1])}}
+ if(w.length<2)return '';const c=FWORDS.filter(([k,ws])=>ws.some(x=>x.startsWith(w))).filter(([k])=>st.hb||!(ALL.find(x=>x.t==='Faction'&&x.fk===k)||{}).hb);if(!c.length)return '';c.sort((a,b)=>a[2]-b[2]||a[0].length-b[0].length);return c[0][0]}
+function shortcut(q){const ws=q.toLowerCase().trim().split(/\s+/).filter(Boolean);if(ws.length!==2)return null;for(const [a,b] of [[ws[0],ws[1]],[ws[1],ws[0]]]){const pr=UAL.find(([re])=>re.test(b));if(!pr)continue;const f=facTok(a);if(f)return {f,p:pr[1]}}return null}
 function run(){
   const wantAct=/(^|\s)action:(\s|$)/i.test(st.q);
   const q0=wantAct?st.q.replace(/(^|\s)action:(?=\s|$)/ig,' '):st.q;
   const terms=q0.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const phrase=q0.toLowerCase().trim();
-  list=[];const ES=effSrc();
+  list=[];const ES=effSrc();const SC=st.only||st.lm?null:shortcut(q0);
+  if(SC){for(const e of ALL){if(e.hb&&!st.hb)continue;if(ES&&!ES.includes(e.s)&&!(e.s==='TF'))continue;if(!(e.f===SC.f||e.fk===SC.f||(SC.f==='keleres'&&(e.f||'').startsWith('keleres'))))continue;if(!SC.p(e))continue;list.push([1000,e])}
+   if(list.length){RTC={};GCNT={};GROUP=false;list.sort((a,b)=>a[1]._o-b[1]._o);shown=60;draw([]);return}}
   for(const e of ALL){
     if(st.only&&e.id!==st.only)continue;
     if(e.hb&&!st.hb)continue;
