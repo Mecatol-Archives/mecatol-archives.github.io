@@ -839,7 +839,7 @@ function draw(terms){TERMS=terms;
   $('#clr').hidden=browsing&&!st.only&&!fsSel().length;drawBack();if(st.t!=='System')st.sx=[];
   $('#count').textContent=browsing?`${ALL.filter(e=>(st.hb||!e.hb)&&(effSrc()||srcsVis()).includes(e.s)).length} entries`:`${list.length} result${list.length===1?'':'s'}`}
 
-function ftVis(){const on=!!(($('#q').value||'').trim()||st.t||(st.ts&&st.ts.length)||st.only);$('#ft').hidden=!on;document.body.classList.toggle('noft',!on)}
+function ftVis(){const on=false;$('#ft').hidden=!on;document.body.classList.toggle('noft',!on)}
 function sync(){$('#q').value=st.q;drawFt();drawFs();$('#ff').value=st.f;save();ftVis();
   const h=st.f&&!st.q&&!st.t&&!st.s?st.f:'';try{if(location.hash.slice(1)!==h)history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}run()}
 
