@@ -122,6 +122,8 @@ button,input,select{font:inherit;color:inherit}
 #ft[hidden]{display:none!important}body.noft .row.fgr{grid-template-columns:1fr 1fr!important}body.noft .row.fgr #hbb{grid-column:auto!important}
 .libi{color:var(--mute);margin:-6px 0 12px;font-size:14.5px}
 #fmore{display:block;width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:600 15px "Source Sans 3",sans-serif;cursor:pointer}#fmore[hidden]{display:none}@media (max-width:700px){body:not(.fx) #facs .em:nth-child(n+9){display:none}}@media (min-width:701px){#fmore{display:none!important}}
+.tfseg{box-sizing:border-box;width:100%;max-width:420px;margin:16px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04)}.tfseg button{all:unset;cursor:pointer;text-align:center;padding:8px 4px;border-radius:9px;color:#c9cfe8;font:600 15px "Source Sans 3",sans-serif}.tfseg button:focus-visible{outline:2px solid #b07cff}.tfseg button[aria-pressed=true]{background:linear-gradient(135deg,#f26b1d,#f7a23c);color:#1a0d05}body.tfm .tfseg button[aria-pressed=true]{background:linear-gradient(135deg,#7b4fe0,#b07cff);color:#fff}
+body.tfm #fs{display:none!important}body.tfm .row.fgr{grid-template-columns:1fr!important}body.tfm .row.fgr #hbb{grid-column:1/-1!important}body.tfm #ftabs{display:none}a.ty{text-decoration:none;color:inherit}.ty .tfu{max-width:78px;height:auto}
 </style>
 </head>
 <body>
@@ -243,6 +245,7 @@ footer.fp{text-align:center;padding:28px 22px 36px;border-top:1px solid var(--li
 <h1 class="logo"><img src="img/logo.webp" width="1400" height="259" alt="Mecatol Archives"></h1>
 <p class="sub">An unofficial Twilight Imperium 4 fan reference</p>
 <p class="lead">Every card from the base game, Prophecy of Kings, Thunder's Edge and Twilight's Fall.</p>
+<div id="mode" class="tfseg" role="group" aria-label="Game mode"><button type="button" data-m="0">Standard game</button><button type="button" data-m="1">Twilight's Fall</button></div>
 </div>
 </header>
 <div class="bar"><div class="in">
@@ -367,6 +370,7 @@ header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;mar
 <div id="home" hidden>
 <div class="sect"><h2>Factions</h2><div id="ftabs" class="htabs" role="tablist"></div><div id="facs"></div><button id="fmore" type="button" hidden></button></div>
 <div class="sect"><h2>Categories</h2><div id="browse" class="bt"></div></div>
+<div class="sect" id="alsos" hidden><h2>Also used</h2><p class="libi">Standard components you still play with in Twilight's Fall</p><div id="also" class="bt"></div></div>
 <div class="sect"><h2>Library</h2><p class="libi">Rules, official PDFs and retired cards</p><div id="libs" class="bt"></div></div>
 </div>
 <button id="back" type="button" hidden></button>
@@ -531,6 +535,7 @@ function run(){
     if(st.only&&e.id!==st.only)continue;
     if(e.hb&&!st.hb)continue;
     if(e.t==='Faction'&&TFB())continue;
+    if(!st.only){if(TFM){if(e.s!=='TF'&&!(TFA.has(st.t)&&!st.q&&!st.f))continue}else if(e.s==='TF')continue}
     if(st.xs&&e.s===st.xs)continue;if(st.t&&tkey(e)!==st.t&&!(st.t==='Objective'&&/ objective$/.test(e.t)))continue;if(ES&&!ES.includes(e.s))continue;if(st.ts.length&&!st.ts.includes(tkey(e)))continue;
     if(st.f&&e.f!==st.f&&e.fk!==st.f&&e.f2!==st.f&&!((e.f==='keleres'||e.f2==='keleres')&&st.f.startsWith('keleres')))continue;
     if(SXON()&&!sxOk(e))continue;
@@ -572,7 +577,7 @@ function more(){
   $('#more').hidden=shown>=list.length;
   $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`}
 let FBY={};
-function visFacs(){return ALL.filter(e=>e.t==='Faction'&&(st.hb||!e.hb))}
+function visFacs(){return ALL.filter(e=>e.t==='Faction'&&(st.hb||!e.hb)&&(TFM?e.s==='TF':e.s!=='TF'))}
 function setup(){
   const vis=ALL.filter(e=>st.hb||!e.hb);
   const tc={};vis.forEach(e=>tc[e.t]=(tc[e.t]||0)+1);
@@ -580,8 +585,8 @@ function setup(){
   drawFs();
   const facs=visFacs();
   $('#ff').innerHTML='<option value="">All factions</option>'+facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).map(f=>`<option value="${esc(f.fk)}">${esc(f.n.replace(/^The /,''))}</option>`).join('');
-  $('#facs').innerHTML=wall(facs);$('#browse').innerHTML=browseHtml(vis);$('#libs').innerHTML=LIBHTML;drawFtabs(facs);HOMEK='';
-  $("#q").placeholder="Search cards or rules…";
+  $('#facs').innerHTML=wall(facs);$('#browse').innerHTML=browseHtml(vis);$('#libs').innerHTML=LIBHTML;drawFtabs(facs);HOMEK='';homeTF();
+  $("#q").placeholder=TFM?"Search Twilight's Fall…":"Search cards or rules…";
   $('#hbb').textContent=st.hb?'Homebrew on':'Enable homebrew';$('#hbb').setAttribute('aria-pressed',st.hb);
   hydrate()}
 function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(groups[f.s]=groups[f.s]||[]).push(f)});
@@ -596,10 +601,22 @@ let LIBHTML='';function browseHtml(vis){const c={};vis.forEach(e=>{if(e.s!=='TF'
   ["Twilight's Fall",'s','TF','#9b6cf0',BFAN('genome','tfab','paradigm','edict')],['Galactic events','t','Galactic event','#5cc8ff',BKI('event').replace('<img','<img class="ev"')],['Outdated','t','Outdated','#8a8f99',BFAN('agenda','action','sc4').replace('<span class="','<span class="odf ')],
   ['Twilight Codex','t','Codex','#d9aa52',BKI('codex')],['Rules and References','t','Reference','#c98a4b','<svg class="gav" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gvw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c98a4b"/><stop offset="1" stop-color="#7a4520"/></linearGradient><linearGradient id="gvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c9922e"/></linearGradient></defs><g transform="rotate(-40 30 26)"><rect x="27" y="22" width="5" height="34" rx="2.5" fill="url(#gvw)" stroke="#3a2210" stroke-width="1.2"/><rect x="14" y="10" width="32" height="15" rx="4" fill="url(#gvw)" stroke="#3a2210" stroke-width="1.4"/><rect x="11" y="9" width="5" height="17" rx="1.6" fill="url(#gvg)" stroke="#3a2210" stroke-width="1.2"/><rect x="44" y="9" width="5" height="17" rx="1.6" fill="url(#gvg)" stroke="#3a2210" stroke-width="1.2"/></g><rect x="30" y="49" width="28" height="7" rx="2" fill="url(#gvw)" stroke="#3a2210" stroke-width="1.3"/><rect x="33" y="45" width="22" height="5" rx="1.5" fill="url(#gvg)" stroke="#3a2210" stroke-width="1.1"/></svg>']];
   const GRPS=[['Player components',['Faction abilities','Leaders','Units','Monuments','Technologies','Breakthroughs','Promissory notes']],['Decks',['Action cards','Agendas','Objectives','Explorations','Relics','Strategy cards','Galactic events']],['Other',['Systems',"Twilight's Fall"]]];const LIBN=['Rules and References','Twilight Codex','Outdated'];
-  const tile=([n,k,v,col,art])=>{if(k==='s'&&v==='TF'){const ES=effSrc();if(ES&&!ES.includes('TF'))return ''}const cnt=k==='s'?tf:v==='Objective'?(c['Public objective']||0)+(c['Secret objective']||0):(c[v]||0);return cnt?`<button class="ty" data-b${k}="${esc(v)}"${k==='t'&&v!=='TF ability'?' data-xs="TF"':''} style="--tc:${col}"><span class="art">${art}</span><b>${esc(n)}</b><small>${cnt}</small></button>`:''};const BM=Object.fromEntries(B.map(x=>[x[0],x]));LIBHTML=LIBN.map(n=>BM[n]?tile(BM[n]):'').join('');return GRPS.map(([h,ns])=>{const t=ns.map(n=>BM[n]?tile(BM[n]):'').join('');return t}).join('')+B.filter(x=>!GRPS.some(g=>g[1].includes(x[0]))&&!LIBN.includes(x[0])&&x[0]!=='Factions').map(tile).join('')}
+  const tile=([n,k,v,col,art])=>{if(k==='s'&&v==='TF')return '';const cnt=k==='s'?tf:v==='Objective'?(c['Public objective']||0)+(c['Secret objective']||0):(c[v]||0);return cnt?`<button class="ty" data-b${k}="${esc(v)}"${k==='t'&&v!=='TF ability'?' data-xs="TF"':''} style="--tc:${col}"><span class="art">${art}</span><b>${esc(n)}</b><small>${cnt}</small></button>`:''};const BM=Object.fromEntries(B.map(x=>[x[0],x]));LIBHTML=LIBN.map(n=>BM[n]?tile(BM[n]):'').join('');return GRPS.map(([h,ns])=>{const t=ns.map(n=>BM[n]?tile(BM[n]):'').join('');return t}).join('')+B.filter(x=>!GRPS.some(g=>g[1].includes(x[0]))&&!LIBN.includes(x[0])&&x[0]!=='Factions').map(tile).join('')}
 let FTAB='';
 function facGroups(facs){const g={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(g[f.s]=g[f.s]||[]).push(f)});return SRC.filter(s=>g[s]).map(s=>[s,g[s]])}
 function wall(facs){return ''}
+function homeTF(){document.body.classList.toggle('tfm',TFM);$('#alsos').hidden=!TFM;document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m==='1'===TFM)));if(!TFM){$('#also').innerHTML='';return}
+ const hbok=e=>st.hb||!e.hb,tf=ALL.filter(e=>e.s==='TF'&&e.t!=='Faction'&&hbok(e)),n=k=>{const d=SUBS.TFB.find(x=>x[0]===k);return tf.filter(d[2]).length};
+ const BK=k=>`<img src="img/backs/${k}.webp" alt="" loading="lazy">`,FAN=(...k)=>`<span class="fan f${k.length}">${k.map(BK).join('')}</span>`,col='#9b6cf0';
+ const T=(k,nm,art)=>`<button class="ty" data-tfc="${k}" style="--tc:${col}"><span class="art">${art}</span><b>${esc(nm)}</b><small>${n(k)}</small></button>`;
+ $('#browse').innerHTML=[T('SC','Strategy cards',FAN('tfsc1','tfsc4','tfsc7')),T('Ab','Abilities',BK('tfab')),T('Ge','Genomes',BK('genome')),T('Pa','Paradigms',BK('paradigm')),T('UU','Unit upgrades',BK('tfunit').replace('<img','<img class="tfu"')),T('AC','Action cards',BK('tfaction')),T('Ed','Edicts',BK('edict'))].join('');
+ const std=ALL.filter(e=>hbok(e)&&e.s!=='TF'&&DEFS().includes(e.s));const cnt=t=>std.filter(e=>t==='Objective'?/ objective$/.test(e.t):tkey(e)===t).length;
+ const A=(nm,t,c,art)=>`<button class="ty" data-bt="${t}" style="--tc:${c}"><span class="art">${art}</span><b>${nm}</b><small>${cnt(t)}</small></button>`;
+ $('#also').innerHTML=[A('Systems','System','#2fb8c4',BK('tile').replace('.webp','.png').replace('<img','<img class="tile"')),A('Objectives','Objective','#d9a13d',FAN('pub1','pub2','secret')),A('Explorations','Exploration','#9aa3c4',FAN('cultural','hazardous','industrial','frontier')),A('Relics','Relic','#e2b52b',BK('relic'))].join('');
+ const gm=/<svg class="gav"[\s\S]*?<\/svg>/.exec(LIBHTML);if(gm)homeTF.g=gm[0];const g=homeTF.g||'';$('#libs').innerHTML=`<a class="ty" href="https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/2026/08/te_twilights_fall_rulebook_web.pdf" target="_blank" rel="noopener" style="--tc:${col}"><span class="art">${g}</span><b>Twilight's Fall rules</b><small>Rulebook PDF</small></a>`;
+ const fs=visFacs();$('#facs').innerHTML=wallHtml(fs.slice().sort((a,b)=>a.n.localeCompare(b.n)),16)}
+document.getElementById('mode').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;const m=b.dataset.m==='1';if(m===TFM)return;TFM=m;try{localStorage.setItem('mecatol-tfm',m?'1':'0')}catch(e){}HIST.length=0;st.q=st.t=st.s=st.f=st.only=st.xs='';st.sx=[];st.ss=[];st.ts=[];st.tfb=false;st.sub='';st.rt='';st.us='';FTAB='';setup();sync();drawBack()});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-tfc]');if(!b)return;push();st.only='';st.q='';st.f='';st.t='';st.ts=[];st.ss=[];st.s='TF';st.tfb=true;st.xs='';st.us='';st.sub=b.dataset.tfc;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})});
 function wallHtml(fs,tot){const n=tot||fs.length,cols=Math.min(Math.max(Math.ceil(n/2),1),15);return `<div class="wall" style="--fcols:${cols}">${fs.map(f=>`<button class="em" data-f="${esc(f.fk)}" style="--fc:${FCOL[f.fk]||'#8a93b8'}">${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}</span></button>`).join('')}</div>`}
 let LASTFACS=null;
 function drawFtabs(facs){LASTFACS=facs;const exTF=(effSrc()||[]).includes('TF');const gs=facGroups(facs).filter(g=>g[0]!=='TF'||exTF);if(FTAB&&!gs.some(g=>g[0]===FTAB))FTAB='';
@@ -787,7 +804,7 @@ const SUBS={Leader:[['Table','My table',e=>true],['Agent','Agents',e=>/^Agent/.t
  Breakthrough:[['Propulsion','Propulsion',e=>/Propulsion/.test(e.u||'')],['Biotic','Biotic',e=>/Biotic/.test(e.u||'')],['Cybernetic','Cybernetic',e=>/Cybernetic/.test(e.u||'')],['Warfare','Warfare',e=>/Synergy:.*Warfare/.test(e.u||'')]],
  System:[['Home','Home',e=>/·\s*Home/.test(e.u||'')],['Blue','Blue-backed',e=>/·\s*Blue/.test(e.u||'')],['Red','Red-backed',e=>/·\s*Red/.test(e.u||'')],['Hyper','Hyperlanes',e=>/·\s*Hyperlane/i.test(e.u||'')],['Kel','Keleres homes',e=>e.f2==='keleres']],
  Reference:[['Idx','Index of everything',e=>true],['Lore','Lore index',e=>true],['Card','Reference cards',e=>!e.tl],['LRR','Rules Reference 2.0',e=>e.tl==='Rule'&&/^Rules Reference/.test(e.u||'')],['TE','Thunder\'s Edge rules',e=>e.tl==='Rule'&&e.s!=='DS'&&!/^Rules Reference/.test(e.u||'')],['DSR','Discordant Stars clarifications',e=>e.tl==='Rule'&&e.s==='DS']]};
-SUBS.TFB=[['SC','Strategy cards',e=>tfg(e)[0]===1],['Ab','Abilities',e=>tfg(e)[0]>=2&&tfg(e)[0]<=6],['Ec','Echoes',e=>tfg(e)[0]===7],['Ge','Genomes',e=>tfg(e)[0]===8],['Pa','Paradigms',e=>tfg(e)[0]===9],['UU','Unit upgrades',e=>tfg(e)[0]===10],['AC','Action cards',e=>tfg(e)[0]===11],['Ed','Edicts',e=>tfg(e)[0]===12]];
+SUBS.TFB=[['SC','Strategy cards',e=>tfg(e)[0]===1],['Ab','Abilities',e=>tfg(e)[0]>=2&&tfg(e)[0]<=7],['Ge','Genomes',e=>tfg(e)[0]===8],['Pa','Paradigms',e=>tfg(e)[0]===9],['UU','Unit upgrades',e=>tfg(e)[0]===10],['AC','Action cards',e=>tfg(e)[0]===11],['Ed','Edicts',e=>tfg(e)[0]===12]];
 function srcSubs(T){const ss=[...new Set(ALL.filter(e=>(st.hb||!e.hb)&&tkey(e)===T).map(e=>e.s))];ss.sort((a,b)=>SRC.indexOf(a)-SRC.indexOf(b));return ss.length>1?ss.map(x=>[x,SH[x]||x,e=>e.s===x]):null}
 function subDefs(T){return SUBS[T]||(T==='Faction'?srcSubs(T):undefined)}
 function subType(){if(TFB())return 'TFB';const t=ftSel();if(t.length===2&&OBJ2.every(x=>t.includes(x)))return 'Objective';return t.length===1&&subDefs(t[0])?t[0]:''}
@@ -828,7 +845,7 @@ function draw(terms){TERMS=terms;
   const browsing=!st.q&&!st.t&&!st.ts.length&&!st.f&&!st.only&&!st.tfb&&!st.lm;
   $('#home').hidden=!browsing;
   if(browsing){const ex=effSrc()||srcsVis(),hbok=e=>st.hb||!e.hb;const facs=visFacs().filter(f=>ex.includes(f.s)||(f.s==='TF'&&!fsSel().length));
-    const key=ex.join(',')+'|'+st.hb;if(HOMEK!==key){HOMEK=key;$('#browse').innerHTML=browseHtml(ALL.filter(e=>hbok(e)&&(ex.includes(e.s)||e.s==='TF')));$('#libs').innerHTML=LIBHTML;$('#facs').innerHTML=wall(facs);drawFtabs(facs)}}
+    const key=ex.join(',')+'|'+st.hb+'|'+TFM;if(HOMEK!==key){HOMEK=key;$('#browse').innerHTML=browseHtml(ALL.filter(e=>hbok(e)&&(ex.includes(e.s)||e.s==='TF')));$('#libs').innerHTML=LIBHTML;$('#facs').innerHTML=wall(facs);drawFtabs(facs);homeTF()}}
   const cpt=!browsing&&compactMode();
   $('#res').innerHTML=browsing?'':(list.length?(st.lm?loreList(list,terms):cpt?compactHtml(list):(LASTS=null,LASTT=null,cards(list.slice(0,shown),hl(terms)))):'<p class="empty">Nothing matches. Try fewer words or clear a filter.</p>');
   $('#more').hidden=browsing||(cpt&&!st.lm)||shown>=list.length;
@@ -872,13 +889,14 @@ const OBJ2=['Public objective','Secret objective'];
 const SH={Base:'Base',PoK:'PoK',TE:'TE',TF:'TF',DS:'DS',US:'US',BR:'BR',Mon:'Mon+'};
 function ftSel(){return st.t==='Objective'?OBJ2.slice():st.t?[st.t]:st.ts}
 function fsSel(){return st.s?[st.s]:st.ss}
+let TFM=false;try{TFM=localStorage.getItem('mecatol-tfm')==='1'}catch(e){}const TFA=new Set(['System','Objective','Exploration','Relic']);
 function srcsVis(){return SRC.filter(s=>st.hb||!HBS.includes(s))}
 function DEFS(){return srcsVis().filter(s=>s!=='TF')}
-function effSrc(){if(st.s)return [st.s];if(st.ss.length)return st.ss;if(st.f||st.tfb||st.only)return null;const d=DEFS();if(ftSel().includes('TF ability'))d.push('TF');return d}
+function effSrc(){if(st.s)return [st.s];if(TFM&&!st.only){if(TFA.has(st.t)&&!st.q)return DEFS();if(!st.f)return ['TF']}if(st.ss.length)return st.ss;if(st.f||st.tfb||st.only)return null;const d=DEFS();if(ftSel().includes('TF ability'))d.push('TF');return d}
 function ftLabel(){const a=ftSel();if(!a.length)return 'All types';if(st.t==='Objective')return 'Objectives';return a.length===1?PL(a[0]):a.length===2?a.map(PL).join(' + '):a.length+' types'}
-function fsLabel(){const a=fsSel();if(!a.length)return st.hb?'All but TF':'Base + PoK + TE';return a.length===1?SRCN[a[0]].replace(' (homebrew)',''):a.length<=3?a.map(x=>SH[x]).join(' + '):a.length+' expansions'}
+function fsLabel(){const a=fsSel();if(!a.length)return st.hb?'All expansions':'Base + PoK + TE';return a.length===1?SRCN[a[0]].replace(' (homebrew)',''):a.length<=3?a.map(x=>SH[x]).join(' + '):a.length+' expansions'}
 function drawFt(){if(!st.hb&&ftSel().includes('Monument')){if(st.t==='Monument')st.t='';st.ts=st.ts.filter(x=>x!=='Monument')}$('#ft').textContent=ftLabel();$('#ft').classList.toggle('on',ftSel().length>0);if(SHEET==='ft')drawSheet()}
-function drawFs(){if(!st.hb&&fsSel().some(x=>HBS.includes(x))){st.ss=st.ss.filter(x=>!HBS.includes(x));if(HBS.includes(st.s))st.s=''}
+function drawFs(){if(!TFM){st.ss=st.ss.filter(x=>x!=='TF');if(st.s==='TF'){st.s='';st.tfb=false}}if(!st.hb&&fsSel().some(x=>HBS.includes(x))){st.ss=st.ss.filter(x=>!HBS.includes(x));if(HBS.includes(st.s))st.s=''}
   $('#fs').textContent=fsLabel();$('#fs').classList.toggle('on',fsSel().length>0);if(SHEET==='fs')drawSheet()}
 function setFt(a){st.only='';st.xs='';st.tfb=false;st.sub='';st.us='';if(a.length===FTYPES().length)a=[];
   if(a.length===2&&OBJ2.every(x=>a.includes(x))){st.t='Objective';st.ts=[]}else if(a.length===1){st.t=a[0];st.ts=[]}else{st.t='';st.ts=a}sync()}
@@ -892,8 +910,8 @@ function sheetCounts(){const hbok=e=>st.hb||!e.hb,c={};
   if(SHEET==='fs'){const ts=ftSel();ALL.forEach(e=>{if(hbok(e)&&(!ts.length||ts.includes(tkey(e))))c[e.s]=(c[e.s]||0)+(e.t==='Action card'&&cps(e)>1?cps(e):1)})}
   else{const es=effSrc();ALL.forEach(e=>{if(hbok(e)&&(!es||es.includes(e.s)||(e.t==='TF ability'&&!fsSel().length))){const k=tkey(e);c[k]=(c[k]||0)+1}})}return c}
 function drawSheet(){const d=$('#sheet');const c=sheetCounts();let rows,on,title,note;
-  if(SHEET==='fs'){const sel=fsSel();on=sel.length?sel:DEFS();title='Expansions';note=sel.length?'':"Twilight's Fall is a separate mode, so it's off unless you switch it on.";
-    rows=srcsVis().map(x=>[x,`<span class="sbg">${esc(SH[x])}</span>`,SRCN[x].replace(' (homebrew)',''),HBS.includes(x)?'homebrew':''])}
+  if(SHEET==='fs'){const sel=fsSel();on=sel.length?sel:DEFS();title='Expansions';note='';
+    rows=srcsVis().filter(x=>x!=='TF').map(x=>[x,`<span class="sbg">${esc(SH[x])}</span>`,SRCN[x].replace(' (homebrew)',''),HBS.includes(x)?'homebrew':''])}
   else{on=ftSel();title='Card types';note=on.length?'':'Nothing switched on shows every type.';rows=FTYPES().map(x=>[x,`<span class="sic">${tvis(x)}</span>`,PL(x),''])}
   d.querySelector('#sht').textContent=title;d.querySelector('.shn').textContent=note;d.querySelector('.shn').hidden=!note;
   d.querySelector('.shl').innerHTML=rows.map(([k,ic,n,sub])=>`<button type="button" class="srow" role="switch" data-k="${esc(k)}" aria-checked="${on.includes(k)}">${ic}<span class="t">${esc(n)}${sub?`<small>${sub}</small>`:''}</span><span class="n">${c[k]||0}</span><span class="tg" aria-hidden="true"></span></button>`).join('');
