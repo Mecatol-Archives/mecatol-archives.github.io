@@ -607,14 +607,14 @@ let FTAB='';
 function facGroups(facs){const g={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(g[f.s]=g[f.s]||[]).push(f)});return SRC.filter(s=>g[s]).map(s=>[s,g[s]])}
 function wall(facs){return ''}
 const TFKEEP=['Home system','Faction units'];
-function homeTF(){document.body.classList.toggle('tfm',TFM);$('#alsos').hidden=!TFM;document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m==='1'===TFM)));if(!TFM){$('#also').innerHTML='';return}
+function homeTF(){document.body.classList.toggle('tfm',TFM);$('#alsos').hidden=true;document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m==='1'===TFM)));if(!TFM){$('#also').innerHTML='';return}
  const hbok=e=>st.hb||!e.hb,tf=ALL.filter(e=>e.s==='TF'&&e.t!=='Faction'&&hbok(e)),n=k=>{const d=SUBS.TFB.find(x=>x[0]===k);return tf.filter(d[2]).length};
  const BK=k=>`<img src="img/backs/${k}.webp" alt="" loading="lazy">`,FAN=(...k)=>`<span class="fan f${k.length}">${k.map(BK).join('')}</span>`,col='#9b6cf0';
  const T=(k,nm,art)=>`<button class="ty" data-tfc="${k}" style="--tc:${col}"><span class="art">${art}</span><b>${esc(nm)}</b><small>${n(k)}</small></button>`;
  $('#browse').innerHTML=[T('SC','Strategy cards',FAN('tfb1','tfb4','tfb7')),T('Ab','Abilities',BK('tfab')),T('Ge','Genomes',BK('genome')),T('Pa','Paradigms',BK('paradigm')),T('UU','Unit upgrades',BK('tfunit').replace('<img','<img class="tfu"')),T('AC','Action cards',BK('tfaction')),T('Ed','Edicts',BK('edict'))].join('');
  const std=ALL.filter(e=>hbok(e)&&e.s!=='TF'&&DEFS().includes(e.s)&&!tfOut(e));const cnt=t=>std.filter(e=>t==='Objective'?/ objective$/.test(e.t):tkey(e)===t).length;
  const A=(nm,t,c,art)=>`<button class="ty" data-bt="${t}" style="--tc:${c}"><span class="art">${art}</span><b>${nm}</b><small>${cnt(t)}</small></button>`;
- $('#also').innerHTML=[A('Systems','System','#2fb8c4',BK('tile').replace('.webp','.png').replace('<img','<img class="tile"')),A('Objectives','Objective','#d9a13d',FAN('pub1','pub2','secret')),A('Explorations','Exploration','#9aa3c4',FAN('cultural','hazardous','industrial','frontier')),A('Relics','Relic','#e2b52b',BK('relic'))].join('');
+$('#browse').innerHTML+=[A('Systems','System','#2fb8c4',BK('tile').replace('.webp','.png').replace('<img','<img class="tile"')),A('Objectives','Objective','#d9a13d',FAN('pub1','pub2','secret')),A('Explorations','Exploration','#9aa3c4',FAN('cultural','hazardous','industrial','frontier')),A('Relics','Relic','#e2b52b',BK('relic'))].join('');
  const gm=/<svg class="gav"[\s\S]*?<\/svg>/.exec(LIBHTML);if(gm)homeTF.g=gm[0];const g=homeTF.g||'';$('#libs').innerHTML=`<a class="ty" href="https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/2026/08/te_twilights_fall_rulebook_web.pdf" target="_blank" rel="noopener" style="--tc:${col}"><span class="art">${g}</span><b>Twilight's Fall rules</b><small>Rulebook PDF</small></a>`;
  const fs=visFacs();$('#facs').innerHTML=wallHtml(fs.slice().sort((a,b)=>a.n.localeCompare(b.n)),16)}
 document.getElementById('mode').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;const m=b.dataset.m==='1';if(m===TFM)return;TFM=m;try{localStorage.setItem('mecatol-tfm',m?'1':'0')}catch(e){}HIST.length=0;st.q=st.t=st.s=st.f=st.only=st.xs='';st.sx=[];st.ss=[];st.ts=[];st.tfb=false;st.sub='';st.rt='';st.us='';FTAB='';setup();sync();drawBack()});
@@ -850,6 +850,7 @@ function draw(terms){TERMS=terms;
     const key=ex.join(',')+'|'+st.hb+'|'+TFM;if(HOMEK!==key){HOMEK=key;$('#browse').innerHTML=browseHtml(ALL.filter(e=>hbok(e)&&(ex.includes(e.s)||e.s==='TF')));$('#libs').innerHTML=LIBHTML;$('#facs').innerHTML=wall(facs);drawFtabs(facs);homeTF()}}
   const cpt=!browsing&&compactMode();
   $('#res').innerHTML=browsing?'':(list.length?(st.lm?loreList(list,terms):cpt?compactHtml(list):(LASTS=null,LASTT=null,cards(list.slice(0,shown),hl(terms)))):'<p class="empty">Nothing matches. Try fewer words or clear a filter.</p>');
+  if(TFM&&!browsing&&TFA.has(st.t)&&!st.q&&!st.f&&!st.only){const nu={Relic:['re:mawofworlds','re:prophetstears','re:quantumcore'].map(i=>BY[i]&&BY[i].n).filter(Boolean).join(', '),Objective:['ob:baf','ob:dp','ob:dtd','ob:sb'].map(i=>BY[i]&&BY[i].n).filter(Boolean).join(', '),System:"The Fracture systems and Thunder's Edge"}[st.t];if(nu)$('#res').insertAdjacentHTML('afterbegin',`<div class="tfnote"><b>Not used in Twilight's Fall:</b> ${esc(nu)}</div>`)}
   $('#more').hidden=browsing||(cpt&&!st.lm)||shown>=list.length;
   $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`;
   if(st.f&&!st.q&&!st.t&&!st.s&&!st.only)factionTabs();
@@ -1177,6 +1178,7 @@ html.mfon body>*:not(#mframe){display:none!important}#mframe{position:fixed;inse
 .nrw{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}.nrt0{flex:1 1 420px;min-width:0}.nrimg{flex:0 1 250px;max-width:300px}.nrimg img{width:100%;height:auto;border-radius:10px;display:block;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .rdoc .rgrid>.rsec[open]:not(:has(.rbd.hc)):not(:has(.nrw)){column-span:none;display:inline-block;margin:0 0 8px!important;padding:0 14px 10px}.rdoc .rsec[open]>.rbd:not(.hc){display:block}.rdoc .rgrid>.rsec[open]:not(:has(.rbd.hc)):not(:has(.nrw))>summary{padding:10px 0 4px}
 .rdoc .rgrid:has(>.rsec[open]){columns:380px}.nrt0{max-width:680px}
+.tfnote{grid-column:1/-1;padding:10px 14px;border-radius:10px;border:1px solid color-mix(in srgb,#9b6cf0 45%,var(--line));background:color-mix(in srgb,#9b6cf0 10%,var(--card));font-size:15px}.tfnote b{color:#9b6cf0}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
