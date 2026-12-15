@@ -653,7 +653,7 @@ function factionTabs(){
     lp.innerHTML=`<h3>${esc(fa.querySelector('h3').textContent)}</h3>`;[...ld.children].forEach(c=>{if(c.tagName!=='SUMMARY')lp.appendChild(c)});
     lp.querySelectorAll('.lore').forEach(l=>l.classList.add('open'));lp.querySelectorAll('.lore .rm').forEach(b=>b.remove());
     ld.remove();res.appendChild(lp);tabs.push({name:'Lore',els:[lp],lore:1})}
-  res.querySelectorAll('.tabhead').forEach(x=>x.classList.remove('tabhead'));const lp2=res.querySelector('.c.lorep');if(lp2&&!(lp2.previousElementSibling&&lp2.previousElementSibling.matches('h3.tdiv'))){const h=document.createElement('h3');h.className='tdiv';h.textContent='Lore';lp2.before(h)}FTABS=null;return;
+  if(tabs.length<2)return;
   tabs.forEach(t=>t.n=t.lore?'':t.els.filter(x=>x.tagName==='ARTICLE').length);
   const bar=document.createElement('div');bar.className='ftabs';bar.setAttribute('role','tablist');
   bar.innerHTML=tabs.map((t,i)=>`<button type="button" role="tab" data-i="${i}">${esc(t.name)}</button>`).join('');
