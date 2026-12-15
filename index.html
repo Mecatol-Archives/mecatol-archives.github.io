@@ -724,7 +724,7 @@ function factionTabs(){
 document.addEventListener('click',e=>{const b=e.target.closest('.lore .rm');if(b){b.parentNode.classList.add('open');b.remove()}});
 
 const CPT=new Set(['Faction ability','Leader','Promissory note','Breakthrough','Monument','Unit','Reference','Agenda']);
-const RGK=e=>e.tl==='Codex'?'~1':e.tl==='Rule'&&e.s==='DS'?'~4':e.tl==='Rule'?(/^Rules Reference/.test(e.u||'')?'~2':'~3'):'~0';const RGN={'~A1':'Laws','~A2':'Directives','~A3':'Removed with Prophecy of Kings','~0':'Reference cards','~1':'Twilight Codex','~2':'Rulebooks','~3':"Thunder's Edge rules",'~4':'Discordant Stars clarifications'};
+const RGK=e=>e.tl==='Codex'?'~1':e.tl==='Rule'&&e.s==='DS'?'~4':e.tl==='Rule'?(/^Rules Reference/.test(e.u||'')?'~2':'~3'):'~0';const RGN={'~A1':'Laws','~A2':'Directives','~A3':'Removed with Prophecy of Kings','~0':'Reference cards','~1':'Twilight Codex','~2':'Rulebooks','~3':"Thunder's Edge reference",'~4':'Discordant Stars clarifications'};
 const preIc=x=>{const h=[...(x.u||'').matchAll(/(\d+)×\s*(\w+)/g)].map(m=>Array(+m[1]).fill(ic(m[2],m[2]+' prerequisite')).join('')).join('');return h?`<span class="pre">${h}</span>`:''};
 const BTSIDE={'bt:toldarbthonor':'bt:toldarbtdishonor','bt:toldarbtdishonor':'bt:toldarbthonor','bt:firmamentbt':'bt:obsidianbt','bt:obsidianbt':'bt:firmamentbt'};
 const TBT=new Set(['System','Faction ability','Promissory note','Galactic event','Agenda','Action card','Exploration','Leader','Unit','Breakthrough','Technology','Relic','Objective','Outdated']);
@@ -876,12 +876,13 @@ function draw(terms){TERMS=terms;
   const cpt=!browsing&&compactMode();
   $('#res').innerHTML=browsing?'':(list.length?(st.lm?loreList(list,terms):cpt?compactHtml(list):st.q&&!st.only?searchHtml(list):(LASTS=null,LASTT=null,cards(list.slice(0,shown),hl(terms)))):'<p class="empty">Nothing matches. Try fewer words or clear a filter.</p>');
   if(TFM&&!browsing&&TFA.has(st.t)&&!st.q&&!st.f&&!st.only){const nu={Relic:['re:mawofworlds','re:prophetstears','re:quantumcore'].map(i=>BY[i]&&BY[i].n).filter(Boolean).join(', '),Objective:['ob:baf','ob:dp','ob:dtd','ob:sb'].map(i=>BY[i]&&BY[i].n).filter(Boolean).join(', '),System:"The Fracture systems and Thunder's Edge"}[st.t];if(nu)$('#res').insertAdjacentHTML('afterbegin',`<div class="tfnote"><b>Not used in Twilight's Fall:</b> ${esc(nu)}</div>`)}
+  {const nd=document.getElementById('r-rf:neutral');if(nd&&st.t==='Reference'&&!st.q){nd.open=true;const sc=nd.closest('.cgp');if(sc)sc.classList.add('nonly')}}
   if(st.cmp&&!browsing){$('#res').innerHTML=cmpHtml();$('#subf').hidden=true;setTimeout(()=>{const n=st.cmp.split(',').filter(k=>k&&k!=='_').length;$('#count').textContent=n?`Comparing ${n} faction${n>1?'s':''}`:'Compare factions'})}
   $('#more').hidden=browsing||(cpt&&!st.lm)||shown>=list.length||!!st.cmp||(!!st.q&&!st.only);
   $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`;
   if(st.f&&!st.q&&!st.t&&!st.s&&!st.only)factionTabs();
   if(st.f&&!st.q&&!st.t&&!st.s&&!st.only)facNav();
-  drawSx();drawSub();drawRtabs();if(SHEET)drawSheet();
+  drawSx();drawSub();if(st.t==='Reference'&&!st.q&&!st.sub)$('#subf').hidden=true;drawRtabs();if(SHEET)drawSheet();
   fitNames();
   hydrate();
   $('#clr').hidden=browsing&&!st.only&&!fsSel().length;drawBack();if(st.t!=='System')st.sx=[];
@@ -920,7 +921,7 @@ const OBJ2=['Public objective','Secret objective'];
 const SH={Base:'Base',PoK:'PoK',TE:'TE',TF:'TF',DS:'DS',US:'US',BR:'BR',Mon:'Mon+'};
 function ftSel(){return st.t==='Objective'?OBJ2.slice():st.t?[st.t]:st.ts}
 function fsSel(){return st.s?[st.s]:st.ss}
-const LRRX=e=>e.tl==='Rule'&&/^Rules Reference/.test(e.u||'');let TFM=false;try{TFM=localStorage.getItem('mecatol-tfm')==='1'}catch(e){}const TFA=new Set(['System','Objective','Exploration','Relic']);const TFX=new Set(['re:mawofworlds','re:prophetstears','re:quantumcore','ob:baf','ob:dp','ob:dtd','ob:sb','pt:thundersedge']);const tfOut=e=>TFX.has(e.id)||(e.t==='System'&&(/fracture/i.test(e.id)||/fracture/i.test(e.u||'')));
+const LRRX=e=>e.tl==='Rule'&&e.id!=='rf:neutral';let TFM=false;try{TFM=localStorage.getItem('mecatol-tfm')==='1'}catch(e){}const TFA=new Set(['System','Objective','Exploration','Relic']);const TFX=new Set(['re:mawofworlds','re:prophetstears','re:quantumcore','ob:baf','ob:dp','ob:dtd','ob:sb','pt:thundersedge']);const tfOut=e=>TFX.has(e.id)||(e.t==='System'&&(/fracture/i.test(e.id)||/fracture/i.test(e.u||'')));
 function srcsVis(){return SRC.filter(s=>st.hb||!HBS.includes(s))}
 function DEFS(){return srcsVis().filter(s=>s!=='TF')}
 function effSrc(){if(st.s)return [st.s];if(TFM&&!st.only&&st.sub!=='Idx'){if(TFA.has(st.t)&&!st.q)return DEFS();if(!st.f)return ['TF']}if(st.ss.length)return st.ss;if(st.f||st.tfb||st.only)return null;const d=DEFS();if(ftSel().includes('TF ability'))d.push('TF');return d}
@@ -1235,6 +1236,7 @@ html.mfon body>*:not(#mframe){display:none!important}#mframe{position:fixed;inse
 #ghost{position:absolute;box-sizing:border-box;line-height:1;pointer-events:none;white-space:pre;overflow:hidden;z-index:2;color:transparent}#ghost[hidden]{display:none}#ghost .gc{color:#8f98bd;pointer-events:auto;cursor:pointer}#ghost .gc::after{content:'  Tab';font-size:11px;letter-spacing:.04em;opacity:.6;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:8px;vertical-align:middle}@media(hover:none){#ghost .gc::after{content:'  tap'}}
 .tef.tfs{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 .rjump{display:none!important}
+.cgp.nonly .rall{display:none!important}.cgp.nonly .rgrid{columns:auto!important}.cgp.nonly .rsec>summary::after{display:none}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
