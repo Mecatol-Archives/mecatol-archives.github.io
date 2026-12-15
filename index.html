@@ -523,6 +523,7 @@ function run(){
     let sc=0;
     if(terms.length){sc=score(e,terms);if(sc<0)continue;if(terms.length>1&&e._all.includes(phrase))sc+=30}
     list.push([sc,e])}
+  if(terms.length>1&&!SC){const re=new RegExp('(^|[^a-z0-9])'+terms.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+')+'($|[^a-z0-9])');const ph2=list.filter(([,e])=>re.test(e._all));if(ph2.length)list=ph2}
   if(terms.length){const ph='|'+terms.join(' ')+'|';if(list.some(([,e])=>e._lbl.includes(ph)))list=list.filter(([,e])=>e._lbl.includes(ph))}
   RTC={};if(terms.length&&!st.lm){list.forEach(([,e])=>{const k=tkey(e);RTC[k]=(RTC[k]||0)+1});if(st.rt&&RTC[st.rt])list=list.filter(([,e])=>tkey(e)===st.rt);else st.rt=''}
   GCNT={};GROUP=false;
