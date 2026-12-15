@@ -106,6 +106,7 @@ button,input,select{font:inherit;color:inherit}
 .lban{height:180px;padding:16px;border-radius:12px}.lbt h2{font-size:23px}.lbe{width:44px;height:44px}.lart p{font-size:16.5px}.lav{width:50px;height:50px}.lbub{font-size:16px}
 .lws,.lwg{grid-template-columns:1fr}.lwld{flex-direction:row;text-align:left;align-items:flex-start;gap:14px;padding:12px}.lwc{width:96px;flex:none;transform:none!important}.lwt{padding:0}.lcs{grid-template-columns:1fr}.lcd img{width:70px}}
 .lcd.lac b{background:linear-gradient(180deg,#ff5a14 0%,#ff8a1f 45%,#f7c834 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.c{clip-path:none!important;background:var(--card)!important;border-radius:12px}.c .pip{display:none!important}
 </style>
 </head>
 <body>
@@ -652,7 +653,7 @@ function factionTabs(){
     lp.innerHTML=`<h3>${esc(fa.querySelector('h3').textContent)}</h3>`;[...ld.children].forEach(c=>{if(c.tagName!=='SUMMARY')lp.appendChild(c)});
     lp.querySelectorAll('.lore').forEach(l=>l.classList.add('open'));lp.querySelectorAll('.lore .rm').forEach(b=>b.remove());
     ld.remove();res.appendChild(lp);tabs.push({name:'Lore',els:[lp],lore:1})}
-  if(tabs.length<2)return;
+  res.querySelectorAll('.tabhead').forEach(x=>x.classList.remove('tabhead'));const lp2=res.querySelector('.c.lorep');if(lp2&&!(lp2.previousElementSibling&&lp2.previousElementSibling.matches('h3.tdiv'))){const h=document.createElement('h3');h.className='tdiv';h.textContent='Lore';lp2.before(h)}FTABS=null;return;
   tabs.forEach(t=>t.n=t.lore?'':t.els.filter(x=>x.tagName==='ARTICLE').length);
   const bar=document.createElement('div');bar.className='ftabs';bar.setAttribute('role','tablist');
   bar.innerHTML=tabs.map((t,i)=>`<button type="button" role="tab" data-i="${i}">${esc(t.name)}</button>`).join('');
