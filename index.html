@@ -537,6 +537,7 @@ function run(){
     if(st.only&&e.id!==st.only)continue;
     if(e.hb&&!st.hb)continue;
     if(e.t==='Faction'&&TFB())continue;
+    if(e.dup&&!st.q&&!st.f&&!st.only)continue;
     if(!st.only&&st.sub!=='Idx'){if(TFM){if(tfOut(e))continue;if(e.s!=='TF'&&!(TFA.has(st.t)&&!st.q&&!st.f)&&!(st.f&&e.t==='Faction'))continue}else if(e.s==='TF')continue}
     if(st.xs&&e.s===st.xs)continue;if(st.t&&tkey(e)!==st.t&&!(st.t==='Objective'&&/ objective$/.test(e.t)))continue;if(ES&&!ES.includes(e.s))continue;if(st.ts.length&&!st.ts.includes(tkey(e)))continue;
     if(st.f&&e.f!==st.f&&e.fk!==st.f&&e.f2!==st.f&&!((e.f==='keleres'||e.f2==='keleres')&&st.f.startsWith('keleres')))continue;
