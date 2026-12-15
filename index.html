@@ -527,8 +527,9 @@ function shortcut(q){const ws=q.toLowerCase().trim().split(/\s+/).filter(Boolean
 function run(){
   const wantAct=/(^|\s)action:(\s|$)/i.test(st.q);
   const q0=wantAct?st.q.replace(/(^|\s)action:(?=\s|$)/ig,' '):st.q;
-  const terms=q0.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const phrase=q0.toLowerCase().trim();
+  const UPL={mechs:'mech',flagships:'flagship',dreadnoughts:'dreadnought',dreads:'dreadnought',carriers:'carrier',cruisers:'cruiser',destroyers:'destroyer',fighters:'fighter','war suns':'war sun','space docks':'space dock',docks:'space dock',warsun:'war sun'};const qn=q0.toLowerCase().trim();
+  const terms=(UPL[qn]||qn).split(/\s+/).filter(Boolean);
+  const phrase=UPL[qn]||qn;
   list=[];const ES=effSrc();const SC=st.only||st.lm?null:shortcut(q0);
   if(SC){for(const e of ALL){if(e.hb&&!st.hb)continue;if(ES&&!ES.includes(e.s)&&!(e.s==='TF'))continue;if(!(e.f===SC.f||e.fk===SC.f||e.f2===SC.f||(SC.f==='keleres'&&(e.f||'').startsWith('keleres'))))continue;if(!SC.p(e))continue;list.push([1000,e])}
    if(list.length){RTC={};GCNT={};GROUP=false;list.sort((a,b)=>a[1]._o-b[1]._o);shown=60;draw([]);return}}
@@ -561,7 +562,10 @@ function run(){
     const kw=KW.includes(terms.join(' '));
     const nm=t=>kw?(t==='Unit'?0:gb[t]>=250?1:2):(gb[t]>=250?0:1);
     const gen=e=>(e.f?1:0)+(e.hb?2:0);
-    list.sort((a,b)=>GROUP?(nm(a[1].t)-nm(b[1].t)||ti(a[1].t)-ti(b[1].t)||(kw&&a[1].t==='Unit'?gen(a[1])-gen(b[1]):0)||b[0]-a[0]||gen(a[1])-gen(b[1])||a[1]._o-b[1]._o):(b[0]-a[0]||gen(a[1])-gen(b[1])||a[1]._o-b[1]._o));
+    const UTQ={mech:'Mech',mechs:'Mech',flagship:'Flagship',flagships:'Flagship','war sun':'War Sun','war suns':'War Sun',warsun:'War Sun',dreadnought:'Dreadnought',dreadnoughts:'Dreadnought',dread:'Dreadnought',dreads:'Dreadnought',carrier:'Carrier',carriers:'Carrier',cruiser:'Cruiser',cruisers:'Cruiser',destroyer:'Destroyer',destroyers:'Destroyer',fighter:'Fighter',fighters:'Fighter',infantry:'Infantry',pds:'PDS','space dock':'Space Dock','space docks':'Space Dock',dock:'Space Dock',docks:'Space Dock'}[terms.join(' ')];
+    const um=e=>!UTQ?0:(e.t==='Unit'&&(unitKey(e)===UTQ||(e.u||'').startsWith(UTQ)))?0:(e.t==='Technology'&&/^Unit upgrade/.test(e.u||'')&&(e.n.startsWith(UTQ)||(e.ut||'')===UTQ||new RegExp('\\b'+UTQ+'\\b').test(e.u||'')))?1:2;
+    if(UTQ)GROUP=false;
+    list.sort((a,b)=>um(a[1])-um(b[1])||(UTQ&&um(a[1])<2?gen(a[1])-gen(b[1])||(FN[a[1].f]||'').replace(/^The /,'').localeCompare((FN[b[1].f]||'').replace(/^The /,'')):0)||(GROUP?(nm(a[1].t)-nm(b[1].t)||ti(a[1].t)-ti(b[1].t)||(kw&&a[1].t==='Unit'?gen(a[1])-gen(b[1]):0)||b[0]-a[0]||gen(a[1])-gen(b[1])||a[1]._o-b[1]._o):(b[0]-a[0]||gen(a[1])-gen(b[1])||a[1]._o-b[1]._o)));
   }
   else if(st.t==='Objective'&&!st.q){list.sort((a,b)=>(!!a[1].hb-!!b[1].hb)||OBK(a[1])-OBK(b[1])||a[1].n.localeCompare(b[1].n))}
   else if(st.t==='System'&&!st.q&&!st.f)list.sort((a,b)=>(!!a[1].hb-!!b[1].hb)||sysg(a[1])-sysg(b[1])||SRC.indexOf(a[1].s)-SRC.indexOf(b[1].s)||tnum(a[1])-tnum(b[1])||a[1].n.localeCompare(b[1].n));
