@@ -543,7 +543,7 @@ function run(){
     if(e.t==='Faction'&&TFB())continue;
     if(e.dup&&!st.q&&!st.f&&!st.only)continue;
     if(LRRX(e)&&st.t==='Reference'&&!st.q&&st.sub!=='Idx'&&st.sub!=='Lore')continue;
-    if(!st.only&&st.sub!=='Idx'){if(TFM){if(tfOut(e))continue;if(e.s!=='TF'&&!(TFA.has(st.t)&&!st.q&&!st.f)&&!(st.f&&e.t==='Faction'))continue}else if(e.s==='TF')continue}
+    if(!st.only&&st.sub!=='Idx'){if(TFM){if(tfOut(e))continue;if(e.s!=='TF'&&!((TFA.has(st.t)||TFL.has(st.t))&&!st.q&&!st.f)&&!(st.f&&e.t==='Faction'))continue}else if(e.s==='TF')continue}
     if(st.xs&&e.s===st.xs)continue;if(st.t&&tkey(e)!==st.t&&!(st.t==='Objective'&&/ objective$/.test(e.t)))continue;if(ES&&!ES.includes(e.s))continue;if(st.ts.length&&!st.ts.includes(tkey(e)))continue;
     if(st.f&&e.f!==st.f&&e.fk!==st.f&&e.f2!==st.f&&!((e.f==='keleres'||e.f2==='keleres')&&st.f.startsWith('keleres')))continue;
     if(SXON()&&!sxOk(e))continue;
@@ -627,7 +627,7 @@ function homeTF(){document.body.classList.toggle('tfm',TFM);$('#alsos').hidden=t
  const std=ALL.filter(e=>hbok(e)&&e.s!=='TF'&&DEFS().includes(e.s)&&!tfOut(e));const cnt=t=>std.filter(e=>t==='Objective'?/ objective$/.test(e.t):tkey(e)===t).length;
  const A=(nm,t,c,art)=>`<button class="ty" data-bt="${t}" style="--tc:${c}"><span class="art">${art}</span><b>${nm}</b><small>${cnt(t)}</small></button>`;
 $('#browse').innerHTML+=[A('Systems','System','#2fb8c4',BK('tile').replace('.webp','.png').replace('<img','<img class="tile"')),A('Objectives','Objective','#d9a13d',FAN('pub1','pub2','secret')),A('Explorations','Exploration','#9aa3c4',FAN('cultural','hazardous','industrial','frontier')),A('Relics','Relic','#e2b52b',BK('relic'))].join('');
- const gm=/<svg class="gav"[\s\S]*?<\/svg>/.exec(LIBHTML);if(gm)homeTF.g=gm[0];const g=homeTF.g||'';$('#libs').innerHTML=`<a class="ty" href="https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/2026/08/te_twilights_fall_rulebook_web.pdf" target="_blank" rel="noopener" style="--tc:${col}"><span class="art">${g}</span><b>Twilight's Fall rules</b><small>Rulebook PDF</small></a>`;
+ const gm=/<svg class="gav"[\s\S]*?<\/svg>/.exec(LIBHTML);if(gm)homeTF.g=gm[0];const g=homeTF.g||'';browseHtml(ALL.filter(e=>hbok(e)&&e.s!=='TF'&&DEFS().includes(e.s)));$('#libs').innerHTML=LIBHTML;
  const fs=visFacs();$('#facs').innerHTML=wallHtml(fs.slice().sort((a,b)=>a.n.localeCompare(b.n)),16)}
 document.getElementById('mode').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;const m=b.dataset.m==='1';if(m===TFM)return;TFM=m;try{localStorage.setItem('mecatol-tfm',m?'1':'0')}catch(e){}HIST.length=0;st.q=st.t=st.s=st.f=st.only=st.xs=st.cmp='';st.sx=[];st.ss=[];st.ts=[];st.tfb=false;st.sub='';st.rt='';st.us='';FTAB='';setup();sync();drawBack()});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-tfc]');if(!b)return;push();st.only='';st.q='';st.f='';st.t='';st.ts=[];st.ss=[];st.s='TF';st.tfb=true;st.xs='';st.us='';st.sub='';st.tfc=b.dataset.tfc;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})});
@@ -926,10 +926,10 @@ const OBJ2=['Public objective','Secret objective'];
 const SH={Base:'Base',PoK:'PoK',TE:'TE',TF:'TF',DS:'DS',US:'US',BR:'BR',Mon:'Mon+'};
 function ftSel(){return st.t==='Objective'?OBJ2.slice():st.t?[st.t]:st.ts}
 function fsSel(){return st.s?[st.s]:st.ss}
-const LRRX=e=>e.tl==='Rule'&&e.id!=='rf:neutral';let TFM=false;try{TFM=localStorage.getItem('mecatol-tfm')==='1'}catch(e){}const TFA=new Set(['System','Objective','Exploration','Relic']);const TFX=new Set(['re:mawofworlds','re:prophetstears','re:quantumcore','ob:baf','ob:dp','ob:dtd','ob:sb','pt:thundersedge']);const tfOut=e=>TFX.has(e.id);
+const LRRX=e=>e.tl==='Rule'&&e.id!=='rf:neutral';let TFM=false;try{TFM=localStorage.getItem('mecatol-tfm')==='1'}catch(e){}const TFA=new Set(['System','Objective','Exploration','Relic']);const TFL=new Set(['Reference','Codex','Outdated']);const TFX=new Set(['re:mawofworlds','re:prophetstears','re:quantumcore','ob:baf','ob:dp','ob:dtd','ob:sb','pt:thundersedge']);const tfOut=e=>TFX.has(e.id);
 function srcsVis(){return SRC.filter(s=>st.hb||!HBS.includes(s))}
 function DEFS(){return srcsVis().filter(s=>s!=='TF')}
-function effSrc(){if(st.s)return [st.s];if(TFM&&!st.only&&st.sub!=='Idx'){if(TFA.has(st.t)&&!st.q)return DEFS();if(!st.f)return ['TF']}if(st.ss.length)return st.ss;if(st.f||st.tfb||st.only)return null;const d=DEFS();if(ftSel().includes('TF ability'))d.push('TF');return d}
+function effSrc(){if(st.s)return [st.s];if(TFM&&!st.only&&st.sub!=='Idx'){if((TFA.has(st.t)||TFL.has(st.t))&&!st.q)return DEFS();if(!st.f)return ['TF']}if(st.ss.length)return st.ss;if(st.f||st.tfb||st.only)return null;const d=DEFS();if(ftSel().includes('TF ability'))d.push('TF');return d}
 function ftLabel(){const a=ftSel();if(!a.length)return 'All types';if(st.t==='Objective')return 'Objectives';return a.length===1?PL(a[0]):a.length===2?a.map(PL).join(' + '):a.length+' types'}
 function fsLabel(){const a=fsSel();if(!a.length)return st.hb?'All expansions':'Base + PoK + TE';return a.length===1?SRCN[a[0]].replace(' (homebrew)',''):a.length<=3?a.map(x=>SH[x]).join(' + '):a.length+' expansions'}
 function drawFt(){if(!st.hb&&ftSel().includes('Monument')){if(st.t==='Monument')st.t='';st.ts=st.ts.filter(x=>x!=='Monument')}$('#ft').textContent=ftLabel();$('#ft').classList.toggle('on',ftSel().length>0);if(SHEET==='ft')drawSheet()}
