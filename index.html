@@ -879,7 +879,7 @@ function draw(terms){TERMS=terms;
     const key=ex.join(',')+'|'+st.hb+'|'+TFM;if(HOMEK!==key){HOMEK=key;$('#browse').innerHTML=browseHtml(ALL.filter(e=>hbok(e)&&(ex.includes(e.s)||e.s==='TF')));$('#libs').innerHTML=LIBHTML;$('#facs').innerHTML=wall(facs);drawFtabs(facs);homeTF()}}
   const cpt=!browsing&&compactMode();
   $('#res').innerHTML=browsing?'':(list.length?(st.lm?loreList(list,terms):cpt?compactHtml(list):st.q&&!st.only?searchHtml(list):(LASTS=null,LASTT=null,cards(list.slice(0,shown),hl(terms)))):'<p class="empty">Nothing matches. Try fewer words or clear a filter.</p>');
-  if(TFM&&!browsing&&TFA.has(st.t)&&!st.q&&!st.f&&!st.only){const nu={Relic:['re:mawofworlds','re:prophetstears','re:quantumcore'].map(i=>BY[i]&&BY[i].n).filter(Boolean).join(', '),Objective:['ob:baf','ob:dp','ob:dtd','ob:sb'].map(i=>BY[i]&&BY[i].n).filter(Boolean).join(', '),System:"The Fracture systems and Thunder's Edge"}[st.t];if(nu)$('#res').insertAdjacentHTML('afterbegin',`<div class="tfnote"><b>Not used in Twilight's Fall:</b> ${esc(nu)}</div>`)}
+  if(TFM&&!browsing&&TFA.has(st.t)&&!st.q&&!st.f&&!st.only){const nu={Relic:['re:mawofworlds','re:prophetstears','re:quantumcore'],Objective:['ob:baf','ob:dp','ob:dtd','ob:sb'],System:['pt:thundersedge']}[st.t];if(nu)$('#res').insertAdjacentHTML('afterbegin',`<div class="tfnote"><b>Not used in Twilight's Fall:</b> ${nu.filter(i=>BY[i]).map(i=>`<button type="button" class="tfnb" data-go="${i}">${esc(BY[i].n)}</button>`).join('')}</div>`)}
   {const nd=document.getElementById('r-rf:neutral');if(nd&&st.t==='Reference'&&!st.q){nd.open=true;const sc=nd.closest('.cgp');if(sc)sc.classList.add('nonly')}}
   if(st.cmp&&!browsing){$('#res').innerHTML=cmpHtml();$('#subf').hidden=true;setTimeout(()=>{const n=st.cmp.split(',').filter(k=>k&&k!=='_').length;$('#count').textContent=n?`Comparing ${n} faction${n>1?'s':''}`:'Compare factions'})}
   $('#more').hidden=browsing||(cpt&&!st.lm)||shown>=list.length||!!st.cmp||(!!st.q&&!st.only);
@@ -925,7 +925,7 @@ const OBJ2=['Public objective','Secret objective'];
 const SH={Base:'Base',PoK:'PoK',TE:'TE',TF:'TF',DS:'DS',US:'US',BR:'BR',Mon:'Mon+'};
 function ftSel(){return st.t==='Objective'?OBJ2.slice():st.t?[st.t]:st.ts}
 function fsSel(){return st.s?[st.s]:st.ss}
-const LRRX=e=>e.tl==='Rule'&&e.id!=='rf:neutral';let TFM=false;try{TFM=localStorage.getItem('mecatol-tfm')==='1'}catch(e){}const TFA=new Set(['System','Objective','Exploration','Relic']);const TFX=new Set(['re:mawofworlds','re:prophetstears','re:quantumcore','ob:baf','ob:dp','ob:dtd','ob:sb','pt:thundersedge']);const tfOut=e=>TFX.has(e.id)||(e.t==='System'&&(/fracture/i.test(e.id)||/fracture/i.test(e.u||'')));
+const LRRX=e=>e.tl==='Rule'&&e.id!=='rf:neutral';let TFM=false;try{TFM=localStorage.getItem('mecatol-tfm')==='1'}catch(e){}const TFA=new Set(['System','Objective','Exploration','Relic']);const TFX=new Set(['re:mawofworlds','re:prophetstears','re:quantumcore','ob:baf','ob:dp','ob:dtd','ob:sb','pt:thundersedge']);const tfOut=e=>TFX.has(e.id);
 function srcsVis(){return SRC.filter(s=>st.hb||!HBS.includes(s))}
 function DEFS(){return srcsVis().filter(s=>s!=='TF')}
 function effSrc(){if(st.s)return [st.s];if(TFM&&!st.only&&st.sub!=='Idx'){if(TFA.has(st.t)&&!st.q)return DEFS();if(!st.f)return ['TF']}if(st.ss.length)return st.ss;if(st.f||st.tfb||st.only)return null;const d=DEFS();if(ftSel().includes('TF ability'))d.push('TF');return d}
@@ -1247,6 +1247,7 @@ details.rul{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}de
 #zoomi{position:fixed;inset:0;z-index:200;background:rgba(5,8,20,.85);display:grid;place-items:center;cursor:zoom-out;padding:12px}#zoomi[hidden]{display:none}#zoomi img{max-width:100%;max-height:100%;border-radius:10px}.nrimg{cursor:zoom-in}
 .rbh{margin:16px 0 8px;font-size:14px;color:var(--mute);font-family:'Slider TI4',sans-serif;letter-spacing:.03em}
 @media(min-width:900px){.rbh+.rbks{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+.tfnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.tfnb{all:unset;cursor:pointer;padding:3px 10px;border:1px solid color-mix(in srgb,#9b6cf0 45%,var(--line));border-radius:8px;font-weight:600;font-size:14px;text-decoration:line-through;text-decoration-color:color-mix(in srgb,#9b6cf0 60%,transparent)}.tfnb:hover,.tfnb:focus-visible{border-color:#9b6cf0;background:color-mix(in srgb,#9b6cf0 14%,transparent)}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
