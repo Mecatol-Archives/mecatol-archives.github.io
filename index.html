@@ -707,7 +707,18 @@ function cmpHtml(){const N=n=>n.replace(/^The /,'');const fs=visFacs().slice().s
  const nm=k=>{const f=fs.find(x=>x.fk===k);return f?N(f.n):''};
  const pick=`<div class="cmpp">${[0,1,2].map(i=>i<=sel.length?`<div class="cmpd" data-ci="${i}"><button type="button" class="cmpdb${sel[i]?'':' add'}" aria-haspopup="listbox" aria-expanded="false" aria-label="Faction ${i+1}${sel[i]?': '+esc(nm(sel[i])):''}"><span>${sel[i]?esc(nm(sel[i])):'Add a faction…'}</span><i>▾</i></button></div>`:'').join('')}</div>`;
  const cols=sel.map(k=>{const e=visFacs().find(f=>f.fk===k);return e?`<div class="cmpc">${card(e,[])}</div>`:''}).join('');
- return `<div class="cmpw"><h2 class="cmph">Compare factions</h2>${pick}${sel.length?`<div class="cmpg n${sel.length}">${cols}</div>`:'<p class="tempty">Pick 2 or 3 factions to see them side by side.</p>'}</div>`}
+ const FE=sel.map(k=>visFacs().find(f=>f.fk===k)).filter(Boolean);
+ const mob=FE.length?(()=>{const n=FE.length,cell=h=>`<div class="cmc">${h||'<span class="cmz">–</span>'}</div>`;
+  const xv=(e,k)=>{const m=(e.x||'').match(new RegExp('^'+k+':\\s*(.+)$','m'));return m?esc(m[1]):''};
+  const hd=`<div class="cmhd">${FE.map(e=>`<button type="button" class="cmf" data-f="${esc(e.fk)}">${e.im?`<img data-b="${esc(e.im)}" alt="">`:''}<b>${esc(N(e.n))}</b></button>`).join('')}</div>`;
+  const row=(lab,cells)=>`<div class="cmr"><h4>${esc(lab)}</h4><div class="cmrow">${cells.map(cell).join('')}</div></div>`;
+  let h=row('Commodities',FE.map(e=>xv(e,'Commodities')))+row('Complexity',FE.map(e=>xv(e,'Complexity')));
+  h+=row('Starting fleet',FE.map(e=>(e.sf||[]).map(([u,c])=>`<span class="cmu">${c}× ${esc(u)}</span>`).join('')));
+  const labs=[];FE.forEach(e=>(e.ln||[]).forEach(l=>{if(!labs.includes(l[0]))labs.push(l[0])}));
+  const ORD=['Faction abilities','Promissory note','Home system','Leaders','Faction units','Starting technologies','Faction technologies','Breakthrough'];labs.sort((a,b)=>{const i=ORD.findIndex(x=>a.startsWith(x)),j=ORD.findIndex(x=>b.startsWith(x));return (i<0?99:i)-(j<0?99:j)});
+  for(const lb of labs){h+=row(lb.replace(/\s+—.*$/,''),FE.map(e=>{const l=(e.ln||[]).find(x=>x[0]===lb);return l?l[1].map(id=>BY[id]).filter(Boolean).map(x=>`<button type="button" class="cml" data-go="${esc(x.id)}">${esc(x.n)}</button>`).join(''):''}))}
+  return `<div class="cmpm n${n}">${hd}${h}</div>`})():'';
+ return `<div class="cmpw"><h2 class="cmph">Compare factions</h2>${pick}${sel.length?`<div class="cmpg n${sel.length}">${cols}</div>${mob}`:'<p class="tempty">Pick 2 or 3 factions to see them side by side.</p>'}</div>`}
 {const N=n=>n.replace(/^The /,'');
  const cmpSet=(i,v)=>{const a=st.cmp.split(',').filter(k=>k&&k!=='_');if(v)a[i]=v;else a.splice(i,1);st.cmp=[...new Set(a.filter(Boolean))].join(',')||'_';run()};
  const close=()=>document.querySelectorAll('.cmpl').forEach(l=>{const d=l.closest('.cmpd');l.remove();if(d)d.querySelector('.cmpdb').setAttribute('aria-expanded','false')});
@@ -1295,6 +1306,15 @@ html.lorev #res .tlb{display:none!important}
 .cmpl{position:absolute;left:0;top:calc(100% + 4px);z-index:50;min-width:100%;width:max-content;max-width:300px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);overflow:hidden}.cmpl.up{top:auto;bottom:calc(100% + 4px)}
 .cmpf{margin:8px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:15px 'Source Sans 3',sans-serif}.cmpo2{overflow:auto;padding:0 0 6px;flex:1;min-height:0}.cmpd{flex:0 1 240px}.cmpi{all:unset;box-sizing:border-box;display:block;width:100%;padding:7px 14px;font:15px 'Source Sans 3',sans-serif;color:var(--ink);cursor:pointer}.cmpi[hidden]{display:none}.cmpi:hover,.cmpi:focus{background:rgba(247,146,44,.14);outline:none}.cmpi.on{color:#f7922c;font-weight:600}.cmpi.rm{color:var(--mute);border-bottom:1px solid var(--line);margin-bottom:4px}
 @media(max-width:600px){.cmpd{flex:1 1 100%}.cmpdb{width:100%}.cmpl{right:0;max-width:none}}
+.cmpm{display:none}
+@media(max-width:760px){.cmpw .cmpg{display:none!important}.cmpm{display:block;--cg:8px}
+.cmhd{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:var(--cg);padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.cmpm.n1{--n:1}.cmpm.n2{--n:2}.cmpm.n3{--n:3}
+.cmf{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.cmf img{width:44px;height:44px;object-fit:contain}.cmf b{font:600 14px/1.15 'Source Sans 3',sans-serif;color:var(--ink)}
+.cmr{padding:10px 0;border-bottom:1px solid var(--line)}.cmr h4{margin:0 0 6px;font:400 14px 'Slider TI4','Source Sans 3',sans-serif;letter-spacing:.04em;color:var(--mute);text-transform:uppercase}
+.cmrow{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:var(--cg)}.cmc{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.25}
+.cml{all:unset;cursor:pointer;display:block;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:14px/1.2 'Source Sans 3',sans-serif;overflow-wrap:anywhere}.cml:active{border-color:#f7922c}
+.cmu{display:block;color:var(--ink)}.cmz{color:var(--mute)}}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
