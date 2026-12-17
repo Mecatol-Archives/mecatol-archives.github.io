@@ -613,7 +613,7 @@ function setup(){
   $('#ff').innerHTML='<option value="">All factions</option>'+facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).map(f=>`<option value="${esc(f.fk)}">${esc(f.n.replace(/^The /,''))}</option>`).join('');
   $('#facs').innerHTML=wall(facs);$('#browse').innerHTML=browseHtml(vis);$('#libs').innerHTML=LIBHTML;drawFtabs(facs);HOMEK='';homeTF();
   $("#q").placeholder=TFM?"Search Twilight's Fall…":"Search cards or rules…";
-  $('#hbb').innerHTML=hbLabel()+'<i class="hbc">▾</i>';$('#hbb').setAttribute('aria-pressed',st.hb);$('#hbb').setAttribute('aria-haspopup','true');
+  $('#hbb').textContent=hbLabel();$('#hbb').setAttribute('aria-pressed',st.hb);$('#hbb').setAttribute('aria-haspopup','true');
   hydrate()}
 function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(groups[f.s]=groups[f.s]||[]).push(f)});
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}${FCOL[f.fk]?` style="border-left:5px solid ${FCOL[f.fk]}"`:''}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
@@ -965,11 +965,11 @@ document.addEventListener('click',ev=>{
 let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{if(!st.q&&e.target.value&&!HIST.length)push();st.nohl=false;st.only='';st.rt='';st.q=e.target.value;sync()},120)});
 
 const OBJ2=['Public objective','Secret objective'];
-const SH={Base:'Base',PoK:'PoK',TE:'TE',TF:'TF',DS:'DS',US:'US',BR:'BR',Mon:'Mon+'};
+const SH={Base:'Base',PoK:'PoK',TE:'TE',TF:'TF',DS:'DS',US:'US',BR:'BR',Mon:'Mon+',Abs:'Abs'};
 function ftSel(){return st.t==='Objective'?OBJ2.slice():st.t?[st.t]:st.ts}
 function fsSel(){return st.s?[st.s]:st.ss}
 const LRRX=e=>e.tl==='Rule'&&e.id!=='rf:neutral'&&e.id!=='rf:expedition';let TFM=false;const TFA=new Set(['System','Objective','Exploration','Relic']);const TFL=new Set(['Reference','Codex','Outdated']);const TFX=new Set(['re:mawofworlds','re:prophetstears','re:quantumcore','ob:baf','ob:dp','ob:dtd','ob:sb','pt:thundersedge']);const tfOut=e=>TFX.has(e.id);
-function srcsVis(){return SRC.filter(s=>st.hb||!HBS.includes(s))}
+function srcsVis(){return SRC.filter(s=>!HBS.includes(s)||(st.hb&&HBON&&HBON.has(s)))}
 function DEFS(){return srcsVis().filter(s=>s!=='TF')}
 function effSrc(){if(st.s)return [st.s];if(TFM&&!st.only&&st.sub!=='Idx'){if((TFA.has(st.t)||TFL.has(st.t))&&!st.q)return DEFS();if(!st.f)return ['TF']}if(st.ss.length)return st.ss;if(st.f||st.tfb||st.only)return null;const d=DEFS();if(ftSel().includes('TF ability'))d.push('TF');return d}
 function ftLabel(){const a=ftSel();if(!a.length)return 'All types';if(st.t==='Objective')return 'Objectives';return a.length===1?PL(a[0]):a.length===2?a.map(PL).join(' + '):a.length+' types'}
@@ -988,8 +988,9 @@ let SHEET='';
 function sheetCounts(){const hbok=e=>st.hb||!e.hb,c={};
   if(SHEET==='fs'){const ts=ftSel();ALL.forEach(e=>{if(hbok(e)&&(!ts.length||ts.includes(tkey(e))))c[e.s]=(c[e.s]||0)+(e.t==='Action card'&&cps(e)>1?cps(e):1)})}
   else{const es=effSrc();ALL.forEach(e=>{if(hbok(e)&&(!es||es.includes(e.s)||(e.t==='TF ability'&&!fsSel().length))){const k=tkey(e);c[k]=(c[k]||0)+1}})}return c}
-function drawSheet(){const d=$('#sheet');const c=sheetCounts();let rows,on,title,note;
-  if(SHEET==='fs'){const sel=fsSel();on=sel.length?sel:DEFS();title='Expansions';note='';
+function drawSheet(){const d=$('#sheet');let c=SHEET==='hbb'?FULL.reduce((o,e)=>{if(e.hb&&e.t!=='Faction')o[e.s]=(o[e.s]||0)+1;return o},{}):sheetCounts();let rows,on,title,note;
+  if(SHEET==='hbb'){on=st.hb?[...HBON]:[];title='Homebrew';note='';rows=HBS.map(x=>[x,`<span class="sbg">${esc(SH[x]||x)}</span>`,HBN[x],''])}
+  else if(SHEET==='fs'){const sel=fsSel();on=sel.length?sel:DEFS();title='Expansions';note='';
     rows=srcsVis().filter(x=>x!=='TF').map(x=>[x,`<span class="sbg">${esc(SH[x])}</span>`,SRCN[x].replace(' (homebrew)',''),HBS.includes(x)?'homebrew':''])}
   else{on=ftSel();title='Card types';note=on.length?'':'Nothing switched on shows every type.';rows=FTYPES().map(x=>[x,`<span class="sic">${tvis(x)}</span>`,PL(x),''])}
   d.querySelector('#sht').textContent=title;d.querySelector('.shn').textContent=note;d.querySelector('.shn').hidden=!note;
@@ -1003,10 +1004,11 @@ function closeSheet(){if(!SHEET)return;const m=SHEET;SHEET='';$('#sheet').hidden
   d.innerHTML='<div class="shb"></div><div class="shw" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="grab"></div><div class="shh"><b id="sht"></b><button type="button" class="shr">Reset</button></div><p class="shn"></p><div class="shl"></div><button type="button" class="sha"></button></div>';
   document.body.appendChild(d);
   d.addEventListener('click',e=>{if(e.target.classList.contains('shb')){closeSheet();return}
-    if(e.target.closest('.shr')){SHEET==='fs'?setFs([]):setFt([]);return}
+    if(e.target.closest('.shr')){SHEET==='hbb'?hbSet(false,HBON):SHEET==='fs'?setFs([]):setFt([]);return}
     if(e.target.closest('.sha')){closeSheet();if($('#home').hidden)window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)});return}
     const b=e.target.closest('.srow');if(!b)return;const k=b.dataset.k;
-    if(SHEET==='fs'){const cur=fsSel().length?fsSel():DEFS();setFs(cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k))}
+    if(SHEET==='hbb'){const n=st.hb?new Set(HBON):new Set();n.has(k)?n.delete(k):n.add(k);if(n.size)hbSet(true,n);else hbSet(false,HBON)}
+    else if(SHEET==='fs'){const cur=fsSel().length?fsSel():DEFS();setFs(cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k))}
     else{const cur=ftSel();setFt(cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k))}
     const f=d.querySelector(`.srow[data-k="${CSS.escape(k)}"]`);if(f)f.focus({preventScroll:true})});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&SHEET)closeSheet()})})();
@@ -1017,19 +1019,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true});
 $('#back').addEventListener('click',()=>{if(HSYNC>0&&HIST.length)history.back();else back()});
 const HBN={DS:'Discordant Stars',US:'Uncharted Space',BR:'Blue Reverie',Mon:'Monuments+',Abs:"Absol's Mod"};
 function applyHB(){ALL=FULL.filter(e=>!e.hb||(st.hb&&HBON.has(e.s)));HOMEK='';if(typeof loreData==='function')loreData.c=null}
-function hbLabel(){if(!st.hb)return 'Enable homebrew';const a=HBS.filter(x=>HBON.has(x));return a.length===HBS.length?'Homebrew on':a.length===1?HBN[a[0]]:`Homebrew: ${a.length} of ${HBS.length}`}
+function hbLabel(){return 'Homebrew'}
 function hbSet(on,sets){st.hb=on&&sets.size>0;if(sets.size)HBON=sets;try{localStorage.setItem('mecatol-hbsets',JSON.stringify([...HBON]))}catch(e){}applyHB();
- if(!st.hb||!HBON.has(st.s)){if(HBS.includes(st.s)&&!(st.hb&&HBON.has(st.s)))st.s=''}st.ss=st.ss.filter(x=>!HBS.includes(x)||(st.hb&&HBON.has(x)));const f=FULL.find(e=>e.fk===st.f);if(f&&f.hb&&!ALL.includes(f))st.f='';setup();sync();hbDraw()}
-function hbDraw(){const l=document.querySelector('.hbl');if(!l)return;l.querySelectorAll('[data-hs]').forEach(b=>b.setAttribute('aria-pressed',String(st.hb&&HBON.has(b.dataset.hs))));l.querySelector('[data-ha=all]').setAttribute('aria-pressed',String(st.hb&&HBON.size===HBS.length));l.querySelector('[data-ha=off]').setAttribute('aria-pressed',String(!st.hb))}
-function hbClose(){const l=document.querySelector('.hbl');if(l){l.remove();$('#hbb').setAttribute('aria-expanded','false')}}
-$('#hbb').addEventListener('click',ev=>{ev.stopPropagation();if(document.querySelector('.hbl')){hbClose();return}
- const r=$('#hbb').getBoundingClientRect(),c=FULL.reduce((o,e)=>{if(e.hb&&e.t!=='Faction')o[e.s]=(o[e.s]||0)+1;return o},{});
- document.body.insertAdjacentHTML('beforeend',`<div class="hbl" role="dialog" aria-label="Homebrew" style="top:${r.bottom+scrollY+6}px;left:${Math.max(8,r.right+scrollX-Math.min(300,innerWidth-16))}px;width:${Math.min(300,innerWidth-16)}px"><div class="hbq"><button type="button" class="hbp" data-ha="off">Off</button><button type="button" class="hbp" data-ha="all">All</button></div><div class="hbs">${HBS.map(x=>`<button type="button" class="hbp" data-hs="${x}"><span>${HBN[x]}</span><small>${c[x]||0}</small></button>`).join('')}</div></div>`);
- $('#hbb').setAttribute('aria-expanded','true');hbDraw()});
-document.addEventListener('click',ev=>{const l=document.querySelector('.hbl');if(!l)return;const b=ev.target.closest('.hbl [data-hs],.hbl [data-ha]');
- if(b){if(b.dataset.ha==='off')hbSet(false,HBON);else if(b.dataset.ha==='all')hbSet(true,new Set(HBS));else{const x=b.dataset.hs;let n=st.hb?new Set(HBON):new Set();n.has(x)?n.delete(x):n.add(x);if(n.size)hbSet(true,n);else hbSet(false,HBON)}return}
- if(!ev.target.closest('.hbl'))hbClose()});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.querySelector('.hbl')){hbClose();$('#hbb').focus()}});
+ if(!st.hb||!HBON.has(st.s)){if(HBS.includes(st.s)&&!(st.hb&&HBON.has(st.s)))st.s=''}st.ss=st.ss.filter(x=>!HBS.includes(x)||(st.hb&&HBON.has(x)));const f=FULL.find(e=>e.fk===st.f);if(f&&f.hb&&!ALL.includes(f))st.f='';setup();sync();if(SHEET==='hbb')drawSheet()}
+$('#hbb').addEventListener('click',()=>openSheet('hbb'));
 
 (()=>{const K='mecatol-layout',inMF=new URLSearchParams(location.search).has('mf'),inDF=new URLSearchParams(location.search).has('df');const isPhone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820;
 const get=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}},set=v=>{try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}};
@@ -1336,13 +1329,7 @@ html.lorev #res .tlb{display:none!important}
 .cmu{display:block;color:var(--ink)}.cmz{color:var(--mute)}}
 @media(max-width:760px){.cmn{display:block;font:italic 14px/1.25 'Source Sans 3',sans-serif;color:var(--mute);margin:0 0 2px}}
 @media(max-width:760px){.cmn~.cml{font-size:13px;padding:4px 6px}}
-.hbl{position:absolute;z-index:60;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);padding:10px}
-.hbq{display:flex;gap:6px;margin-bottom:8px}.hbs{display:flex;flex-direction:column;gap:6px}
-.hbp{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font:600 15px 'Source Sans 3',sans-serif;color:var(--ink);flex:1;text-align:center}
-.hbq .hbp{justify-content:center}.hbp small{font-weight:400;color:var(--mute);font-size:13px}
-.hbp:hover{border-color:#f7922c}.hbp:focus-visible{outline:2px solid #f7922c;outline-offset:2px}
-.hbp[aria-pressed=true]{background:var(--fire);border-color:#f7922c;color:#1a0d05}.hbp[aria-pressed=true] small{color:#1a0d05;opacity:.75}
-#hbb .hbc{font-style:normal;font-size:12px;margin-left:8px;opacity:.75}
+#hbb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23aab2d6' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}.row #hbb[aria-pressed=true]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231a0d05' stroke-width='2' fill='none'/%3E%3C/svg%3E"),var(--fire);background-repeat:no-repeat;background-position:right 12px center,0 0}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
