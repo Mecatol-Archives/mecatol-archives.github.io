@@ -716,7 +716,11 @@ function cmpHtml(){const N=n=>n.replace(/^The /,'');const fs=visFacs().slice().s
   h+=row('Starting fleet',FE.map(e=>(e.sf||[]).map(([u,c])=>`<span class="cmu">${c}× ${esc(u)}</span>`).join('')));
   const labs=[];FE.forEach(e=>(e.ln||[]).forEach(l=>{if(!labs.includes(l[0]))labs.push(l[0])}));
   const ORD=['Faction abilities','Promissory note','Home system','Leaders','Faction units','Starting technologies','Faction technologies','Breakthrough'];labs.sort((a,b)=>{const i=ORD.findIndex(x=>a.startsWith(x)),j=ORD.findIndex(x=>b.startsWith(x));return (i<0?99:i)-(j<0?99:j)});
-  for(const lb of labs){h+=row(lb.replace(/\s+—.*$/,''),FE.map(e=>{const l=(e.ln||[]).find(x=>x[0]===lb);return l?l[1].map(id=>BY[id]).filter(Boolean).map(x=>`<button type="button" class="cml" data-go="${esc(x.id)}">${esc(x.n)}</button>`).join(''):''}))}
+  const KEY=l=>/^Starting tech/i.test(l)?'Starting technologies':l.replace(/\s+—.*$/,'');const keys=[];labs.forEach(l=>{const k=KEY(l);if(!keys.includes(k))keys.push(k)});keys.sort((a,b)=>{const i=ORD.indexOf(a),j=ORD.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
+  const btn=x=>`<button type="button" class="cml" data-go="${esc(x.id)}">${esc(x.n)}</button>`;
+  for(const k of keys){h+=row(k,FE.map(e=>{const ls=(e.ln||[]).filter(x=>KEY(x[0])===k);let o='';
+   if(k==='Starting technologies'&&e.stn&&!ls.length)o+=`<span class="cmn">${esc(e.stn[0])}</span>`;
+   ls.forEach(l=>{const m=l[0].match(/—\s*(.+)$/);if(m)o+=`<span class="cmn">${esc(m[1].replace(/^./,c=>c.toUpperCase()))} of:</span>`;o+=l[1].map(id=>BY[id]).filter(Boolean).map(btn).join('')});return o}))}
   return `<div class="cmpm n${n}">${hd}${h}</div>`})():'';
  return `<div class="cmpw"><h2 class="cmph">Compare factions</h2>${pick}${sel.length?`<div class="cmpg n${sel.length}">${cols}</div>${mob}`:'<p class="tempty">Pick 2 or 3 factions to see them side by side.</p>'}</div>`}
 {const N=n=>n.replace(/^The /,'');
@@ -1313,8 +1317,10 @@ html.lorev #res .tlb{display:none!important}
 .cmf{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.cmf img{width:44px;height:44px;object-fit:contain}.cmf b{font:600 14px/1.15 'Source Sans 3',sans-serif;color:var(--ink)}
 .cmr{padding:10px 0;border-bottom:1px solid var(--line)}.cmr h4{margin:0 0 6px;font:400 14px 'Slider TI4','Source Sans 3',sans-serif;letter-spacing:.04em;color:var(--mute);text-transform:uppercase}
 .cmrow{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:var(--cg)}.cmc{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.25}
-.cml{all:unset;cursor:pointer;display:block;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:14px/1.2 'Source Sans 3',sans-serif;overflow-wrap:anywhere}.cml:active{border-color:#f7922c}
+.cml{all:unset;cursor:pointer;display:block;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:14px/1.2 'Source Sans 3',sans-serif;overflow-wrap:break-word;hyphens:auto}.cml:active{border-color:#f7922c}
 .cmu{display:block;color:var(--ink)}.cmz{color:var(--mute)}}
+@media(max-width:760px){.cmn{display:block;font:italic 14px/1.25 'Source Sans 3',sans-serif;color:var(--mute);margin:0 0 2px}}
+@media(max-width:760px){.cmn~.cml{font-size:13px;padding:4px 6px}}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
