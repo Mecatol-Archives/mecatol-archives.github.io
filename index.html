@@ -409,7 +409,7 @@ const SRC=['Base','PoK','TE','TF','DS','US','BR','Mon','Abs'];const HBS=['DS','U
 const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twilight's Fall",DS:'Discordant Stars (homebrew)',US:'Uncharted Space (homebrew)',BR:'Blue Reverie (homebrew)',Mon:'Monuments+ (homebrew)',Abs:"Absol's Mod (homebrew)"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let FCOL={},ALL=[],FN={},BY={},shown=60,list=[];
+let FCOL={},ALL=[],FN={},BY={},shown=60,list=[],FULL=[];let HBON=null;
 const st={q:'',t:'',s:'',f:'',hb:false,nohl:false,only:'',xs:'',sx:[],ss:[],ts:[],tfb:false,sub:'',rt:'',lm:false,us:'',tfc:'',cmp:''};const STOPW=new Set(['of','the','a','an','and','or','to','in','on','at','for','by','is','it','as','be','with','from','into','your','you','that','this','each','any','all','can','may','not','its','up']);function hl(t){return []}
 try{localStorage.removeItem('ti4s')}catch(e){}
 const BC={};
@@ -613,7 +613,7 @@ function setup(){
   $('#ff').innerHTML='<option value="">All factions</option>'+facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).map(f=>`<option value="${esc(f.fk)}">${esc(f.n.replace(/^The /,''))}</option>`).join('');
   $('#facs').innerHTML=wall(facs);$('#browse').innerHTML=browseHtml(vis);$('#libs').innerHTML=LIBHTML;drawFtabs(facs);HOMEK='';homeTF();
   $("#q").placeholder=TFM?"Search Twilight's Fall…":"Search cards or rules…";
-  $('#hbb').textContent=st.hb?'Homebrew on':'Enable homebrew';$('#hbb').setAttribute('aria-pressed',st.hb);
+  $('#hbb').innerHTML=hbLabel()+'<i class="hbc">▾</i>';$('#hbb').setAttribute('aria-pressed',st.hb);$('#hbb').setAttribute('aria-haspopup','true');
   hydrate()}
 function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(groups[f.s]=groups[f.s]||[]).push(f)});
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}${FCOL[f.fk]?` style="border-left:5px solid ${FCOL[f.fk]}"`:''}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
@@ -1015,7 +1015,21 @@ function fsOpen(){}function ftOpen(){}
 $('#ff').addEventListener('change',e=>{st.only='';st.xs='';st.f=e.target.value;sync()});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true});
 $('#back').addEventListener('click',()=>{if(HSYNC>0&&HIST.length)history.back();else back()});
-$('#hbb').addEventListener('click',()=>{st.hb=!st.hb;if(!st.hb){if(HBS.includes(st.s))st.s='';const f=ALL.find(e=>e.fk===st.f);if(f&&f.hb)st.f=''}setup();sync()});
+const HBN={DS:'Discordant Stars',US:'Uncharted Space',BR:'Blue Reverie',Mon:'Monuments+',Abs:"Absol's Mod"};
+function applyHB(){ALL=FULL.filter(e=>!e.hb||(st.hb&&HBON.has(e.s)));HOMEK='';if(typeof loreData==='function')loreData.c=null}
+function hbLabel(){if(!st.hb)return 'Enable homebrew';const a=HBS.filter(x=>HBON.has(x));return a.length===HBS.length?'Homebrew on':a.length===1?HBN[a[0]]:`Homebrew: ${a.length} of ${HBS.length}`}
+function hbSet(on,sets){st.hb=on&&sets.size>0;if(sets.size)HBON=sets;try{localStorage.setItem('mecatol-hbsets',JSON.stringify([...HBON]))}catch(e){}applyHB();
+ if(!st.hb||!HBON.has(st.s)){if(HBS.includes(st.s)&&!(st.hb&&HBON.has(st.s)))st.s=''}st.ss=st.ss.filter(x=>!HBS.includes(x)||(st.hb&&HBON.has(x)));const f=FULL.find(e=>e.fk===st.f);if(f&&f.hb&&!ALL.includes(f))st.f='';setup();sync();hbDraw()}
+function hbDraw(){const l=document.querySelector('.hbl');if(!l)return;l.querySelectorAll('[data-hs]').forEach(b=>b.setAttribute('aria-pressed',String(st.hb&&HBON.has(b.dataset.hs))));l.querySelector('[data-ha=all]').setAttribute('aria-pressed',String(st.hb&&HBON.size===HBS.length));l.querySelector('[data-ha=off]').setAttribute('aria-pressed',String(!st.hb))}
+function hbClose(){const l=document.querySelector('.hbl');if(l){l.remove();$('#hbb').setAttribute('aria-expanded','false')}}
+$('#hbb').addEventListener('click',ev=>{ev.stopPropagation();if(document.querySelector('.hbl')){hbClose();return}
+ const r=$('#hbb').getBoundingClientRect(),c=FULL.reduce((o,e)=>{if(e.hb&&e.t!=='Faction')o[e.s]=(o[e.s]||0)+1;return o},{});
+ document.body.insertAdjacentHTML('beforeend',`<div class="hbl" role="dialog" aria-label="Homebrew" style="top:${r.bottom+scrollY+6}px;left:${Math.max(8,r.right+scrollX-Math.min(300,innerWidth-16))}px;width:${Math.min(300,innerWidth-16)}px"><div class="hbq"><button type="button" class="hbp" data-ha="off">Off</button><button type="button" class="hbp" data-ha="all">All</button></div><div class="hbs">${HBS.map(x=>`<button type="button" class="hbp" data-hs="${x}"><span>${HBN[x]}</span><small>${c[x]||0}</small></button>`).join('')}</div></div>`);
+ $('#hbb').setAttribute('aria-expanded','true');hbDraw()});
+document.addEventListener('click',ev=>{const l=document.querySelector('.hbl');if(!l)return;const b=ev.target.closest('.hbl [data-hs],.hbl [data-ha]');
+ if(b){if(b.dataset.ha==='off')hbSet(false,HBON);else if(b.dataset.ha==='all')hbSet(true,new Set(HBS));else{const x=b.dataset.hs;let n=st.hb?new Set(HBON):new Set();n.has(x)?n.delete(x):n.add(x);if(n.size)hbSet(true,n);else hbSet(false,HBON)}return}
+ if(!ev.target.closest('.hbl'))hbClose()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.querySelector('.hbl')){hbClose();$('#hbb').focus()}});
 
 (()=>{const K='mecatol-layout',inMF=new URLSearchParams(location.search).has('mf'),inDF=new URLSearchParams(location.search).has('df');const isPhone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820;
 const get=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}},set=v=>{try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}};
@@ -1108,6 +1122,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
     e._fl=[e.fl,e.fs&&e.fs.fl,...(e.pl||[]).map(p=>p.fl)].filter(Boolean).join('\n');e._flc=SQN(e._fl);
     {const A=[e.n,e.t,e.u,e.x,e.no,e.fs?e.fs.n+' '+(e.fs.x||''):'',e.f?FN[e.f]:'',e._lbl.replace(/\|/g,' '),e.cx||'',e.cx?'codex':'',...(e.pl||[]).map(p=>[p.n,p.tr,p.sk,p.lg,p.lg?'legendary':''].join(' '))].join(' \n ').replace(/\*/g,'');e._alls=SQN(A);e._all=SQN(A+' \n '+e.s+' \n '+(SRCN[e.s]||''))}
     e._o=(e.t==='Faction'?-1e8:0)+(e.hb?1e7:0)+Math.max(0,SRC.indexOf(e.s))*1e6+TYPES.indexOf(e.t)*1e4+i});
+  FULL=ALL;try{const v=JSON.parse(localStorage.getItem('mecatol-hbsets')||'null');if(Array.isArray(v))HBON=new Set(v.filter(x=>HBS.includes(x)))}catch(e){}if(!HBON||!HBON.size)HBON=new Set(HBS);applyHB();
   setup();
   $('#load').remove();hydrate();
   const h=location.hash.slice(1);if(h&&FN[h]){st.q=st.t=st.s='';st.f=h}
@@ -1321,6 +1336,13 @@ html.lorev #res .tlb{display:none!important}
 .cmu{display:block;color:var(--ink)}.cmz{color:var(--mute)}}
 @media(max-width:760px){.cmn{display:block;font:italic 14px/1.25 'Source Sans 3',sans-serif;color:var(--mute);margin:0 0 2px}}
 @media(max-width:760px){.cmn~.cml{font-size:13px;padding:4px 6px}}
+.hbl{position:absolute;z-index:60;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);padding:10px}
+.hbq{display:flex;gap:6px;margin-bottom:8px}.hbs{display:flex;flex-direction:column;gap:6px}
+.hbp{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font:600 15px 'Source Sans 3',sans-serif;color:var(--ink);flex:1;text-align:center}
+.hbq .hbp{justify-content:center}.hbp small{font-weight:400;color:var(--mute);font-size:13px}
+.hbp:hover{border-color:#f7922c}.hbp:focus-visible{outline:2px solid #f7922c;outline-offset:2px}
+.hbp[aria-pressed=true]{background:var(--fire);border-color:#f7922c;color:#1a0d05}.hbp[aria-pressed=true] small{color:#1a0d05;opacity:.75}
+#hbb .hbc{font-style:normal;font-size:12px;margin-left:8px;opacity:.75}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
