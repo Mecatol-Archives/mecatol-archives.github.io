@@ -991,13 +991,14 @@ let SHEET='';
 function sheetCounts(){const hbok=e=>st.hb||!e.hb,c={};
   if(SHEET==='fs'){const ts=ftSel();ALL.forEach(e=>{if(hbok(e)&&(!ts.length||ts.includes(tkey(e))))c[e.s]=(c[e.s]||0)+(e.t==='Action card'&&cps(e)>1?cps(e):1)})}
   else{const es=effSrc();ALL.forEach(e=>{if(hbok(e)&&(!es||es.includes(e.s)||(e.t==='TF ability'&&!fsSel().length))){const k=tkey(e);c[k]=(c[k]||0)+1}})}return c}
+function hbWhat(x){const c={};FULL.forEach(e=>{if(e.hb&&e.s===x)c[e.t]=(c[e.t]||0)+1});return 'Adds: '+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([t,n])=>n+' '+(n>1?PL(t).toLowerCase():t.toLowerCase())).join(', ')}
 function drawSheet(){const d=$('#sheet');let c=SHEET==='hbb'?FULL.reduce((o,e)=>{if(e.hb&&e.t!=='Faction')o[e.s]=(o[e.s]||0)+1;return o},{}):sheetCounts();let rows,on,title,note;
-  if(SHEET==='hbb'){on=st.hb?[...HBON]:[];title='Homebrew';note='';rows=HBS.map(x=>[x,`<span class="sbg">${esc(SH[x]||x)}</span>`,HBN[x],''])}
+  if(SHEET==='hbb'){on=st.hb?[...HBON]:[];title='Homebrew';note='';rows=HBS.map(x=>[x,`<span class="sbg">${esc(SH[x]||x)}</span>`,HBN[x],'',hbWhat(x)])}
   else if(SHEET==='fs'){const sel=fsSel();on=sel.length?sel:DEFS();title='Expansions';note='';
     rows=srcsVis().filter(x=>x!=='TF').map(x=>[x,`<span class="sbg">${esc(SH[x])}</span>`,SRCN[x].replace(' (homebrew)',''),HBS.includes(x)?'homebrew':''])}
   else{on=ftSel();title='Card types';note=on.length?'':'Nothing switched on shows every type.';rows=FTYPES().map(x=>[x,`<span class="sic">${tvis(x)}</span>`,PL(x),''])}
   d.querySelector('#sht').textContent=title;d.querySelector('.shn').textContent=note;d.querySelector('.shn').hidden=!note;
-  d.querySelector('.shl').innerHTML=rows.map(([k,ic,n,sub])=>`<button type="button" class="srow" role="switch" data-k="${esc(k)}" aria-checked="${on.includes(k)}">${ic}<span class="t">${esc(n)}${sub?`<small>${sub}</small>`:''}</span><span class="n">${c[k]||0}</span><span class="tg" aria-hidden="true"></span></button>`).join('');
+  d.querySelector('.shl').innerHTML=rows.map(([k,ic,n,sub,tip])=>`<button type="button" class="srow" role="switch" data-k="${esc(k)}" aria-checked="${on.includes(k)}"${tip?` title="${esc(tip)}"`:''}>${ic}<span class="t">${esc(n)}${sub?`<small>${sub}</small>`:''}</span><span class="n">${c[k]||0}</span><span class="tg" aria-hidden="true"></span></button>`).join('');
   d.querySelectorAll('.shl img[data-b]').forEach(im=>load(im));
   const n=list.length,browsing=!st.q&&!st.t&&!st.ts.length&&!st.f&&!st.only&&!st.tfb;
   d.querySelector('.sha').textContent=browsing?'Done':`Show ${n} result${n===1?'':'s'}`}
@@ -1020,7 +1021,7 @@ function fsOpen(){}function ftOpen(){}
 $('#ff').addEventListener('change',e=>{st.only='';st.xs='';st.f=e.target.value;sync()});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true});
 $('#back').addEventListener('click',()=>{if(HSYNC>0&&HIST.length)history.back();else back()});
-const HBN={DS:'Discordant Stars',US:'Uncharted Space',BR:'Blue Reverie factions',BRx:'Blue Reverie other content',Mon:'Monuments+',Abs:"Absol's Mod"};
+const HBN={DS:'Discordant Stars',US:'Uncharted Space',BR:'Blue Reverie factions',BRx:'Blue Reverie',Mon:'Monuments+',Abs:"Absol's Mod"};
 function applyHB(){ALL=FULL.filter(e=>!e.hb||(st.hb&&HBON.has(e.s)));HOMEK='';if(typeof loreData==='function')loreData.c=null}
 function hbLabel(){return 'Homebrew'}
 function hbSet(on,sets){st.hb=on&&sets.size>0;if(sets.size)HBON=sets;try{localStorage.setItem('mecatol-hbsets',JSON.stringify([...HBON]))}catch(e){}applyHB();
