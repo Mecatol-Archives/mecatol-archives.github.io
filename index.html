@@ -1362,6 +1362,11 @@ html.lorev #res .tlb{display:none!important}
 .hbi-c{display:flex;flex-wrap:wrap;gap:6px}.hbi-c span{font-size:13px;color:#a2a9c6;padding:2px 8px;border:1px solid #28304f;border-radius:999px}
 #hbinfo .sbg{flex:none;min-width:44px;height:28px;padding:0 6px;border-radius:8px;display:grid;place-items:center;font:700 13px 'Source Sans 3',sans-serif;background:#1d2546;border:1px solid #333f6b;color:#c9cfe8;box-sizing:border-box}
 .hbi-x{all:unset;box-sizing:border-box;display:flex;width:100%;margin-top:12px;min-height:48px;border-radius:12px;background:linear-gradient(180deg,#ffb54a,#f7922c);color:#1a1206;font-weight:700;font-size:17px;align-items:center;justify-content:center;cursor:pointer}
+.hbw{gap:0!important}.hbw #hbb{border-top-right-radius:0!important;border-bottom-right-radius:0!important;border-right:0!important}
+#hbi{border-radius:0 10px 10px 0!important;width:42px!important;border-left:1px solid #333f6b!important}
+.hbw:has(#hbb[aria-pressed=true]) #hbi{background:linear-gradient(180deg,#ffd75e,#f7922c 55%,#d9441c);border-color:#f7922c!important;border-left-color:rgba(26,13,5,.3)!important;color:#1a0d05}
+.hbw:has(#hbb[aria-pressed=true]) #hbi:hover{color:#1a0d05;filter:brightness(1.06)}
+.hbw:hover #hbb:not([aria-pressed=true]),.hbw:hover #hbi{border-color:#4a5890}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
