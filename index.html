@@ -1032,7 +1032,8 @@ $('#hbb').addEventListener('click',()=>openSheet('hbb'));const HBD={"DS": "34 fa
 function hbInfo(){const ex=document.getElementById('hbinfo');if(ex){ex.remove();return}
  const sum=x=>{const c={};FULL.forEach(e=>{if(e.hb&&e.s===x)c[e.t]=(c[e.t]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([t,n])=>`<span>${n} ${esc((n>1?PL(t):t).toLowerCase())}</span>`).join('')};
  const d=document.createElement('div');d.id='hbinfo';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','About homebrew');
- d.innerHTML=`<div class="hbi-b"></div><div class="hbi-w"><div class="hbi-h"><h3>What is homebrew?</h3></div><p class="hbi-l">Fan-made expansions for Twilight Imperium. They are not official, so they are hidden until you switch them on with the Homebrew button. Turn on only the sets your group plays with.</p><div class="hbi-s">${HBS.map(x=>`<div class="hbi-r"><div class="hbi-t"><span class="sbg">${esc(SH[x]||x)}</span><b>${esc(HBN[x])}</b></div><p>${esc(HBD[x]||'')}</p><div class="hbi-c">${sum(x)}</div></div>`).join('')}</div><button type="button" class="hbi-x">Got it</button></div>`;
+ d.innerHTML=`<div class="hbi-b"></div><div class="hbi-w"><div class="hbi-h"><h3>What is homebrew?</h3></div><p class="hbi-l">Fan-made expansions for Twilight Imperium. They are not official, so they are hidden until you switch them on. Tap a set below, or use the Homebrew button, to turn on only the sets your group plays with.</p><div class="hbi-s">${HBS.map(x=>`<div class="hbi-r"><button type="button" class="hbi-t" role="switch" data-hbs="${x}" aria-checked="${st.hb&&HBON.has(x)}"><span class="sbg">${esc(SH[x]||x)}</span><b>${esc(HBN[x])}</b><span class="hbi-tg" aria-hidden="true"></span></button><p>${esc(HBD[x]||'')}</p><div class="hbi-c">${sum(x)}</div></div>`).join('')}</div><button type="button" class="hbi-x">Got it</button></div>`;
+ d.addEventListener('click',e=>{const t=e.target.closest('[data-hbs]');if(!t)return;const k=t.dataset.hbs;const n=st.hb?new Set(HBON):new Set();n.has(k)?n.delete(k):n.add(k);if(n.size)hbSet(true,n);else hbSet(false,HBON);d.querySelectorAll('[data-hbs]').forEach(b=>b.setAttribute('aria-checked',String(st.hb&&HBON.has(b.dataset.hbs))))});
  document.body.appendChild(d);const cl=()=>{d.remove();$('#hbi').focus()};d.querySelector('.hbi-b').onclick=cl;d.querySelector('.hbi-x').onclick=cl;d.addEventListener('keydown',e=>{if(e.key==='Escape')cl()});d.querySelector('.hbi-x').focus({preventScroll:true});d.querySelector('.hbi-w').scrollTop=0}
 $('#hbi').addEventListener('click',hbInfo);
 
@@ -1367,6 +1368,11 @@ html.lorev #res .tlb{display:none!important}
 .hbw:has(#hbb[aria-pressed=true]) #hbi{background:linear-gradient(180deg,#ffd75e,#f7922c 55%,#d9441c);border-color:#f7922c!important;border-left-color:rgba(26,13,5,.3)!important;color:#1a0d05}
 .hbw:has(#hbb[aria-pressed=true]) #hbi:hover{color:#1a0d05;filter:brightness(1.06)}
 .hbw:hover #hbb:not([aria-pressed=true]),.hbw:hover #hbi{border-color:#4a5890}
+.hbi-t{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;cursor:pointer;border-radius:10px}.hbi-t b{flex:1}.hbi-t:focus-visible{outline:2px solid #f7922c;outline-offset:3px}
+.hbi-tg{flex:none;width:46px;height:28px;border-radius:99px;background:#2a3356;position:relative}.hbi-tg:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#8a93b8;transition:left .15s}
+.hbi-t[aria-checked=true] .hbi-tg{background:#f7922c}.hbi-t[aria-checked=true] .hbi-tg:after{left:21px;background:#fff}
+.hbi-t[aria-checked=true] .sbg{background:rgba(247,146,44,.18)!important;border-color:#f7922c!important;color:#f7c66a!important}
+@media(prefers-reduced-motion:reduce){.hbi-tg:after{transition:none}}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
