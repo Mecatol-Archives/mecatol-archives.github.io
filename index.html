@@ -991,6 +991,8 @@ let SHEET='';
 function sheetCounts(){const hbok=e=>st.hb||!e.hb,c={};
   if(SHEET==='fs'){const ts=ftSel();ALL.forEach(e=>{if(hbok(e)&&(!ts.length||ts.includes(tkey(e))))c[e.s]=(c[e.s]||0)+(e.t==='Action card'&&cps(e)>1?cps(e):1)})}
   else{const es=effSrc();ALL.forEach(e=>{if(hbok(e)&&(!es||es.includes(e.s)||(e.t==='TF ability'&&!fsSel().length))){const k=tkey(e);c[k]=(c[k]||0)+1}})}return c}
+function hbTip(x){const c={};FULL.forEach(e=>{if(e.hb&&e.s===x)c[e.t]=(c[e.t]||0)+1});const r=Object.entries(c).sort((a,b)=>b[1]-a[1]);const tot=r.reduce((a,b)=>a+b[1],0);
+ return `<div class="hbt-h"><span class="sbg">${esc(SH[x]||x)}</span><b>${esc(HBN[x])}</b><small>${tot} cards</small></div><div class="hbt-g">${r.map(([t,n])=>`<div class="hbt-r"><span class="hbt-i">${tvis(t)}</span><span class="hbt-n">${n}</span><span class="hbt-t">${esc(n>1?PL(t):t)}</span></div>`).join('')}</div>`}
 function hbWhat(x){const c={};FULL.forEach(e=>{if(e.hb&&e.s===x)c[e.t]=(c[e.t]||0)+1});return 'Adds: '+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([t,n])=>n+' '+(n>1?PL(t).toLowerCase():t.toLowerCase())).join(', ')}
 function drawSheet(){const d=$('#sheet');let c=SHEET==='hbb'?FULL.reduce((o,e)=>{if(e.hb&&e.t!=='Faction')o[e.s]=(o[e.s]||0)+1;return o},{}):sheetCounts();let rows,on,title,note;
   if(SHEET==='hbb'){on=st.hb?[...HBON]:[];title='Homebrew';note='';rows=HBS.map(x=>[x,`<span class="sbg">${esc(SH[x]||x)}</span>`,HBN[x],'',hbWhat(x)])}
@@ -998,7 +1000,7 @@ function drawSheet(){const d=$('#sheet');let c=SHEET==='hbb'?FULL.reduce((o,e)=>
     rows=srcsVis().filter(x=>x!=='TF').map(x=>[x,`<span class="sbg">${esc(SH[x])}</span>`,SRCN[x].replace(' (homebrew)',''),HBS.includes(x)?'homebrew':''])}
   else{on=ftSel();title='Card types';note=on.length?'':'Nothing switched on shows every type.';rows=FTYPES().map(x=>[x,`<span class="sic">${tvis(x)}</span>`,PL(x),''])}
   d.querySelector('#sht').textContent=title;d.querySelector('.shn').textContent=note;d.querySelector('.shn').hidden=!note;
-  d.querySelector('.shl').innerHTML=rows.map(([k,ic,n,sub,tip])=>`<button type="button" class="srow" role="switch" data-k="${esc(k)}" aria-checked="${on.includes(k)}"${tip?` title="${esc(tip)}"`:''}>${ic}<span class="t">${esc(n)}${sub?`<small>${sub}</small>`:''}</span><span class="n">${c[k]||0}</span><span class="tg" aria-hidden="true"></span></button>`).join('');
+  d.querySelector('.shl').innerHTML=rows.map(([k,ic,n,sub,tip])=>`<button type="button" class="srow" role="switch" data-k="${esc(k)}" aria-checked="${on.includes(k)}"${tip?` data-tip="${esc(k)}"`:''}>${ic}<span class="t">${esc(n)}${sub?`<small>${sub}</small>`:''}</span><span class="n">${c[k]||0}</span><span class="tg" aria-hidden="true"></span></button>`).join('');
   d.querySelectorAll('.shl img[data-b]').forEach(im=>load(im));
   const n=list.length,browsing=!st.q&&!st.t&&!st.ts.length&&!st.f&&!st.only&&!st.tfb;
   d.querySelector('.sha').textContent=browsing?'Done':`Show ${n} result${n===1?'':'s'}`}
@@ -1336,6 +1338,13 @@ html.lorev #res .tlb{display:none!important}
 #hbb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23aab2d6' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}.row #hbb[aria-pressed=true]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231a0d05' stroke-width='2' fill='none'/%3E%3C/svg%3E"),var(--fire);background-repeat:no-repeat;background-position:right 12px center,0 0}
 .lk .lxb{background:none;border-style:dashed;color:var(--acc);font-weight:600}
 .chv{font-size:.82em;color:var(--mute);font-weight:600;margin-left:4px}
+.hbtip{position:fixed;z-index:200;width:300px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.5);pointer-events:none;animation:hbtin .12s ease-out}
+@keyframes hbtin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.hbtip{animation:none}}
+.hbt-h{display:flex;align-items:center;gap:10px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}.hbt-h b{font:600 16px 'Source Sans 3',sans-serif;color:var(--ink);flex:1}.hbt-h small{color:var(--mute);font-size:13px}
+.hbt-g{display:grid;gap:6px}.hbt-r{display:grid;grid-template-columns:28px 34px 1fr;align-items:center;gap:8px;font:15px 'Source Sans 3',sans-serif;color:var(--ink)}
+.hbt-i{display:flex;justify-content:center;align-items:center;height:26px}.hbt-i img,.hbt-i svg{max-width:26px;max-height:26px;object-fit:contain}.hbt-n{text-align:right;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+.hbtip .sbg{flex:none;min-width:40px;height:26px;padding:0 6px;border-radius:7px;display:grid;place-items:center;font:700 12px 'Source Sans 3',sans-serif;background:rgba(247,146,44,.18);border:1px solid #f7922c;color:#f7c66a;box-sizing:border-box}
+.hbt-i .tq4{display:grid;grid-template-columns:1fr 1fr;gap:1px;width:24px;height:24px}.hbt-i .tq4 img{width:11px;height:11px}.hbt-i .tsv svg{width:20px;height:20px}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
@@ -1343,5 +1352,11 @@ B.onclick=()=>{x=!x;try{localStorage.setItem('mecatol-fx',x?'1':'0')}catch(e){}u
 
 <script>(()=>{let q=0;const al=()=>{q=0;document.querySelectorAll('.tnm2').forEach(b=>{const r=b.closest('.trw'),tn=b.closest('.tn');b.classList.remove('abs');b.style.top=b.style.left='';if(!r||!tn)return;const p=r.querySelectorAll('.tp .tpi')[1],x=r.querySelector('.tx');if(!p||!x)return;const rr=r.getBoundingClientRect(),pr=p.getBoundingClientRect(),xr=x.getBoundingClientRect();if(pr.height<20||(xr.top<pr.bottom-2&&xr.left<tn.getBoundingClientRect().right-2))return;b.classList.add('abs');b.style.top=(pr.top-rr.top+4)+'px';b.style.left=(tn.getBoundingClientRect().left-rr.left+parseFloat(getComputedStyle(tn).paddingLeft))+'px'})};const sc=()=>{if(!q)q=requestAnimationFrame(al)};addEventListener('resize',sc);document.addEventListener('load',e=>{if(e.target.tagName==='IMG')sc()},true);new MutationObserver(sc).observe(document.body,{childList:true,subtree:true})})()</script>
 <script>(()=>{const mq=matchMedia('(min-width:761px)');let q=0;const ap=()=>{q=0;const d=mq.matches;document.documentElement.classList.toggle('lorev',d);if(d)document.querySelectorAll('#res details.tlore:not([open])').forEach(x=>{x.open=true})};const sc=()=>{if(!q)q=requestAnimationFrame(ap)};new MutationObserver(sc).observe(document.body,{childList:true,subtree:true});mq.addEventListener('change',()=>{if(!mq.matches)document.querySelectorAll('#res details.tlore').forEach(x=>{x.open=false});document.querySelectorAll('#res .tlb').forEach(b=>b.setAttribute('aria-expanded','false'));sc()});sc()})()</script>
+<script>(()=>{let tip=null,cur=null;const hide=()=>{if(tip){tip.remove();tip=null;cur=null}};
+document.addEventListener('mouseover',e=>{if(!matchMedia('(hover:hover)').matches)return;const r=e.target.closest&&e.target.closest('#sheet .srow[data-tip]');if(!r){if(tip&&!(e.target.closest&&e.target.closest('.hbtip')))hide();return}if(r===cur)return;hide();cur=r;
+ tip=document.createElement('div');tip.className='hbtip';tip.innerHTML=hbTip(r.dataset.tip);document.body.appendChild(tip);tip.querySelectorAll('img[data-b]').forEach(im=>{try{load(im)}catch(_){}});
+ const b=r.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=b.right+12,y=b.top+b.height/2-h/2;if(x+w>innerWidth-8)x=Math.max(8,b.left-w-12);if(x<8||(x+w>b.left&&x<b.right)){x=Math.max(8,Math.min(innerWidth-w-8,b.left));y=b.top-h-8;if(y<8)y=b.bottom+8}
+ y=Math.max(8,Math.min(innerHeight-h-8,y));tip.style.left=x+'px';tip.style.top=y+'px'});
+document.addEventListener('scroll',hide,true);document.addEventListener('click',hide,true)})()</script>
 </body>
 </html>
