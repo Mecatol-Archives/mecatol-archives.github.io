@@ -265,7 +265,7 @@ footer.fp{text-align:center;padding:28px 22px 36px;border-top:1px solid var(--li
 <button id="ft" class="fsel" type="button" aria-haspopup="dialog" aria-expanded="false">All types</button>
 <button id="fs" class="fsel" type="button" aria-haspopup="dialog" aria-expanded="false">Base + PoK + TE</button>
 <select id="ff" aria-label="Faction" hidden tabindex="-1"></select>
-<div class="hbw"><button id="hbb" type="button" aria-pressed="false">Homebrew</button><button id="hbi" type="button" aria-label="What is homebrew?" title="What is homebrew?">?</button></div>
+<div class="hbw"><button id="hbb" type="button" aria-pressed="false">Homebrew</button><button id="hbi" type="button" aria-label="What's in homebrew?" title="What's in homebrew?"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg></button></div>
 </div>
 <div class="row cnt"><span id="count"></span><span class="cntr"><button id="clr" type="button" hidden>Clear filters</button><button id="idxb" type="button" title="Open the A–Z index of everything">A–Z index</button><button id="lay" type="button" aria-label="Switch layout" title="Switch layout"></button><button id="thm" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></span></div>
 </div></div>
@@ -1353,7 +1353,7 @@ html.lorev #res .tlb{display:none!important}
 .hbtip .sbg{flex:none;min-width:40px;height:26px;padding:0 6px;border-radius:7px;display:grid;place-items:center;font:700 12px 'Source Sans 3',sans-serif;background:rgba(247,146,44,.18);border:1px solid #f7922c;color:#f7c66a;box-sizing:border-box}
 .hbt-i .tq4{display:grid;grid-template-columns:1fr 1fr;gap:1px;width:24px;height:24px}.hbt-i .tq4 img{width:11px;height:11px}.hbt-i .tsv svg{width:20px;height:20px}
 .hbw{display:flex;gap:8px;min-width:0}.hbw #hbb{flex:1;min-width:0}
-#hbi{all:unset;box-sizing:border-box;flex:none;width:44px;display:grid;place-items:center;border:1px solid var(--fline,#333f6b);border-radius:12px;background:var(--field,#182040);color:#c9cfe8;font:700 18px 'Source Sans 3',sans-serif;cursor:pointer}#hbi:hover{border-color:#f7922c;color:#f7922c}#hbi:focus-visible{outline:2px solid #f7922c;outline-offset:2px}
+#hbi{all:unset;box-sizing:border-box;flex:none;width:44px;display:grid;place-items:center;border:1px solid var(--fline,#333f6b);border-radius:12px;background:var(--field,#182040);color:#aab2d6;cursor:pointer}#hbi:hover{border-color:#f7922c;color:#f7922c}#hbi:focus-visible{outline:2px solid #f7922c;outline-offset:2px}
 #hbinfo{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center}.hbi-b{position:absolute;inset:0;background:rgba(3,5,12,.62)}
 .hbi-w{position:relative;width:min(520px,100%);max-height:86vh;overflow:auto;background:#141a30;color:#eceefb;border:1px solid #333f6b;border-radius:22px 22px 0 0;padding:18px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -18px 40px rgba(0,0,0,.45)}
 @media(min-width:700px){#hbinfo{align-items:center}.hbi-w{border-radius:18px;max-height:80vh}}
