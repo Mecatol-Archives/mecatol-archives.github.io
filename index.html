@@ -405,8 +405,8 @@ const TECH={Propulsion:'#3e8ef7',Biotic:'#30a46c',Cybernetic:'#e2b52b',Warfare:'
 const TC=Object.fromEntries(Object.entries(TC0).filter(([k])=>k!=='Rule'));const TYPES=Object.keys(TC);const tkey=e=>e.s==='Mon'&&e.t==='Unit'?'Monument':e.t;
 function FTYPES(){const a=[];TYPES.forEach(t=>{if(t==='Plot')return;a.push(t);if(t==='Unit'&&st.hb)a.push('Monument')});return a}
 const PL=t=>t==='Outdated'?'Outdated components':t==='Reference'?'Rules and References':t==='Codex'?'Twilight Codex':t.endsWith('y')?t.slice(0,-1)+'ies':t+'s';
-const SRC=['Base','PoK','TE','TF','DS','US','BR','Mon','Abs'];const HBS=['DS','US','BR','Mon','Abs'];
-const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twilight's Fall",DS:'Discordant Stars (homebrew)',US:'Uncharted Space (homebrew)',BR:'Blue Reverie (homebrew)',Mon:'Monuments+ (homebrew)',Abs:"Absol's Mod (homebrew)"};
+const SRC=['Base','PoK','TE','TF','DS','US','BR','BRx','Mon','Abs'];const HBS=['DS','US','BR','BRx','Mon','Abs'];
+const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twilight's Fall",DS:'Discordant Stars (homebrew)',US:'Uncharted Space (homebrew)',BR:'Blue Reverie (homebrew)',Mon:'Monuments+ (homebrew)',Abs:"Absol's Mod (homebrew)",BRx:'Blue Reverie: other content (homebrew)'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let FCOL={},ALL=[],FN={},BY={},shown=60,list=[],FULL=[];let HBON=null;
@@ -968,7 +968,7 @@ document.addEventListener('click',ev=>{
 let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{if(!st.q&&e.target.value&&!HIST.length)push();st.nohl=false;st.only='';st.rt='';st.q=e.target.value;sync()},120)});
 
 const OBJ2=['Public objective','Secret objective'];
-const SH={Base:'Base',PoK:'PoK',TE:'TE',TF:'TF',DS:'DS',US:'US',BR:'BR',Mon:'Mon+',Abs:'Abs'};
+const SH={Base:'Base',PoK:'PoK',TE:'TE',TF:'TF',DS:'DS',US:'US',BR:'BR',Mon:'Mon+',Abs:'Abs',BRx:'BR+'};
 function ftSel(){return st.t==='Objective'?OBJ2.slice():st.t?[st.t]:st.ts}
 function fsSel(){return st.s?[st.s]:st.ss}
 const LRRX=e=>e.tl==='Rule'&&e.id!=='rf:neutral'&&e.id!=='rf:expedition';let TFM=false;const TFA=new Set(['System','Objective','Exploration','Relic']);const TFL=new Set(['Reference','Codex','Outdated']);const TFX=new Set(['re:mawofworlds','re:prophetstears','re:quantumcore','ob:baf','ob:dp','ob:dtd','ob:sb','pt:thundersedge']);const tfOut=e=>TFX.has(e.id);
@@ -1020,7 +1020,7 @@ function fsOpen(){}function ftOpen(){}
 $('#ff').addEventListener('change',e=>{st.only='';st.xs='';st.f=e.target.value;sync()});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true});
 $('#back').addEventListener('click',()=>{if(HSYNC>0&&HIST.length)history.back();else back()});
-const HBN={DS:'Discordant Stars',US:'Uncharted Space',BR:'Blue Reverie',Mon:'Monuments+',Abs:"Absol's Mod"};
+const HBN={DS:'Discordant Stars',US:'Uncharted Space',BR:'Blue Reverie factions',BRx:'Blue Reverie other content',Mon:'Monuments+',Abs:"Absol's Mod"};
 function applyHB(){ALL=FULL.filter(e=>!e.hb||(st.hb&&HBON.has(e.s)));HOMEK='';if(typeof loreData==='function')loreData.c=null}
 function hbLabel(){return 'Homebrew'}
 function hbSet(on,sets){st.hb=on&&sets.size>0;if(sets.size)HBON=sets;try{localStorage.setItem('mecatol-hbsets',JSON.stringify([...HBON]))}catch(e){}applyHB();
