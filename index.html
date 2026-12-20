@@ -1375,6 +1375,7 @@ button[data-f],.pic[data-f]{cursor:pointer!important}
 #browse .bgg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 @media(min-width:600px){#browse .bgg{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}}
 @media(min-width:1100px){#browse:has(.bgs){display:flex!important;gap:22px;align-items:flex-start}#browse .bgs+.bgs{margin-top:0}#browse .bgs{flex:var(--bc) 1 0;min-width:0}#browse .bgg{grid-template-columns:repeat(var(--bc),minmax(0,1fr))}}
+body.tfm .hbw{display:none!important}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
