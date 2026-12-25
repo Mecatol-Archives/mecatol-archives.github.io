@@ -472,8 +472,8 @@ function subHtml(e,terms){let u=(e.u||'').replace(/\s*·\s*\d+ copies/,'').repla
   let ul='';const um=u.match(/\s*·?\s*Unlock:\s*(.+)$/);if(e.t==='Leader'&&um){u=u.slice(0,um.index);ul=`<div class="ul"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg><span>${fmt(um[1],terms)}</span></div>`}
   if(e.t==='TF ability')u=u.replace(/ · Prereqs: none$/,'');
   if(e.t==='Outdated'&&/Prereqs: /.test(u)){const o=u.split(' · '),i=o.findIndex(x=>/^Prereqs: /.test(x));u='';ul=`<div class="sub">${o.map((x,j)=>j===i?(preq(e)?`Prerequisite${preq(e)===1?'':'s'}: <span class="req">${PRI(e)}</span>`:'No prerequisites'):fmt(x,terms)).join(' · ')}</div>`}
-  const cr=u.match(/(\d) resources or influence/);if(cr)u=u.replace(cr[0],'\uE010');
-  return (u?`<div class="sub">${fmt(u,terms).replace('\uE010',()=>`<span class="rco">${ic('R'+cr[1],cr[1]+' resources')} or ${ic('I'+cr[1],cr[1]+' influence')}</span>`)}</div>`:'')+ul}
+  const cr=u.match(/(\d) (?:(resources or influence)|commodit(?:y|ies))/);if(cr)u=u.replace(cr[0],'\uE010');
+  return (u?`<div class="sub">${fmt(u,terms).replace('\uE010',()=>`<span class="rco">${cr[2]?ic('R'+cr[1],cr[1]+' resources')+' or '+ic('I'+cr[1],cr[1]+' influence'):cr[1]+' '+ic('comm',cr[1]==='1'?'commodity':'commodities')}</span>`)}</div>`:'')+ul}
 function planetSub(p,terms){const bits=[];if(p.pk)bits.push(ic(p.pk,p.pk+' card')+esc(p.pk+' card'));(p.tr||'').split(', ').filter(x=>x&&x!=='Mr').forEach(t=>bits.push((T[t]?ic(t,t==='Spacestation'?'Space station commodity':t):'')+esc(t==='Spacestation'?'Space station · +1 commodity':t)));(p.sk||'').split(', ').filter(Boolean).forEach(t=>bits.push(T[t]?`<span class="spc" title="${esc(t)} specialty">${ic(t,t+' specialty')}</span>`:esc(t)+' specialty'));return bits.length?`<div class="sub pt">${bits.join(' · ')}</div>`:''}
 const TORD=['Propulsion','Biotic','Cybernetic','Warfare'];
 function tord(x){const i=TORD.findIndex(k=>(x.u||'').startsWith(k));return i<0?9:i}
