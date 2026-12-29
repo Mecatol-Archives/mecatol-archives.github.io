@@ -319,8 +319,10 @@ mark{background:none;color:inherit;box-shadow:inset 0 -.32em color-mix(in srgb,v
 .pn{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .ri{display:flex;gap:4px}.ri i{font-style:normal;font-weight:700;min-width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font-size:14px;color:#fff}
 .ri .r{background:#c8901a}.ri .in{background:#2f6fd6}
-#back{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:0 16px;min-height:48px;border-radius:12px;border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--fire) border-box;color:light-dark(#c4560f,#ffb347);font-weight:600;cursor:pointer;max-width:100%}
-#back[hidden]{display:none}
+#brow{margin:0 0 14px}#brow[hidden],#nxf{display:none}
+#back,#nxf{align-items:center;gap:8px;padding:0 16px;min-height:48px;border-radius:12px;border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--fire) border-box;color:light-dark(#c4560f,#ffb347);font-weight:600;cursor:pointer;max-width:100%}
+#back{display:flex}#back[hidden]{display:none}
+@media(max-width:700px){#brow.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#brow.two>button{display:flex;justify-content:center;text-align:center;text-wrap:balance;line-height:1.25;padding:8px 10px;font-size:15.5px;min-width:0}}
 .row #hbb[aria-pressed=true]{background:var(--fire);border-color:#f7922c;color:#1a0d05;font-weight:700}
 #more[hidden]{display:none}
 .ic{width:22px;height:22px;object-fit:contain;vertical-align:middle;display:inline-block}.lk .ic{width:20px;height:20px;margin-right:5px}.lk .pc .ic{margin:0 0 0 3px}.lk .pc .ic+.ic{margin-left:1px}.lk .pc .ic:first-child{margin:0 4px 0 0}.ri .ic{width:30px;height:30px}.req .ic{margin-right:2px}.sub.pt .ic{width:20px;height:20px;margin-right:3px}.syi{display:inline-flex;margin-right:5px}.syi .ic{width:18px;height:18px;margin:0}.tag{display:inline-flex;align-items:center;gap:4px}.tagi{display:inline-flex}.tagi .ic{width:16px;height:16px;margin:0}.tagi .syi{margin:0}.tagi .syi .ic{width:15px;height:15px}
@@ -385,7 +387,7 @@ header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;mar
 <div class="sect" id="alsos" hidden><h2>Also used</h2><p class="libi">Standard components you still play with in Twilight's Fall</p><div id="also" class="bt"></div></div>
 <div class="sect"><h2>Library</h2><p class="libi">Rules, official PDFs and retired cards</p><div id="libs" class="bt"></div></div>
 </div>
-<button id="back" type="button" hidden></button>
+<div id="brow" hidden><button id="back" type="button" hidden></button><button id="nxf" type="button" hidden></button></div>
 <div id="subf" class="subf" hidden role="group" aria-label="Subtype"></div>
 <div id="rtabs" class="rtabs" hidden role="tablist" aria-label="Result types"></div>
 <div id="sysf" hidden></div>
@@ -709,7 +711,7 @@ function peek(id){const e=BY[id];if(!onFac()||!e)return false;
 function closePv(){const d=$('#pv');if(d&&!d.hidden){d.hidden=true;document.documentElement.classList.remove('pvon')}}
 function jumpTab(id){if(!(st.f&&!st.q&&!st.t&&!st.s&&!st.only)||!FTABS)return false;
   const a=document.getElementById('c-'+id);if(!a||!$('#res').contains(a)||a.classList.contains('fa'))return false;
-  const i=FTABS.tabs.findIndex(t=>t.els.includes(a));if(i<0)return false;
+  const i=FTABS.tabs.findLastIndex(t=>t.els.includes(a));if(i<0)return false;
   FTABS.show(i);
   const off=getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0;
   requestAnimationFrame(()=>{window.scrollTo({top:a.getBoundingClientRect().top+scrollY-off-16,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
@@ -755,7 +757,7 @@ function cmpHtml(){const N=n=>n.replace(/^The /,'');const fs=visFacs().slice().s
 document.addEventListener('click',ev=>{const b=ev.target.closest('#cmpo,.cmpb');if(!b)return;push();const k=b.dataset.k||'';st.only='';st.q='';st.t='';st.s='';st.f='';st.ts=[];st.tfb=false;st.sub='';st.cmp=k||'_';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})});
 function facNav(){const N=n=>n.replace(/^The /,'');const me=visFacs().find(f=>f.fk===st.f);if(!me)return;const on=pickFacs();const fs=(on.includes(me)?on.slice():on.concat(me)).sort((a,b)=>N(a.n).localeCompare(N(b.n)));const i=fs.indexOf(me);const pv=fs[(i-1+fs.length)%fs.length],nx=fs[(i+1)%fs.length];
  const b=(f,cls,lab)=>`<button type="button" class="fnb ${cls}" data-f="${esc(f.fk)}" title="${lab}: ${esc(N(f.n))} (${cls==='nx'?'→':'←'} key)" aria-label="${lab} faction: ${esc(N(f.n))}">${cls==='nx'?'':'<i>‹</i>'}<span><small>${lab}</small>${esc(N(f.n))}</span>${cls==='nx'?'<i>›</i>':''}</button>`;
- const fa=$('#res .c.fa');if(!fa)return;fa.classList.add('hasnav');fa.insertAdjacentHTML('beforeend',`${fs.length>1?`<nav class="fnav" aria-label="Other factions">${b(pv,'pv','Previous')}${b(nx,'nx','Next')}</nav>`:''}<button type="button" class="cmpb" data-k="${esc(st.f)}">Compare</button>`)}
+ const fa=$('#res .c.fa');if(!fa)return;{const n=$('#nxf');n.dataset.me=fs.length>1?st.f:'';n.dataset.nx=nx.fk;n.textContent=N(nx.n)+' →';n.setAttribute('aria-label','Next faction: '+N(nx.n))}fa.classList.add('hasnav');fa.insertAdjacentHTML('beforeend',`${fs.length>1?`<nav class="fnav" aria-label="Other factions">${b(pv,'pv','Previous')}${b(nx,'nx','Next')}</nav>`:''}<button type="button" class="cmpb" data-k="${esc(st.f)}">Compare</button>`)}
 function fnPos_unused(){const r=$('#res').getBoundingClientRect(),g=Math.min(r.left,innerWidth-r.right);document.querySelectorAll('.fnb').forEach(x=>{const on=g>=170;x.classList.toggle('side',on);const v=on?Math.round((g-150)/2)+'px':'6px';if(x.classList.contains('pv'))x.style.left=v;else x.style.right=v})}
 
 function factionTabs(){
@@ -771,12 +773,14 @@ function factionTabs(){
     lp.querySelectorAll('.lore').forEach(l=>l.classList.add('open'));lp.querySelectorAll('.lore .rm').forEach(b=>b.remove());
     ld.remove();res.appendChild(lp);tabs.push({name:'Lore',els:[lp],lore:1})}
   if(tabs.length<2)return;
+  const btt=tabs.find(t=>t.name==='Breakthroughs'),fe=ALL.find(e=>e.t==='Faction'&&e.fk===st.f),bx=[];
+  if(btt&&fe)(fe.ln||[]).forEach(g=>{if(/^Breakthrough/.test(g[0]))g[1].forEach(id=>{const a=document.getElementById('c-'+id);if(a&&res.contains(a)&&!btt.els.includes(a)){btt.els.push(a);bx.push(a)}})});
   tabs.forEach(t=>t.n=t.lore?'':t.els.filter(x=>x.tagName==='ARTICLE').length);
   const bar=document.createElement('div');bar.className='ftabs';bar.setAttribute('role','tablist');
   bar.innerHTML=tabs.map((t,i)=>`<button type="button" role="tab" data-i="${i}">${esc(t.name)}</button>`).join('');
   bar.style.setProperty('--tc',fa.style.getPropertyValue('--tc'));
   fa.after(bar);
-  const show=i=>{tabs.forEach((t,j)=>t.els.forEach(x=>x.classList.toggle('tabhide',i!==j)));bar.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-selected',i===j)});TABSEL[st.f]=tabs[i].name};
+  const show=i=>{tabs.forEach(t=>t.els.forEach(x=>x.classList.add('tabhide')));tabs[i].els.forEach(x=>x.classList.remove('tabhide'));bx.forEach(x=>{x.style.order=tabs[i]===btt?1:''});bar.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-selected',i===j)});TABSEL[st.f]=tabs[i].name};
   FTABS={tabs,show,bar};
   const want=tabs.findIndex(t=>t.name===TABSEL[st.f]);show(want<0?0:want);
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
@@ -978,7 +982,7 @@ addEventListener('popstate',ev=>{const s=ev.state;if(!s||s.ma==null)return;let d
   if(d)step(d);else fixUrl();ovSync()});
 function step(d){let v=snap();for(;d<0;d++){FWD.push(v);v=HIST.pop();if(!v){const k=snap();resetSt();v={...snap(),y:0};Object.assign(st,k.st)}}for(;d>0;d--){const n=FWD.pop();if(!n)break;HIST.push(v);v=n}
   const hb=st.hb;Object.assign(st,v.st);st.hb=hb;if(v.tf!==TFM)setTFM(v.tf);if(st.f&&!ALL.some(e=>e.fk===st.f)||st.only&&!ALL.includes(BY[st.only]))resetSt();sync();drawBack();requestAnimationFrame(()=>window.scrollTo({top:v.y}))}
-function drawBack(){const b=$('#back');const h=HIST[HIST.length-1];b.hidden=!isAway();b.textContent='← Back to '+(h?label(h.st):'start')}
+function drawBack(){const b=$('#back'),n=$('#nxf');const h=HIST[HIST.length-1];b.hidden=$('#brow').hidden=!isAway();b.textContent='← Back to '+(h?label(h.st):'start');n.hidden=!(onFac()&&n.dataset.me===st.f);$('#brow').classList.toggle('two',!n.hidden)}
 function go(id){const e=BY[id];if(!e)return;push();st.q='';st.t='';st.s='';st.f='';st.xs='';
   st.sub='';st.rt='';st.rt0='';st.tfk='';st.q=e.n;st.t=tkey(e);st.nohl=true;st.only=id;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})}
 function facKey(k){return FULL.some(e=>e.t==='Faction'&&e.fk===k)?k:k==='obsidian'?'firmament':/^keleres/.test(k)?'keleres':''}
@@ -1065,6 +1069,7 @@ $('#ft').addEventListener('click',()=>openSheet('ft'));$('#fs').addEventListener
 function fsOpen(){}function ftOpen(){}
 $('#ff').addEventListener('change',e=>{st.only='';st.xs='';st.f=e.target.value;sync()});
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;$('#lb').hidden=true;$('#nr').hidden=true;const h=document.getElementById('hbinfo');if(h)ovClose(h)});
+$('#nxf').addEventListener('click',()=>fac($('#nxf').dataset.nx));
 $('#back').addEventListener('click',()=>{if(HCUR>HBASE&&HIST.length)history.back();else step(-1)});
 const HBN={DS:'Discordant Stars',US:'Uncharted Space',BR:'Blue Reverie factions',BRx:'Blue Reverie',Mon:'Monuments+',Abs:"Absol's Mod"};
 let HBSAVED=null,HBF=null;/* homebrew faction -> its set, so cards for a faction whose set is off stay hidden */
