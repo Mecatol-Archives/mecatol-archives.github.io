@@ -165,7 +165,7 @@ def shell():
     b=rx(b,'<button id="clr" type="button" hidden>Clear filters</button><button id="idxb" type="button" title="Open the A–Z index of everything">A–Z index</button>','<a data-l id="clr" href="/" hidden>Clear filters</a><a data-l id="idxb" href="/a-z/" title="Open the A–Z index of everything">A–Z index</a>')
     b=rx(b,'<main>\n<div id="load">Loading card data…</div>\n','<main>\n<script>MA.top()</script>\n')
     b=rx(b,'<button type="button" id="cmpo" class="cmpo">Compare factions</button>','<a data-l id="cmpo" class="cmpo" href="/compare/">Compare factions</a>')
-    b=rx(b,'<button type="button" id="tmo" class="cmpo">Tier maker</button>','<a data-l id="tmo" class="cmpo" href="/tier-maker/">Tier maker</a>')
+    b=rx(b,'<button id="tmo" type="button" title="Rank factions and cards in tiers">Tier maker</button>','<a data-l id="tmo" href="/tier-maker/" title="Rank factions and cards in tiers">Tier maker</a>')
     b=rx(b,'<button id="pvf" type="button" hidden></button><button id="nxf" type="button" hidden></button></div>','<a data-l id="pvf" hidden></a><a data-l id="nxf" hidden></a></div>\n<script>MA.back()</script>')
     b=rx(b,'</main>','<script>MA.end()</script>\n</main>')
     return b.strip()

@@ -545,7 +545,7 @@ function tierHtml(){const L=tierList(),cs=tierCards(),by=new Map(cs.map(e=>[e.id
  return `<div class="tier s-${L[3]}"><div class="tier-h"><h2>Tier maker</h2><select id="tiersel" aria-label="What to rank">${sel}</select><span class="tier-t"><button type="button" class="cmpo" data-tier="pic">Save picture</button><button type="button" class="cmpo" data-tier="add">Add tier</button><button type="button" class="cmpo" data-tier="reset">${tierUndo()}</button></span></div>
  <div class="tier-g"><div class="tier-b">${rs.map((r,i)=>`<div class="tier-r" style="--tk:${tierCol(i,rs.length)}"><button type="button" class="tier-l" data-tl="${i}" aria-label="Tier ${esc(r.n)}: rename, move or remove">${tierLab(r.n)}</button><div class="tier-z" data-tz="${i}">${r.i.map(x=>by.get(x)).filter(Boolean).map(tierItem).join('')}</div></div>`).join('')}</div>
  <div class="tier-p"><h3>Not ranked <i>${pool.length}</i></h3><p>${touch?'Hold a picture and drag it into a tier, or tap it and pick one. Tap a letter to rename, move or remove its tier.':'Drag a picture into a tier, or click it and pick one. Click a letter to rename, move or remove its tier.'}</p><div class="tier-z" data-tz="-1">${pool.map(tierItem).join('')}</div></div></div></div>`}
-const tierCount=()=>{const cs=new Set(tierCards().map(e=>e.id)),n=tierRows().reduce((a,r)=>a+r.i.filter(i=>cs.has(i)).length,0);return `${n} of ${cs.size} ranked`};
+const tierCount=()=>{const cs=new Set(tierCards().map(e=>e.id)),n=tierRows().reduce((a,r)=>a+r.i.filter(i=>cs.has(i)).length,0);return n+' ranked'};
 /* what is on screen becomes the saved list; cards of a set that is switched off keep their place at the end */
 function tierRead(){const seen=new Set([...document.querySelectorAll('.tier .tier-i')].map(x=>x.dataset.ti));
  tierRows().forEach((r,i)=>{const z=document.querySelector(`.tier [data-tz="${i}"]`);if(z)r.i=[...[...z.querySelectorAll('.tier-i')].map(x=>x.dataset.ti),...r.i.filter(x=>!seen.has(x))]});TIERUN=null;tierSave();tierMark()}
@@ -594,7 +594,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(TDR){tierDrop(
  if(ev.target.id==='tiern'&&ev.key==='Enter'){tierShut();return}
  const x=ev.target.closest&&ev.target.closest('.tier .tier-i');if(x&&/^[0-9]$/.test(ev.key)&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){const n=+ev.key-1;if(n<tierRows().length){const nx=tierPut(x.dataset.ti,n);if(nx)nx.focus()}ev.preventDefault()}});
 document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
- if(t.closest('#tmo')){push();resetSt();st.tier=tierLists()[0][0];sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)});return}
+ if(t.closest('#tmo')){if(st.tier)return;push();resetSt();st.tier=tierLists()[0][0];sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)});return}
  if(TDEND){TDEND=0;return}
  const tp=t.closest('[data-tp]');if(tp){const id=$('#tierm').dataset.for;tierShut();const nx=tierPut(id,+tp.dataset.tp);if(nx&&matchMedia('(hover:hover)').matches)nx.focus({preventScroll:true});return}
  const te=t.closest('[data-te]');if(te){const rs=tierRows(),i=+$('#tierm').dataset.row,k=te.dataset.te;TIERUN=null;if(k==='del'){TIERUN={k:tierKey(),r:JSON.parse(JSON.stringify(rs)),t:'Undo remove'};rs.splice(i,1)}else{const j=i+(k==='up'?-1:1);[rs[i],rs[j]]=[rs[j],rs[i]]}tierSave();run();if(k!=='del'){const l=document.querySelector(`.tier-l[data-tl="${i+(k==='up'?-1:1)}"]`);if(l)tierEdit(l)}return}
