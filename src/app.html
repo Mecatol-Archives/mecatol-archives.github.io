@@ -382,8 +382,8 @@ header .sub{text-align:center;margin-top:2px;max-width:none;margin-left:auto;mar
 <div id="load">Loading card data…</div>
 <div id="home" hidden>
 <div id="nosets" class="nosets" hidden><p>All sets are switched off.</p><button type="button" class="cmpo" data-press="fs">Expansions</button><button type="button" class="cmpo" data-press="hbb">Homebrew</button></div>
-<div class="sect"><h2 class="fh2">Factions <button type="button" id="cmpo" class="cmpo">Compare factions</button><button type="button" id="tmo" class="cmpo">Tier maker</button></h2><div id="ftabs" class="htabs" role="tablist"></div><div id="facs"></div><button id="fmore" type="button" hidden></button></div>
-<div class="sect"><h2>Categories</h2><div id="browse" class="bt"></div></div>
+<div class="sect"><h2 class="fh2">Factions <button type="button" id="cmpo" class="cmpo">Compare factions</button></h2><div id="ftabs" class="htabs" role="tablist"></div><div id="facs"></div><button id="fmore" type="button" hidden></button></div>
+<div class="sect"><h2 class="fh2">Categories <button type="button" id="tmo" class="cmpo">Tier maker</button></h2><div id="browse" class="bt"></div></div>
 <div class="sect" id="alsos" hidden><h2>Also used</h2><p class="libi">Standard components you still play with in Twilight's Fall</p><div id="also" class="bt"></div></div>
 <div class="sect"><h2>Library</h2><p class="libi">Rules, official PDFs and retired cards</p><div id="libs" class="bt"></div></div>
 </div>
@@ -1607,7 +1607,6 @@ html.tierdrag,html.tierdrag *{cursor:grabbing!important;user-select:none!importa
 @media(min-width:1000px){.tier-g:has(.tier-p .tier-i){display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,31%);gap:0 24px;align-items:start}.tier-g:has(.tier-p .tier-i) .tier-p{margin:0;position:sticky;top:calc(var(--barh,0px) + 12px);max-height:calc(100vh - var(--barh,0px) - 24px);overflow:auto;overscroll-behavior:contain}}
 @media(prefers-reduced-motion:reduce){.tier-i.set{animation:none}}
 #lb img[src^="blob:"]{max-width:min(1200px,100%);max-height:82vh}#lb:has(img[src^="blob:"]):not([hidden]){align-content:center;gap:14px}#lb:has(img[src^="blob:"])::after{content:"Hold the picture, or right-click it, to save it";color:#eceefb;font:600 15px 'Source Sans 3',sans-serif}
-.fh2{flex-wrap:wrap;row-gap:6px}.fh2 .cmpo+.cmpo{margin-left:-4px}@media(max-width:379px){.fh2{gap:8px}.fh2 .cmpo{padding:5px 8px;font-size:12.5px}.fh2 .cmpo+.cmpo{margin-left:-2px}}
 </style>
 <script>(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
 const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};

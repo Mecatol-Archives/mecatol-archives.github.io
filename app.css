@@ -577,7 +577,6 @@ html.tierdrag,html.tierdrag *{cursor:grabbing!important;user-select:none!importa
 @media(min-width:1000px){.tier-g:has(.tier-p .tier-i){display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,31%);gap:0 24px;align-items:start}.tier-g:has(.tier-p .tier-i) .tier-p{margin:0;position:sticky;top:calc(var(--barh,0px) + 12px);max-height:calc(100vh - var(--barh,0px) - 24px);overflow:auto;overscroll-behavior:contain}}
 @media(prefers-reduced-motion:reduce){.tier-i.set{animation:none}}
 #lb img[src^="blob:"]{max-width:min(1200px,100%);max-height:82vh}#lb:has(img[src^="blob:"]):not([hidden]){align-content:center;gap:14px}#lb:has(img[src^="blob:"])::after{content:"Hold the picture, or right-click it, to save it";color:#eceefb;font:600 15px 'Source Sans 3',sans-serif}
-.fh2{flex-wrap:wrap;row-gap:6px}.fh2 .cmpo+.cmpo{margin-left:-4px}@media(max-width:379px){.fh2{gap:8px}.fh2 .cmpo{padding:5px 8px;font-size:12.5px}.fh2 .cmpo+.cmpo{margin-left:-2px}}
 a.tnm,a.tlk.tlk,a.fsl,a.tul{display:inline-block;width:fit-content}a.tfg{width:fit-content}a#clr:not([hidden]){display:inline-flex;align-items:center}
 h1.logo a{all:unset;display:block;cursor:pointer}h1.logo a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 header svg.stars{background:url(/img/stars.svg) 0 0/100% 100% no-repeat}
