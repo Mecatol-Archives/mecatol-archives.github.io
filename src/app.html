@@ -935,7 +935,8 @@ const tierName=e=>e.t==='Faction'?tierFac(e.fk):e.n.replace(/\s*Ω+/g,'');
 const tierOwn=e=>e.im||((e.pl||[]).find(p=>p.pc)||{}).pc||'',tierPic=e=>tierOwn(e)||(BY['fa:'+e.f]||{}).im||'';
 /* a card shows its own name: only symbols and cards without a picture get it written below */
 const tierNamed=e=>e.t==='Faction'||!tierOwn(e);
-function tierCards(){const on=fsOn(),f=tierList()[4],k=e=>e.f?tierFac(e.f):'~';return ALL.filter(e=>!e.dup&&(st.hb||!e.hb)&&(TFM?e.s==='TF':e.s!=='TF'&&on.includes(e.s))&&f(e)).sort((a,b)=>k(a).localeCompare(k(b))||tierName(a).localeCompare(tierName(b),undefined,{numeric:true}))}
+/* generic technologies stand by colour as on the Technologies page, then by prerequisites; everything else by faction and name */
+function tierCards(){const L=tierList(),on=fsOn(),f=L[4],k=e=>e.f?tierFac(e.f):'~',c=L[0]==='technologies'?(a,b)=>tgi(a)-tgi(b)||preq(a)-preq(b):()=>0;return ALL.filter(e=>!e.dup&&(st.hb||!e.hb)&&(TFM?e.s==='TF':e.s!=='TF'&&on.includes(e.s))&&f(e)).sort((a,b)=>c(a,b)||k(a).localeCompare(k(b))||tierName(a).localeCompare(tierName(b),undefined,{numeric:true}))}
 let TIERM=null,TIERUN=null;
 const tierUndo=()=>TIERUN&&TIERUN.k===tierKey()?TIERUN.t:'Reset';
 const tierNew=()=>['S','A','B','C','D'].map(n=>({n,i:[]}));
