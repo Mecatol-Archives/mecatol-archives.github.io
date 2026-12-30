@@ -494,9 +494,9 @@ SUBS.TF_Ab=[['Propulsion','Propulsion',e=>tfg(e)[0]===2],['Biotic','Biotic',e=>t
 SUBS.TF_UU=[['Fs','Flagships',e=>/^Flagship/.test(e.u||'')],['Me','Mechs',e=>/^Mech/.test(e.u||'')],['Oth','Other units',e=>!/^(Flagship|Mech)/.test(e.u||'')]];
 SUBS.TF_AC=SUBS['Action card'];
 /* ---------- tier maker: pictures are dragged from the pool into tiers. Every list is kept in this browser. ---------- */
-const TIERU=re=>e=>re.test(e.u||''),TIERS=[ /* address, name, group, picture shape (e emblem, l wide, p upright, s system), which cards */
+const TIERU=re=>e=>re.test(e.u||''),TIERS=[ /* address, name, group, picture shape (e emblem, a emblem with a longer name, l wide, p upright, s system), which cards */
  ['factions','Factions','Faction pieces','e',e=>e.t==='Faction'],
- ['faction-abilities','Faction abilities','Faction pieces','e',e=>e.t==='Faction ability'],
+ ['faction-abilities','Faction abilities','Faction pieces','a',e=>e.t==='Faction ability'],
  ['agents','Agents','Faction pieces','l',e=>e.t==='Leader'&&/^Agent/.test(e.u||'')],
  ['commanders','Commanders','Faction pieces','l',e=>e.t==='Leader'&&/^Commander/.test(e.u||'')],
  ['heroes','Heroes','Faction pieces','l',e=>e.t==='Leader'&&/^Hero/.test(e.u||'')],
@@ -524,7 +524,9 @@ const tierLists=()=>TFM?TIERTF:TIERS,tierList=()=>tierLists().find(l=>l[0]===st.
 const TIERN={ghost:'Creuss',titans:'Titans',keleres:'Keleres',firmament:'Firmament',bastion:'Last Bastion',ralnel:'Ral Nel',freesystems:'Free Systems',khrask:"L'Tokk Khrask",greentf:'Il Sai Lakoe'};
 const tierFac=k=>{const f=FULL.find(e=>e.t==='Faction'&&e.fk===k),n=(f?f.n:FN[k]||'').replace(/^The /,'');return TIERN[k]||(f&&f.s==='TF'?n:/ of /.test(n)?n.replace(/^.* of /,''):n.split(' ')[0])};
 const tierName=e=>e.t==='Faction'?tierFac(e.fk):e.n.replace(/\s*Ω+/g,'');
-const tierPic=e=>e.im||((e.pl||[]).find(p=>p.pc)||{}).pc||(BY['fa:'+e.f]||{}).im||'';
+const tierOwn=e=>e.im||((e.pl||[]).find(p=>p.pc)||{}).pc||'',tierPic=e=>tierOwn(e)||(BY['fa:'+e.f]||{}).im||'';
+/* a card shows its own name: only symbols and cards without a picture get it written below */
+const tierNamed=e=>e.t==='Faction'||!tierOwn(e);
 function tierCards(){const on=fsOn(),f=tierList()[4],k=e=>e.f?tierFac(e.f):'~';return ALL.filter(e=>!e.dup&&(st.hb||!e.hb)&&(TFM?e.s==='TF':e.s!=='TF'&&on.includes(e.s))&&f(e)).sort((a,b)=>k(a).localeCompare(k(b))||tierName(a).localeCompare(tierName(b),undefined,{numeric:true}))}
 let TIERM=null,TIERUN=null;
 const tierUndo=()=>TIERUN&&TIERUN.k===tierKey()?TIERUN.t:'Reset';
@@ -535,7 +537,7 @@ function tierSave(){try{localStorage.setItem('mecatol-tier',JSON.stringify(tierA
 /* best is hot, worst is cold, whatever the number of tiers */
 function tierCol(i,n){const c=[[255,97,64],[255,156,66],[255,212,86],[150,206,122],[98,184,214]],t=n<2?0:i/(n-1)*4,a=Math.min(3,Math.floor(t)),f=t-a;return '#'+c[a].map((v,j)=>Math.round(v+(c[a+1][j]-v)*f).toString(16).padStart(2,'0')).join('')}
 const tierSub=e=>e.f&&e.t!=='Faction'&&tierList()[2]==='Faction pieces'?tierFac(e.f):'';
-function tierItem(e){const p=tierPic(e),s=tierSub(e),n=tierName(e);return `<button type="button" class="tier-i" data-ti="${esc(e.id)}" aria-label="${esc(n+(s?', '+s:''))}">${p?`<img data-b="${esc(p)}" alt="" draggable="false">`:''}<b>${esc(n)}</b>${s?`<small>${esc(s)}</small>`:''}</button>`}
+function tierItem(e){const p=tierPic(e),s=tierSub(e),n=tierName(e);return `<button type="button" class="tier-i" data-ti="${esc(e.id)}" aria-label="${esc(n+(s?', '+s:''))}">${p?`<img data-b="${esc(p)}" alt="" draggable="false">`:''}${tierNamed(e)?`<b>${esc(n)}</b>${s?`<small>${esc(s)}</small>`:''}`:''}</button>`}
 const tierLab=n=>`<span class="n${n.length<3?1:n.length<7?2:3}">${esc(n)}</span>`;
 function tierHtml(){const L=tierList(),cs=tierCards(),by=new Map(cs.map(e=>[e.id,e])),rs=tierRows(),used=new Set(rs.flatMap(r=>r.i)),pool=cs.filter(e=>!used.has(e.id)),touch=matchMedia('(pointer:coarse)').matches;
  const G=[...new Set(tierLists().map(l=>l[2]))],has=l=>l[0]!=='monuments'||st.hb&&HBON.has('Mon');
@@ -558,8 +560,8 @@ function tierPut(id,row){const x=document.querySelector(`.tier .tier-i[data-ti="
 function tierShut(){const m=$('#tierm');if(m)m.remove()}
 function tierOpen(at,html,cls){tierShut();const m=document.createElement('div');m.id='tierm';m.className=cls||'';m.setAttribute('role','dialog');m.innerHTML=typeof LX==='function'?LX(html):html;document.body.appendChild(m);m.querySelectorAll('img[data-b]').forEach(i=>load(i));
  const put=()=>{const r=at.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,vw=document.documentElement.clientWidth,top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barh'))||0;let y=r.bottom+6;if(y+h>innerHeight-8)y=r.top-h-6;if(y<top+8)y=Math.max(top+8,Math.min(innerHeight-h-8,r.bottom+6));m.style.left=Math.max(8,Math.min(vw-w-8,r.left+r.width/2-w/2))+scrollX+'px';m.style.top=y+scrollY+'px'};put();return m}
-function tierMenu(x){const e=BY[x.dataset.ti];if(!e)return;const rs=tierRows(),in_=+x.parentNode.dataset.tz,sh=tierList()[3],p=sh!=='e'&&tierPic(e),s=tierSub(e);
- const m=tierOpen(x,`${p?`<img data-b="${esc(p)}" alt="" class="${sh}">`:''}<div class="tier-mh"><b>${esc(e.t==='Faction'?e.n.replace(/^The /,''):tierName(e))}</b>${e.t==='Faction'?`<button type="button" class="tier-go" data-f="${esc(e.fk)}">Open</button>`:`<button type="button" class="tier-go" data-go="${esc(e.id)}">Open</button>`}</div><div class="tier-mr">${rs.map((r,i)=>`<button type="button" data-tp="${i}" style="--tk:${tierCol(i,rs.length)}"${i===in_?' class="on" aria-current="true"':''} aria-label="Tier ${esc(r.n)}">${tierLab(r.n)}</button>`).join('')}${in_>=0?'<button type="button" class="out" data-tp="-1">Take out</button>':''}</div>`);
+function tierMenu(x){const e=BY[x.dataset.ti];if(!e)return;const rs=tierRows(),in_=+x.parentNode.dataset.tz,p=tierNamed(e)?'':tierOwn(e),to=e.t==='Faction'?`data-f="${esc(e.fk)}"`:`data-go="${esc(e.id)}"`;
+ const m=tierOpen(x,`${p?`<img data-b="${esc(p)}" alt="" class="${tierList()[3]}">`:`<div class="tier-mh"><b>${esc(e.t==='Faction'?e.n.replace(/^The /,''):tierName(e))}</b><button type="button" class="tier-go" ${to}>Open</button></div>`}<div class="tier-mr">${rs.map((r,i)=>`<button type="button" data-tp="${i}" style="--tk:${tierCol(i,rs.length)}"${i===in_?' class="on" aria-current="true"':''} aria-label="Tier ${esc(r.n)}">${tierLab(r.n)}</button>`).join('')}${p?`<button type="button" class="out" ${to}>Open card</button>`:''}${in_>=0?'<button type="button" class="out" data-tp="-1">Take out</button>':''}</div>`);
  m.setAttribute('aria-label',tierName(e));m.dataset.for=e.id;const f=m.querySelector('[data-tp]');if(f)f.focus({preventScroll:true})}
 function tierEdit(l){const i=+l.dataset.tl,rs=tierRows();const m=tierOpen(l,`<label>Name <input id="tiern" type="text" maxlength="14" autocomplete="off" value="${esc(rs[i].n)}"></label><div class="tier-mr"><button type="button" class="out" data-te="up"${i?'':' disabled'}>Move up</button><button type="button" class="out" data-te="down"${i<rs.length-1?'':' disabled'}>Move down</button><button type="button" class="out" data-te="del"${rs.length>1?'':' disabled'}>Remove</button></div>`,'ed');
  m.setAttribute('aria-label','Tier '+rs[i].n);m.dataset.row=i;const f=m.querySelector('input');if(matchMedia('(hover:hover)').matches){f.focus({preventScroll:true});f.select()}}
@@ -610,16 +612,16 @@ async function tierPicture(b){const L=tierList(),by=new Map(tierCards().map(e=>[
  b.textContent='Drawing…';b.disabled=true;
  try{const F='"Source Sans 3",sans-serif',T='"Slider TI4","Source Sans 3",sans-serif';await Promise.all([`40px ${T}`,`600 15px ${F}`,`400 15px ${F}`].map(f=>document.fonts.load(f)));
   const img=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
-  const [w,h]={e:[100,84],l:[152,101],p:[100,142],s:[118,103]}[L[3]],W=1200,P=24,LW=120,G=10,per=Math.floor((W-2*P-LW-G)/(w+G)),top=88,c=document.createElement('canvas'),x=c.getContext('2d');
+  const [w,h]={e:[100,84],a:[126,84],l:[152,101],p:[100,142],s:[118,103]}[L[3]],W=1200,P=24,LW=120,G=10,per=Math.floor((W-2*P-LW-G)/(w+G)),top=88,c=document.createElement('canvas'),x=c.getContext('2d');
   const cut=(t,m)=>{if(x.measureText(t).width<=m)return t;while(t.length>1&&x.measureText(t+'…').width>m)t=t.slice(0,-1);return t.trim()+'…'};
   const wrap=(t,m,n)=>{const o=[];let l='';for(const q of t.split(' ')){const y=l?l+' '+q:q;if(l&&x.measureText(y).width>m){o.push(l);l=q}else l=y}o.push(l);return o.length>n?[...o.slice(0,n-1),cut(o.slice(n-1).join(' '),m)]:o.map(q=>cut(q,m))};
-  x.font=`600 15px ${F}`;for(const r of rs){r.t=r.i.map(e=>wrap(tierName(e),w,2));r.ih=h+5+Math.max(1,...r.t.map(t=>t.length))*17+(r.i.some(tierSub)?15:0);r.h=r.i.length?Math.ceil(r.i.length/per)*(r.ih+G)+G:76}
+  x.font=`600 15px ${F}`;for(const r of rs){const low=e=>tierNamed(e)&&tierPic(e);r.t=r.i.map(e=>low(e)?wrap(tierName(e),w,2):tierNamed(e)?wrap(tierName(e),w-14,4):[]);const m=Math.max(0,...r.t.map((t,i)=>low(r.i[i])?t.length:0));r.ih=h+(m?5+m*17:0)+(r.i.some(e=>low(e)&&tierSub(e))?15:0);r.h=r.i.length?Math.ceil(r.i.length/per)*(r.ih+G)+G:76}
   const H=top+rs.reduce((a,r)=>a+r.h+4,0)+44,S=Math.min(2,Math.sqrt(12e6/(W*H)));c.width=W*S;c.height=H*S;x.scale(S,S);x.imageSmoothingQuality='high';x.fillStyle='#0b0f1e';x.fillRect(0,0,W,H);
   const lo=await img($('h1.logo img').src);if(lo)x.drawImage(lo,P,26,40*lo.width/lo.height,40);x.fillStyle='#eceefb';x.textBaseline='middle';x.textAlign='right';x.font=`30px ${T}`;x.fillText(L[1].toUpperCase(),W-P,48);
   const ps=new Map(await Promise.all([...new Set(rs.flatMap(r=>r.i.map(tierPic)))].filter(Boolean).map(async p=>[p,await img(await pic(p))])));
   let y=top;for(const r of rs){x.fillStyle='#141a30';x.fillRect(P,y,W-2*P,r.h);x.fillStyle=r.c;x.fillRect(P,y,LW,r.h);x.fillStyle='#0b0f1e';x.textAlign='center';const N=r.n.toUpperCase();let fs=N.length<3?46:26;x.font=`${fs}px ${T}`;let ls=wrap(N,LW-14,3);while(fs>13&&ls.some(q=>/…$/.test(q))){fs-=2;x.font=`${fs}px ${T}`;ls=wrap(N,LW-14,3)}ls.forEach((q,i)=>x.fillText(q,P+LW/2,y+r.h/2+(i-(ls.length-1)/2)*fs*1.08));
-   r.i.forEach((e,i)=>{const X=P+LW+G+(i%per)*(w+G),Y=y+G+Math.floor(i/per)*(r.ih+G),p=ps.get(tierPic(e));if(p){const k=Math.min(w/p.width,h/p.height);x.drawImage(p,X+(w-p.width*k)/2,Y+(h-p.height*k)/2,p.width*k,p.height*k)}
-    x.fillStyle='#eceefb';x.font=`600 15px ${F}`;let t=Y+h+14;r.t[i].forEach(z=>{x.fillText(z,X+w/2,t);t+=17});const s=tierSub(e);if(s){x.fillStyle='#a2a9c6';x.font=`400 13px ${F}`;x.fillText(cut(s,w),X+w/2,t)}});y+=r.h+4}
+   r.i.forEach((e,i)=>{const X=P+LW+G+(i%per)*(w+G),Y=y+G+Math.floor(i/per)*(r.ih+G),p=ps.get(tierPic(e));if(p){const k=Math.min(w/p.width,h/p.height);x.drawImage(p,X+(w-p.width*k)/2,Y+(h-p.height*k)/2,p.width*k,p.height*k)}else{x.strokeStyle='#3d4872';x.strokeRect(X+.5,Y+.5,w-1,h-1)}
+    x.fillStyle='#eceefb';x.font=`600 15px ${F}`;let t=tierPic(e)?Y+h+14:Y+h/2-(r.t[i].length-1)*8.5;r.t[i].forEach(z=>{x.fillText(z,X+w/2,t);t+=17});const s=tierNamed(e)&&tierPic(e)&&tierSub(e);if(s){x.fillStyle='#a2a9c6';x.font=`400 13px ${F}`;x.fillText(cut(s,w),X+w/2,t)}});y+=r.h+4}
   x.fillStyle='#a2a9c6';x.font=`400 16px ${F}`;x.textAlign='right';x.fillText('mecatol-archives.github.io',W-P,H-20);
   const o=await new Promise(r=>c.toBlob(r,'image/png')),name=`tier-list-${tierKey()}.png`,fl=new File([o],name,{type:'image/png'}),inC=(()=>{try{return /claude/.test(location.host)||!window.top.location.host}catch(e){return true}})();/* the Claude page may not start downloads */
   if(!inC&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl]});return}catch(e){if(e.name==='AbortError')return}}

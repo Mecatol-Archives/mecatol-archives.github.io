@@ -1,6 +1,6 @@
 // Keeps the site quick and usable offline.
 // SITE changes with every update of the site, PICS only when a card picture changes.
-const SITE = 'ma-v406', PICS = 'ma-pics-07d4c8bd';
+const SITE = 'ma-v407', PICS = 'ma-pics-07d4c8bd';
 const SHELL = ['/', '/app.css', '/app.js', '/head.js', '/data.json', '/manifest.webmanifest', '/icon-192.png', '/img/logo.webp', '/img/stars.svg',
   '/fonts/slider-ti4.woff2', '/fonts/ss3-400.woff2', '/fonts/ss3-400i.woff2', '/fonts/ss3-600.woff2', '/fonts/ss3-700.woff2'];
 self.addEventListener('install', e => {
