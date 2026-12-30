@@ -23,7 +23,7 @@ if(PG.build)need().then(()=>{
    for(const t of Object.keys(CAT))cat({st:{t},fsd:1,...(t==='Monument'?{hb:['Mon']}:{})});
    for(const k of Object.keys(TFCAT))cat({tf:1,st:{s:'TF',tfb:true,tfc:k}});
    for(const t of ['System','Objective','Exploration','Relic','Reference'])cat({tf:1,st:{t}});
-   R.push({st:{t:'Reference',sub:'Idx'},fsd:1},{tf:1,st:{t:'Reference',sub:'Idx'}},{st:{cmp:'_'},app:1},{tf:1,st:{cmp:'_'},app:1},{st:{t:'Leader',sub:'Table'},app:1});
+   R.push({st:{t:'Reference',sub:'Idx'},fsd:1},{tf:1,st:{t:'Reference',sub:'Idx'}},{st:{cmp:'_'},app:1},{tf:1,st:{cmp:'_'},app:1},{st:{t:'Leader',sub:'Table'},app:1},{st:{tier:'factions'},app:1},{tf:1,st:{tier:'factions'},app:1});
    FULL.filter(e=>e.t==='Faction').forEach(e=>{if(e.s!=='TF')R.push({st:{f:e.fk},...(e.hb?{hb:[e.s]}:{})});if(!e.hb)R.push({tf:1,st:{f:e.fk}})});return R},
   draw(r){let dep=null;if(!r.tf&&!r.app){const b=r.hb||[];set(r);const s0=sig();dep=HBS.filter(x=>{if(b.includes(x))return false;set({...r,hb:[...b,x]});return sig()!==s0});r.dep=dep}
    set(r);shown=9999;if(list.length>60&&!$('#more').hidden)draw(TERMS);document.querySelectorAll('.tnm2.abs').forEach(x=>x.classList.remove('abs'));

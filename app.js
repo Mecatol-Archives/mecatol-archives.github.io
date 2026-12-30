@@ -12,7 +12,7 @@ const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twi
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let FCOL={},ALL=[],FN={},BY={},shown=60,list=[],FULL=[];let HBON=null;
-const st={q:'',t:'',s:'',f:'',hb:false,nohl:false,only:'',xs:'',sx:[],ts:[],tfb:false,sub:'',rt:'',lm:false,us:'',tfc:'',tfk:'',rt0:'',cmp:''};const resetSt=()=>{st.q=st.t=st.s=st.f=st.only=st.xs=st.cmp=st.sub=st.rt=st.rt0=st.us=st.tfc=st.tfk='';st.sx=[];st.ts=[];st.tfb=false};const isAway=()=>!!(st.q||st.t||st.ts.length||st.f||st.only||st.tfb||st.cmp);const toMain=o=>{const y=$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0);if(!o||scrollY>y)window.scrollTo({top:y})};const STOPW=new Set(['of','the','a','an','and','or','to','in','on','at','for','by','is','it','as','be','with','from','into','your','you','that','this','each','any','all','can','may','not','its','up']);function hl(t){return []}
+const st={q:'',t:'',s:'',f:'',hb:false,nohl:false,only:'',xs:'',sx:[],ts:[],tfb:false,sub:'',rt:'',lm:false,us:'',tfc:'',tfk:'',rt0:'',cmp:'',tier:''};const resetSt=()=>{st.q=st.t=st.s=st.f=st.only=st.xs=st.cmp=st.tier=st.sub=st.rt=st.rt0=st.us=st.tfc=st.tfk='';st.sx=[];st.ts=[];st.tfb=false};const isAway=()=>!!(st.q||st.t||st.ts.length||st.f||st.only||st.tfb||st.cmp||st.tier);const toMain=o=>{const y=$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0);if(!o||scrollY>y)window.scrollTo({top:y})};const STOPW=new Set(['of','the','a','an','and','or','to','in','on','at','for','by','is','it','as','be','with','from','into','your','you','that','this','each','any','all','can','may','not','its','up']);function hl(t){return []}
 try{localStorage.removeItem('ti4s')}catch(e){}
 const BC={};
 const PU=id=>'/p/'+id+'.webp',pic=id=>Promise.resolve(PU(id));
@@ -150,6 +150,7 @@ function facTok(w){if(FALIAS[w])return FALIAS[w];if(!FWORDS){FWORDS=[];for(const
  if(w.length<2)return '';const c=FWORDS.filter(([k,ws])=>ws.some(x=>x.startsWith(w))).filter(([k])=>st.hb||!(ALL.find(x=>x.t==='Faction'&&x.fk===k)||{}).hb);if(!c.length)return '';c.sort((a,b)=>a[2]-b[2]||a[0].length-b[0].length);return c[0][0]}
 function shortcut(q){const ws=q.toLowerCase().trim().split(/\s+/).filter(Boolean);if(ws.length!==2)return null;{const fa=facTok(ws[0]),fb=facTok(ws[1]);const KO=['argent','xxcha','mentak'];if(fa&&fb&&fa!==fb){const k=[fa,fb].find(x=>x.startsWith('keleres')),o=[fa,fb].find(x=>KO.includes(x));if(k&&o)return {f:o,p:e=>e.t==='System'&&e.f2==='keleres'}}const k2=[[ws[0],ws[1]],[ws[1],ws[0]]].find(([a,b])=>(facTok(a)||'').startsWith('keleres')&&/^(home|homes|system|systems|hs|tile|tiles)$/.test(b));if(k2)return {f:'keleres',p:e=>e.t==='System'&&(e.f2==='keleres'||e.f==='keleres')}}for(const [a,b] of [[ws[0],ws[1]],[ws[1],ws[0]]]){const pr=UAL.find(([re])=>re.test(b));if(!pr)continue;const f=facTok(a);if(f)return {f,p:pr[1]}}return null}
 function run(){
+  if(st.tier){if(st.f||st.q||st.t||st.only||st.tfb||st.ts.length||st.cmp)st.tier='';else{list=[];RTC={};GCNT={};GROUP=false;draw([]);return}}
   const wantAct=/(^|\s)action:(\s|$)/i.test(st.q);
   const q0=wantAct?st.q.replace(/(^|\s)action:(?=\s|$)/ig,' '):st.q;
   const UPL={afb:'anti fighter barrage',sftt:'support for the throne',warsuns:'war sun',spacedock:'space dock',spacedocks:'space dock',dreadnaught:'dreadnought',dreadnaughts:'dreadnought',units:'unit',leaders:'leader',agents:'agent',commanders:'commander',heroes:'hero',relics:'relic',agendas:'agenda',laws:'law',directives:'directive',techs:'tech',technologies:'technology',abilities:'ability','faction abilities':'faction ability','action cards':'action card','strategy cards':'strategy card','promissory notes':'promissory note',breakthroughs:'breakthrough',explorations:'exploration','galactic events':'galactic event',events:'galactic event',event:'galactic event',objectives:'objective','secret objectives':'secret objective','public objectives':'public objective',secrets:'secret',systems:'system',monuments:'monument',mechs:'mech',flagships:'flagship',dreadnoughts:'dreadnought',dreads:'dreadnought',carriers:'carrier',cruisers:'cruiser',destroyers:'destroyer',fighters:'fighter','war suns':'war sun','space docks':'space dock',docks:'space dock',warsun:'war sun',traps:'trap','trap cards':'trap card',plots:'plot','plot cards':'plot card',superweapons:'superweapon','superweapon cards':'superweapon','superweapon card':'superweapon',intrigues:'intrigue','intrigue cards':'intrigue card','plan cards':'plan card','axis orders':'axis order','axis order cards':'axis order','axis order card':'axis order','code cards':'code card','policy cards':'policy card',policies:'policy','shrine cards':'shrine card',...(st.hb&&(x=>!x||x.includes('BR'))(effSrc())?{plans:'plan card'}:{})};const qn=SQN(q0).trim();
@@ -492,6 +493,139 @@ SUBS.TFB=[['FC','Faction cards',e=>e.t==='Faction card'],['SC','Strategy cards',
 SUBS.TF_Ab=[['Propulsion','Propulsion',e=>tfg(e)[0]===2],['Biotic','Biotic',e=>tfg(e)[0]===3],['Cybernetic','Cybernetic',e=>tfg(e)[0]===4],['Warfare','Warfare',e=>tfg(e)[0]===5],['Gen','Faction techs',e=>tfg(e)[0]===6],['Echo','Echoes',e=>tfg(e)[0]===7]];
 SUBS.TF_UU=[['Fs','Flagships',e=>/^Flagship/.test(e.u||'')],['Me','Mechs',e=>/^Mech/.test(e.u||'')],['Oth','Other units',e=>!/^(Flagship|Mech)/.test(e.u||'')]];
 SUBS.TF_AC=SUBS['Action card'];
+/* ---------- tier maker: pictures are dragged from the pool into tiers. Every list is kept in this browser. ---------- */
+const TIERU=re=>e=>re.test(e.u||''),TIERS=[ /* address, name, group, picture shape (e emblem, l wide, p upright, s system), which cards */
+ ['factions','Factions','Faction pieces','e',e=>e.t==='Faction'],
+ ['faction-abilities','Faction abilities','Faction pieces','e',e=>e.t==='Faction ability'],
+ ['agents','Agents','Faction pieces','l',e=>e.t==='Leader'&&/^Agent/.test(e.u||'')],
+ ['commanders','Commanders','Faction pieces','l',e=>e.t==='Leader'&&/^Commander/.test(e.u||'')],
+ ['heroes','Heroes','Faction pieces','l',e=>e.t==='Leader'&&/^Hero/.test(e.u||'')],
+ ['flagships','Flagships','Faction pieces','l',e=>e.t==='Unit'&&/^Flagship/.test(e.u||'')&&e.s!=='Mon'],
+ ['mechs','Mechs','Faction pieces','l',e=>e.t==='Unit'&&/^Mech/.test(e.u||'')&&e.s!=='Mon'],
+ ['unique-units','Other faction units','Faction pieces','l',e=>e.t==='Unit'&&!!e.f&&e.s!=='Mon'&&!/^(Flagship|Mech)/.test(e.u||'')],
+ ['monuments','Monuments','Faction pieces','l',e=>e.t==='Unit'&&e.s==='Mon'],
+ ['faction-technologies','Faction technologies','Faction pieces','l',e=>e.t==='Technology'&&!!e.f],
+ ['breakthroughs','Breakthroughs','Faction pieces','l',e=>e.t==='Breakthrough'],
+ ['promissory-notes','Promissory notes','Faction pieces','p',e=>e.t==='Promissory note'],
+ ['action-cards','Action cards','Decks','p',e=>e.t==='Action card'],
+ ['agendas','Agendas','Decks','p',e=>e.t==='Agenda'],
+ ['stage-1-objectives','Stage I objectives','Decks','p',e=>e.t==='Public objective'&&!/Stage II/.test(e.u||'')],
+ ['stage-2-objectives','Stage II objectives','Decks','p',e=>e.t==='Public objective'&&/Stage II/.test(e.u||'')],
+ ['secret-objectives','Secret objectives','Decks','p',e=>e.t==='Secret objective'],
+ ['explorations','Explorations','Decks','p',e=>e.t==='Exploration'],
+ ['relics','Relics','Decks','p',e=>e.t==='Relic'],
+ ['galactic-events','Galactic events','Decks','l',e=>e.t==='Galactic event'],
+ ['technologies','Technologies','On the table','l',e=>e.t==='Technology'&&!e.f],
+ ['strategy-cards','Strategy cards','On the table','p',e=>e.t==='Strategy card'],
+ ['systems','Systems','On the table','s',e=>e.t==='System'&&!/Hyperlane/i.test(e.u||'')]];
+const TIERTF=[['factions','Factions',"Twilight's Fall",'e',e=>e.t==='Faction'],...[['FC','l'],['SC','p'],['Ab','l'],['Ge','l'],['Pa','l'],['UU','l'],['AC','p'],['Ed','p']].map(([k,sh])=>{const d=SUBS.TFB.find(x=>x[0]===k);return [d[1].toLowerCase().replace(/ /g,'-'),d[1],"Twilight's Fall",sh,e=>e.t!=='Faction'&&d[2](e)]})];
+const tierLists=()=>TFM?TIERTF:TIERS,tierList=()=>tierLists().find(l=>l[0]===st.tier)||tierLists()[0],tierKey=()=>(TFM?'tf-':'')+tierList()[0];
+/* short names, the way players say them */
+const TIERN={ghost:'Creuss',titans:'Titans',keleres:'Keleres',firmament:'Firmament',bastion:'Last Bastion',ralnel:'Ral Nel',freesystems:'Free Systems',khrask:"L'Tokk Khrask",greentf:'Il Sai Lakoe'};
+const tierFac=k=>{const f=FULL.find(e=>e.t==='Faction'&&e.fk===k),n=(f?f.n:FN[k]||'').replace(/^The /,'');return TIERN[k]||(f&&f.s==='TF'?n:/ of /.test(n)?n.replace(/^.* of /,''):n.split(' ')[0])};
+const tierName=e=>e.t==='Faction'?tierFac(e.fk):e.n.replace(/\s*Ω+/g,'');
+const tierPic=e=>e.im||((e.pl||[]).find(p=>p.pc)||{}).pc||(BY['fa:'+e.f]||{}).im||'';
+function tierCards(){const on=fsOn(),f=tierList()[4],k=e=>e.f?tierFac(e.f):'~';return ALL.filter(e=>!e.dup&&(st.hb||!e.hb)&&(TFM?e.s==='TF':e.s!=='TF'&&on.includes(e.s))&&f(e)).sort((a,b)=>k(a).localeCompare(k(b))||tierName(a).localeCompare(tierName(b),undefined,{numeric:true}))}
+let TIERM=null,TIERUN=null;
+const tierUndo=()=>TIERUN&&TIERUN.k===tierKey()?TIERUN.t:'Reset';
+const tierNew=()=>['S','A','B','C','D'].map(n=>({n,i:[]}));
+function tierAll(){if(!TIERM){try{TIERM=JSON.parse(localStorage.getItem('mecatol-tier')||'null')}catch(e){}if(!TIERM||typeof TIERM!=='object'||Array.isArray(TIERM))TIERM={}}return TIERM}
+function tierRows(){const a=tierAll(),k=tierKey();if(!Array.isArray(a[k])||!a[k].length||a[k].some(r=>!r||typeof r.n!=='string'||!Array.isArray(r.i)))a[k]=tierNew();return a[k]}
+function tierSave(){try{localStorage.setItem('mecatol-tier',JSON.stringify(tierAll()))}catch(e){}}
+/* best is hot, worst is cold, whatever the number of tiers */
+function tierCol(i,n){const c=[[255,97,64],[255,156,66],[255,212,86],[150,206,122],[98,184,214]],t=n<2?0:i/(n-1)*4,a=Math.min(3,Math.floor(t)),f=t-a;return '#'+c[a].map((v,j)=>Math.round(v+(c[a+1][j]-v)*f).toString(16).padStart(2,'0')).join('')}
+const tierSub=e=>e.f&&e.t!=='Faction'&&tierList()[2]==='Faction pieces'?tierFac(e.f):'';
+function tierItem(e){const p=tierPic(e),s=tierSub(e),n=tierName(e);return `<button type="button" class="tier-i" data-ti="${esc(e.id)}" aria-label="${esc(n+(s?', '+s:''))}">${p?`<img data-b="${esc(p)}" alt="" draggable="false">`:''}<b>${esc(n)}</b>${s?`<small>${esc(s)}</small>`:''}</button>`}
+const tierLab=n=>`<span class="n${n.length<3?1:n.length<7?2:3}">${esc(n)}</span>`;
+function tierHtml(){const L=tierList(),cs=tierCards(),by=new Map(cs.map(e=>[e.id,e])),rs=tierRows(),used=new Set(rs.flatMap(r=>r.i)),pool=cs.filter(e=>!used.has(e.id)),touch=matchMedia('(pointer:coarse)').matches;
+ const G=[...new Set(tierLists().map(l=>l[2]))],has=l=>l[0]!=='monuments'||st.hb&&HBON.has('Mon');
+ const sel=G.map(g=>`<optgroup label="${esc(g)}">${tierLists().filter(l=>l[2]===g&&has(l)).map(l=>`<option value="${l[0]}"${l===L?' selected':''}>${esc(l[1])}</option>`).join('')}</optgroup>`).join('');
+ return `<div class="tier s-${L[3]}"><div class="tier-h"><h2>Tier maker</h2><select id="tiersel" aria-label="What to rank">${sel}</select><span class="tier-t"><button type="button" class="cmpo" data-tier="pic">Save picture</button><button type="button" class="cmpo" data-tier="add">Add tier</button><button type="button" class="cmpo" data-tier="reset">${tierUndo()}</button></span></div>
+ <div class="tier-g"><div class="tier-b">${rs.map((r,i)=>`<div class="tier-r" style="--tk:${tierCol(i,rs.length)}"><button type="button" class="tier-l" data-tl="${i}" aria-label="Tier ${esc(r.n)}: rename, move or remove">${tierLab(r.n)}</button><div class="tier-z" data-tz="${i}">${r.i.map(x=>by.get(x)).filter(Boolean).map(tierItem).join('')}</div></div>`).join('')}</div>
+ <div class="tier-p"><h3>Not ranked <i>${pool.length}</i></h3><p>${touch?'Hold a picture and drag it into a tier, or tap it and pick one. Tap a letter to rename, move or remove its tier.':'Drag a picture into a tier, or click it and pick one. Click a letter to rename, move or remove its tier.'}</p><div class="tier-z" data-tz="-1">${pool.map(tierItem).join('')}</div></div></div></div>`}
+const tierCount=()=>{const cs=new Set(tierCards().map(e=>e.id)),n=tierRows().reduce((a,r)=>a+r.i.filter(i=>cs.has(i)).length,0);return `${n} of ${cs.size} ranked`};
+/* what is on screen becomes the saved list; cards of a set that is switched off keep their place at the end */
+function tierRead(){const seen=new Set([...document.querySelectorAll('.tier .tier-i')].map(x=>x.dataset.ti));
+ tierRows().forEach((r,i)=>{const z=document.querySelector(`.tier [data-tz="${i}"]`);if(z)r.i=[...[...z.querySelectorAll('.tier-i')].map(x=>x.dataset.ti),...r.i.filter(x=>!seen.has(x))]});TIERUN=null;tierSave();tierMark()}
+function tierMark(){const p=document.querySelector('.tier-p');if(!p)return;p.querySelector('h3 i').textContent=p.querySelectorAll('.tier-i').length;$('#count').textContent=tierCount();const b=document.querySelector('[data-tier=reset]');if(b)b.textContent=tierUndo()}
+/* in the pool a card always stands at its usual place */
+function tierSpot(z,id,skip,o=tierCards().map(e=>e.id)){const i=o.indexOf(id);return [...z.children].find(y=>y.dataset.ti&&!skip.includes(y)&&o.indexOf(y.dataset.ti)>i)||null}
+function tierPut(id,row){const x=document.querySelector(`.tier .tier-i[data-ti="${CSS.escape(id)}"]`),z=document.querySelector(`.tier [data-tz="${row}"]`);if(!x||!z)return;const nx=x.parentNode.dataset.tz==='-1'?x.nextElementSibling||x.previousElementSibling:null;
+ if(row<0)z.insertBefore(x,tierSpot(z,id,[x]));else z.appendChild(x);
+ x.classList.remove('set');void x.offsetWidth;x.classList.add('set');tierRead();return nx}
+
+/* the small window for one card (pick a tier) or one tier (name, order) */
+function tierShut(){const m=$('#tierm');if(m)m.remove()}
+function tierOpen(at,html,cls){tierShut();const m=document.createElement('div');m.id='tierm';m.className=cls||'';m.setAttribute('role','dialog');m.innerHTML=typeof LX==='function'?LX(html):html;document.body.appendChild(m);m.querySelectorAll('img[data-b]').forEach(i=>load(i));
+ const put=()=>{const r=at.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,vw=document.documentElement.clientWidth,top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barh'))||0;let y=r.bottom+6;if(y+h>innerHeight-8)y=r.top-h-6;if(y<top+8)y=Math.max(top+8,Math.min(innerHeight-h-8,r.bottom+6));m.style.left=Math.max(8,Math.min(vw-w-8,r.left+r.width/2-w/2))+scrollX+'px';m.style.top=y+scrollY+'px'};put();return m}
+function tierMenu(x){const e=BY[x.dataset.ti];if(!e)return;const rs=tierRows(),in_=+x.parentNode.dataset.tz,sh=tierList()[3],p=sh!=='e'&&tierPic(e),s=tierSub(e);
+ const m=tierOpen(x,`${p?`<img data-b="${esc(p)}" alt="" class="${sh}">`:''}<div class="tier-mh"><b>${esc(e.t==='Faction'?e.n.replace(/^The /,''):tierName(e))}</b>${e.t==='Faction'?`<button type="button" class="tier-go" data-f="${esc(e.fk)}">Open</button>`:`<button type="button" class="tier-go" data-go="${esc(e.id)}">Open</button>`}</div><div class="tier-mr">${rs.map((r,i)=>`<button type="button" data-tp="${i}" style="--tk:${tierCol(i,rs.length)}"${i===in_?' class="on" aria-current="true"':''} aria-label="Tier ${esc(r.n)}">${tierLab(r.n)}</button>`).join('')}${in_>=0?'<button type="button" class="out" data-tp="-1">Take out</button>':''}</div>`);
+ m.setAttribute('aria-label',tierName(e));m.dataset.for=e.id;const f=m.querySelector('[data-tp]');if(f)f.focus({preventScroll:true})}
+function tierEdit(l){const i=+l.dataset.tl,rs=tierRows();const m=tierOpen(l,`<label>Name <input id="tiern" type="text" maxlength="14" autocomplete="off" value="${esc(rs[i].n)}"></label><div class="tier-mr"><button type="button" class="out" data-te="up"${i?'':' disabled'}>Move up</button><button type="button" class="out" data-te="down"${i<rs.length-1?'':' disabled'}>Move down</button><button type="button" class="out" data-te="del"${rs.length>1?'':' disabled'}>Remove</button></div>`,'ed');
+ m.setAttribute('aria-label','Tier '+rs[i].n);m.dataset.row=i;const f=m.querySelector('input');if(matchMedia('(hover:hover)').matches){f.focus({preventScroll:true});f.select()}}
+document.addEventListener('input',ev=>{if(ev.target.id!=='tiern')return;const i=+$('#tierm').dataset.row,r=tierRows()[i],l=document.querySelector(`.tier-l[data-tl="${i}"]`);r.n=ev.target.value.trim()||'–';l.innerHTML=tierLab(r.n);tierSave()});
+document.addEventListener('change',ev=>{if(ev.target.id!=='tiersel')return;st.tier=ev.target.value;run();$('#tiersel').focus({preventScroll:true})});
+
+/* dragging. Mouse: at once. Finger: after a short hold or a sideways pull, so that the page still scrolls. */
+let TDR=null,TDEND=0;/* 1: the click that follows a drop is not a click */
+function tierLift(){const d=TDR,r=d.el.getBoundingClientRect();tierShut();d.on=true;const g=d.g=d.el.cloneNode(true);g.classList.add('tier-ghost');g.removeAttribute('data-ti');g.style.width=r.width+'px';g.style.height=r.height+'px';const cs=getComputedStyle(d.el);for(const k of ['--tw','--th'])g.style.setProperty(k,cs.getPropertyValue(k));document.body.appendChild(g);
+ d.ox=d.sx-r.left;d.oy=d.sy-r.top;const p=d.gap=document.createElement('i');p.className='tier-gap';p.style.width=r.width+'px';p.style.height=r.height+'px';d.z=d.el.parentNode;d.z.insertBefore(p,d.el);d.el.classList.add('hole');document.documentElement.classList.add('tierdrag');if(d.touch&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}tierTick()}
+function tierTick(){const d=TDR;if(!d||!d.on)return;const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barh'))||0,e=64;let v=0;if(d.y<top+e)v=-(top+e-d.y)/4;else if(d.y>innerHeight-e)v=(d.y-innerHeight+e)/4;if(v)scrollBy({top:v,behavior:'instant'});
+ {const s=document.querySelector('.tier-p');if(s&&s.scrollHeight>s.clientHeight+2){const r=s.getBoundingClientRect();if(d.x>r.left&&d.x<r.right){if(d.y>r.bottom-e&&d.y<r.bottom+20)s.scrollTop+=8;else if(d.y<r.top+e&&d.y>r.top-20)s.scrollTop-=8}}}
+ d.g.style.transform=`translate(${d.x-d.ox}px,${d.y-d.oy}px) scale(1.08)`;tierAim();d.raf=requestAnimationFrame(tierTick)}
+function tierAim(){const d=TDR,o=document.elementFromPoint(d.x,d.y);let z=o&&o.closest('.tier-r,.tier-p');z=z&&z.querySelector('.tier-z');if(!z)return;
+ if(z!==d.z){d.z.parentNode.classList.remove('over');d.z=z}z.parentNode.classList.add('over');
+ let b=null;if(z.dataset.tz==='-1')b=tierSpot(z,d.id,[d.el],d.ord=d.ord||tierCards().map(e=>e.id));else for(const i of z.children){if(i===d.gap||i===d.el)continue;const r=i.getBoundingClientRect();if(d.y<r.top||d.y<=r.bottom&&d.x<r.left+r.width/2){b=i;break}}
+ let n=d.gap.nextElementSibling;if(n===d.el)n=n.nextElementSibling;if(d.gap.parentNode!==z||n!==b)z.insertBefore(d.gap,b)}
+function tierDrop(ok){const d=TDR;if(!d)return;TDR=null;clearTimeout(d.t);if(!d.on)return;cancelAnimationFrame(d.raf);TDEND=1;document.documentElement.classList.remove('tierdrag');d.z.parentNode.classList.remove('over');
+ if(ok&&d.far<8){d.gap.remove();d.el.classList.remove('hole');d.g.remove();tierMenu(d.el);return}
+ const moved=ok&&!(d.gap.nextElementSibling===d.el||d.gap.previousElementSibling===d.el);if(moved)d.gap.replaceWith(d.el);else d.gap.remove();d.el.classList.remove('hole');
+ const r=d.el.getBoundingClientRect(),g=d.g,still=matchMedia('(prefers-reduced-motion: reduce)').matches;if(still)g.remove();else{d.el.style.visibility='hidden';g.style.transition='transform .14s ease-out';g.style.transform=`translate(${r.left}px,${r.top}px)`;setTimeout(()=>{g.remove();d.el.style.visibility=''},140)}
+ if(moved)tierRead()}
+document.addEventListener('pointerdown',ev=>{TDEND=0;const x=ev.target.closest&&ev.target.closest('.tier .tier-i');if(!x||ev.button||!ev.isPrimary||TDR)return;TDR={el:x,id:x.dataset.ti,far:0,pid:ev.pointerId,x:ev.clientX,y:ev.clientY,sx:ev.clientX,sy:ev.clientY,touch:ev.pointerType!=='mouse'};const d=TDR;if(d.touch)d.t=setTimeout(()=>{if(TDR===d&&!d.on)tierLift()},180)});
+addEventListener('pointermove',ev=>{const d=TDR;if(!d||ev.pointerId!==d.pid)return;d.x=ev.clientX;d.y=ev.clientY;const dx=Math.abs(d.x-d.sx),dy=Math.abs(d.y-d.sy);d.far=Math.max(d.far,dx+dy);if(d.on)return;
+ if(!d.touch){if(dx+dy>4)tierLift()}else if(dx>8&&dx>dy*1.4)tierLift();else if(dy>8||dx>12)tierDrop(false)});
+addEventListener('pointerup',ev=>{if(TDR&&ev.pointerId===TDR.pid)tierDrop(true)});addEventListener('pointercancel',ev=>{if(TDR&&ev.pointerId===TDR.pid)tierDrop(false)});addEventListener('blur',()=>tierDrop(false));
+document.addEventListener('touchmove',ev=>{if(TDR&&TDR.on&&ev.cancelable)ev.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',ev=>{if(TDR&&TDR.touch)ev.preventDefault()});document.addEventListener('dragstart',ev=>{if(ev.target.closest&&ev.target.closest('.tier-i'))ev.preventDefault()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(TDR){tierDrop(false);ev.preventDefault()}else if($('#tierm')){const i=$('#tierm').dataset.for;tierShut();const x=i&&document.querySelector(`.tier-i[data-ti="${CSS.escape(i)}"]`);if(x)x.focus({preventScroll:true})}return}
+ if(ev.target.id==='tiern'&&ev.key==='Enter'){tierShut();return}
+ const x=ev.target.closest&&ev.target.closest('.tier .tier-i');if(x&&/^[0-9]$/.test(ev.key)&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){const n=+ev.key-1;if(n<tierRows().length){const nx=tierPut(x.dataset.ti,n);if(nx)nx.focus()}ev.preventDefault()}});
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
+ if(t.closest('#tmo')){push();resetSt();st.tier=tierLists()[0][0];sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)});return}
+ if(TDEND){TDEND=0;return}
+ const tp=t.closest('[data-tp]');if(tp){const id=$('#tierm').dataset.for;tierShut();const nx=tierPut(id,+tp.dataset.tp);if(nx&&matchMedia('(hover:hover)').matches)nx.focus({preventScroll:true});return}
+ const te=t.closest('[data-te]');if(te){const rs=tierRows(),i=+$('#tierm').dataset.row,k=te.dataset.te;TIERUN=null;if(k==='del'){TIERUN={k:tierKey(),r:JSON.parse(JSON.stringify(rs)),t:'Undo remove'};rs.splice(i,1)}else{const j=i+(k==='up'?-1:1);[rs[i],rs[j]]=[rs[j],rs[i]]}tierSave();run();if(k!=='del'){const l=document.querySelector(`.tier-l[data-tl="${i+(k==='up'?-1:1)}"]`);if(l)tierEdit(l)}return}
+ const m=$('#tierm');if(m&&!m.contains(t)){const own=m.dataset.for&&t.closest(`.tier-i[data-ti="${CSS.escape(m.dataset.for)}"]`)||m.dataset.row&&t.closest(`.tier-l[data-tl="${m.dataset.row}"]`);tierShut();if(own)return}
+ const x=t.closest('.tier .tier-i');if(x){tierMenu(x);return}
+ const l=t.closest('.tier .tier-l');if(l){tierEdit(l);return}
+ const b=t.closest('[data-tier]');if(!b)return;const k=b.dataset.tier;
+ if(k==='add'){const rs=tierRows(),n='SABCDEFGHIJKLMNOPQRTUVWXYZ'.split('').find(c=>!rs.some(r=>r.n===c))||'New';rs.push({n,i:[]});TIERUN=null;tierSave();run()}
+ else if(k==='reset'){const a=tierAll(),q=tierKey();if(TIERUN&&TIERUN.k===q){a[q]=TIERUN.r;TIERUN=null}else{TIERUN={k:q,r:tierRows(),t:'Undo reset'};a[q]=tierNew()}tierSave();run()}
+ else if(k==='pic')tierPicture(b)});
+
+/* the finished list as one picture */
+async function tierPicture(b){const L=tierList(),by=new Map(tierCards().map(e=>[e.id,e])),rs=tierRows().map((r,i,a)=>({n:r.n,c:tierCol(i,a.length),i:r.i.map(x=>by.get(x)).filter(Boolean)}));const was=b.textContent;
+ if(!rs.some(r=>r.i.length)){b.textContent='Rank something first';setTimeout(()=>{b.textContent=was},1800);return}
+ b.textContent='Drawing…';b.disabled=true;
+ try{const F='"Source Sans 3",sans-serif',T='"Slider TI4","Source Sans 3",sans-serif';await Promise.all([`40px ${T}`,`600 15px ${F}`,`400 15px ${F}`].map(f=>document.fonts.load(f)));
+  const img=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+  const [w,h]={e:[100,84],l:[152,101],p:[100,142],s:[118,103]}[L[3]],W=1200,P=24,LW=120,G=10,per=Math.floor((W-2*P-LW-G)/(w+G)),top=88,c=document.createElement('canvas'),x=c.getContext('2d');
+  const cut=(t,m)=>{if(x.measureText(t).width<=m)return t;while(t.length>1&&x.measureText(t+'…').width>m)t=t.slice(0,-1);return t.trim()+'…'};
+  const wrap=(t,m,n)=>{const o=[];let l='';for(const q of t.split(' ')){const y=l?l+' '+q:q;if(l&&x.measureText(y).width>m){o.push(l);l=q}else l=y}o.push(l);return o.length>n?[...o.slice(0,n-1),cut(o.slice(n-1).join(' '),m)]:o.map(q=>cut(q,m))};
+  x.font=`600 15px ${F}`;for(const r of rs){r.t=r.i.map(e=>wrap(tierName(e),w,2));r.ih=h+5+Math.max(1,...r.t.map(t=>t.length))*17+(r.i.some(tierSub)?15:0);r.h=r.i.length?Math.ceil(r.i.length/per)*(r.ih+G)+G:76}
+  const H=top+rs.reduce((a,r)=>a+r.h+4,0)+44,S=Math.min(2,Math.sqrt(12e6/(W*H)));c.width=W*S;c.height=H*S;x.scale(S,S);x.imageSmoothingQuality='high';x.fillStyle='#0b0f1e';x.fillRect(0,0,W,H);
+  const lo=await img($('h1.logo img').src);if(lo)x.drawImage(lo,P,26,40*lo.width/lo.height,40);x.fillStyle='#eceefb';x.textBaseline='middle';x.textAlign='right';x.font=`30px ${T}`;x.fillText(L[1].toUpperCase(),W-P,48);
+  const ps=new Map(await Promise.all([...new Set(rs.flatMap(r=>r.i.map(tierPic)))].filter(Boolean).map(async p=>[p,await img(await pic(p))])));
+  let y=top;for(const r of rs){x.fillStyle='#141a30';x.fillRect(P,y,W-2*P,r.h);x.fillStyle=r.c;x.fillRect(P,y,LW,r.h);x.fillStyle='#0b0f1e';x.textAlign='center';const N=r.n.toUpperCase();let fs=N.length<3?46:26;x.font=`${fs}px ${T}`;let ls=wrap(N,LW-14,3);while(fs>13&&ls.some(q=>/…$/.test(q))){fs-=2;x.font=`${fs}px ${T}`;ls=wrap(N,LW-14,3)}ls.forEach((q,i)=>x.fillText(q,P+LW/2,y+r.h/2+(i-(ls.length-1)/2)*fs*1.08));
+   r.i.forEach((e,i)=>{const X=P+LW+G+(i%per)*(w+G),Y=y+G+Math.floor(i/per)*(r.ih+G),p=ps.get(tierPic(e));if(p){const k=Math.min(w/p.width,h/p.height);x.drawImage(p,X+(w-p.width*k)/2,Y+(h-p.height*k)/2,p.width*k,p.height*k)}
+    x.fillStyle='#eceefb';x.font=`600 15px ${F}`;let t=Y+h+14;r.t[i].forEach(z=>{x.fillText(z,X+w/2,t);t+=17});const s=tierSub(e);if(s){x.fillStyle='#a2a9c6';x.font=`400 13px ${F}`;x.fillText(cut(s,w),X+w/2,t)}});y+=r.h+4}
+  x.fillStyle='#a2a9c6';x.font=`400 16px ${F}`;x.textAlign='right';x.fillText('mecatol-archives.github.io',W-P,H-20);
+  const o=await new Promise(r=>c.toBlob(r,'image/png')),name=`tier-list-${tierKey()}.png`,fl=new File([o],name,{type:'image/png'}),inC=(()=>{try{return /claude/.test(location.host)||!window.top.location.host}catch(e){return true}})();/* the Claude page may not start downloads */
+  if(!inC&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl]});return}catch(e){if(e.name==='AbortError')return}}
+  const u=URL.createObjectURL(o);if(inC){$('#lb img').src=u;$('#lb').hidden=false;ovSync();return}
+  const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)
+ }catch(e){console.error(e);b.textContent='Could not draw it';await new Promise(r=>setTimeout(r,1800))}finally{b.disabled=false;b.textContent=was}}
 function srcSubs(T){const ss=[...new Set(ALL.filter(e=>(st.hb||!e.hb)&&tkey(e)===T).map(e=>e.s))];ss.sort((a,b)=>SRC.indexOf(a)-SRC.indexOf(b));return ss.length>1?ss.map(x=>[x,SH[x]||x,e=>e.s===x]):null}
 function subDefs(T){return SUBS[T]||(T==='Faction'?srcSubs(T):undefined)}
 function subType(){if(TFB())return st.tfc?(SUBS['TF_'+st.tfc]?'TF_'+st.tfc:''):'TFB';const t=ftSel();if(t.length===2&&OBJ2.every(x=>t.includes(x)))return 'Objective';return t.length===1&&subDefs(t[0])?t[0]:''}
@@ -528,10 +662,10 @@ function ruleDoc(es){const opts=es.map(e=>`<option value="r-${esc(e.id)}">${esc(
   return `<label class="rjump">Jump to <select onchange="if(this.value)rjump(this.value)"><option value="">a rule…</option>${opts}</select></label><button type="button" class="rall" onclick="const d=this.parentElement.querySelectorAll('.rsec'),o=[...d].some(x=>!x.open);d.forEach(x=>x.open=o);this.textContent=o?'Collapse all':'Expand all'">Expand all</button><div class="rgrid">`+es.map(e=>{const num=(/^Rules Reference (\d+)/.exec(e.u||'')||['',''])[1];
     return `<details class="rsec" id="r-${esc(e.id)}"><summary><h3>${num?`<span class="rnum">${num}</span> `:''}${esc(e.n)}</h3></summary><div class="rbd${e.nt?' hc':''}"><div class="rmn">${e.no?`<p class="rnote"><b>Ruling note:</b> ${esc(e.no)}</p>`:''}${para(e.x||'')}${e.eref?`<div class="nrw"><p class="nrn">Costs, clockwise from the top: 5 resources, 2 action cards, 5 influence, 1 unscored secret objective, exhaust a planet with a technology specialty, 3 trade goods.</p><p class="nrn"><b>Jupiter Brain</b>, the Thunder's Edge legendary ability: gain your breakthrough when you gain this card if you don't already have it. You may exhaust it at the end of your turn to perform an action.</p><div class="nrimg nrpics"><a href="/img/expedition.webp" onclick="event.preventDefault();zoomImg(this.href)"><img class="nrwh" src="/img/expedition.webp" width="446" height="446" alt="Expedition token"></a><a href="/img/jupiterbrain.webp" onclick="event.preventDefault();zoomImg(this.href)"><img src="/img/jupiterbrain.webp" width="750" height="500" alt="Jupiter Brain legendary planet card"></a></div></div>`:''}${e.nref?`<div class="nrw"><p class="nrn">Hits are assigned to units lower in the list first. Any player other than the active player rolls for neutral units; they always use every unit ability they can and can't retreat.</p><a class="nrimg" href="/img/neutralref.webp" onclick="event.preventDefault();zoomImg(this.href)"><img src="/img/neutralref.webp" width="641" height="1100" alt="Neutral unit reference card"></a></div>`:''}${e.nt?`<details class="nts"><summary>Clarifications (tirules2)</summary>${para(e.nt)}</details>`:''}${e.ln&&e.ln[0]?`<p class="rrel">Related: ${e.ln[0][1].filter(i=>BY[i]).map(i=>BY[i].t!=='Reference'||LRRX(BY[i])?`<button type="button" class="tlk" data-go="${esc(i)}">${esc(BY[i].n)}</button>`:`<a href="#r-${esc(i)}" onclick="event.preventDefault();rjump('r-${esc(i)}')">${esc(BY[i].n)}</a>`).join(', ')}</p>`:''}</div>${e.nt?`<aside class="rcl"><h4>Clarifications <small>tirules2</small></h4>${para(e.nt)}</aside>`:''}</div></details>`}).join('')+'</div>'}
 let HOMEK='';
-function draw(terms){TERMS=terms;
+function draw(terms){TERMS=terms;tierShut();
   SEEN.clear();
   if(st.cmp&&(st.f||st.q||st.t||st.only||st.tfb||st.ts.length))st.cmp='';
-  const browsing=!st.q&&!st.t&&!st.ts.length&&!st.f&&!st.only&&!st.tfb&&!st.lm&&!st.cmp;
+  const browsing=!st.q&&!st.t&&!st.ts.length&&!st.f&&!st.only&&!st.tfb&&!st.lm&&!st.cmp&&!st.tier;
   $('#home').hidden=!browsing;
   if(browsing){const ex=effSrc()||srcsVis(),hbok=e=>st.hb||!e.hb;const facs=visFacs().filter(f=>TFM||ex.includes(f.s));
     const key=ex.join(',')+'|'+st.hb+'|'+TFM;if(HOMEK!==key){HOMEK=key;$('#browse').innerHTML=browseHtml(ALL.filter(e=>hbok(e)&&(ex.includes(e.s)||e.s==='TF'||e.t==='Reference')));$('#libs').innerHTML=LIBHTML;$('#facs').innerHTML=wall(facs);drawFtabs(facs);homeTF();
@@ -541,6 +675,7 @@ function draw(terms){TERMS=terms;
   if(TFM&&!browsing&&TFA.has(st.t)&&!st.q&&!st.f&&!st.only){const nu={Relic:['re:mawofworlds','re:prophetstears','re:quantumcore'],Objective:['ob:baf','ob:dp','ob:dtd','ob:sb'],System:['pt:thundersedge']}[st.t];if(nu)$('#res').insertAdjacentHTML('afterbegin',`<div class="tfnote"><b>Not used in Twilight's Fall:</b> ${nu.filter(i=>BY[i]).map(i=>`<button type="button" class="tfnb" data-go="${i}">${esc(BY[i].n)}</button>`).join('')}</div>`)}
   {const nd=document.getElementById('r-rf:neutral');if(nd&&st.t==='Reference'&&!st.q){const sc=nd.closest('.cgp');if(sc)sc.classList.add('nonly')}}
   if(st.cmp&&!browsing){$('#res').innerHTML=cmpHtml();$('#subf').hidden=true;setTimeout(()=>{const n=cmpSel().length;$('#count').textContent=n?`Comparing ${n} faction${n>1?'s':''}`:'Compare factions'})}
+  if(st.tier){$('#res').innerHTML=tierHtml();$('#subf').hidden=true}
   $('#more').hidden=browsing||(cpt&&!st.lm)||shown>=list.length||!!st.cmp||(!!st.q&&!st.only);
   $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`;
   if(st.f&&!st.q&&!st.t&&!st.s&&!st.only)factionTabs();
@@ -549,7 +684,7 @@ function draw(terms){TERMS=terms;
   fitNames();
   hydrate();
   $('#clr').hidden=browsing&&!st.only&&!fsFil();drawBack();if(st.t!=='System')st.sx=[];
-  $('#count').textContent=browsing?`${ALL.filter(e=>(st.hb||!e.hb)&&(effSrc()||srcsVis()).includes(e.s)).length} entries`:st.t==='Reference'&&st.sub==='Idx'&&!st.q?`${idxItems().length} entries`:st.t==='Leader'&&st.sub==='Table'&&!st.q?'My table':`${list.length} result${list.length===1?'':'s'}`}
+  $('#count').textContent=st.tier?tierCount():browsing?`${ALL.filter(e=>(st.hb||!e.hb)&&(effSrc()||srcsVis()).includes(e.s)).length} entries`:st.t==='Reference'&&st.sub==='Idx'&&!st.q?`${idxItems().length} entries`:st.t==='Leader'&&st.sub==='Table'&&!st.q?'My table':`${list.length} result${list.length===1?'':'s'}`}
 
 function ftVis(){const on=false;$('#ft').hidden=!on;document.body.classList.toggle('noft',!on)}
 function sync(){$('#q').value=st.only?'':st.q;drawFt();drawFs();$('#ff').value=st.f;save();ftVis();
@@ -558,7 +693,7 @@ function sync(){$('#q').value=st.only?'':st.q;drawFt();drawFs();$('#ff').value=s
 const UICON={"Monument":"/ic/u-monument.webp","Carrier":"/ic/u-carrier.webp","Cruiser":"/ic/u-cruiser.webp","Destroyer":"/ic/u-destroyer.webp","Dreadnought":"/ic/u-dreadnought.webp","Fighter":"/ic/u-fighter.webp","Flagship":"/ic/u-flagship.webp","Infantry":"/ic/u-infantry.webp","Mech":"/ic/u-mech.webp","PDS":"/ic/u-pds.webp","Space Dock":"/ic/u-space-dock.webp","War Sun":"/ic/u-war-sun.webp"};
 
 const HIST=[];
-function label(x){if(x.cmp)return 'Compare factions';if(x.t==='Reference'&&x.sub==='Idx')return 'A–Z index';if(x.t==='Leader'&&x.sub==='Table')return 'My table';if(x.tfc&&x.s==='TF'){const d=SUBS.TFB.find(y=>y[0]===x.tfc);if(d)return d[1]}if(x.f&&!x.q&&!x.t&&!x.s){const f=FULL.find(e=>e.fk===x.f);return f?f.n.replace(/^The /,''):'faction'}if(x.q)return '“'+x.q+'”';if(x.t)return PL(x.t);if(x.s)return SRCN[x.s];if(x.ts&&x.ts.length)return x.ts.map(PL).join(' + ');return 'start'}
+function label(x){if(x.cmp)return 'Compare factions';if(x.tier)return 'Tier maker';if(x.t==='Reference'&&x.sub==='Idx')return 'A–Z index';if(x.t==='Leader'&&x.sub==='Table')return 'My table';if(x.tfc&&x.s==='TF'){const d=SUBS.TFB.find(y=>y[0]===x.tfc);if(d)return d[1]}if(x.f&&!x.q&&!x.t&&!x.s){const f=FULL.find(e=>e.fk===x.f);return f?f.n.replace(/^The /,''):'faction'}if(x.q)return '“'+x.q+'”';if(x.t)return PL(x.t);if(x.s)return SRCN[x.s];if(x.ts&&x.ts.length)return x.ts.map(PL).join(' + ');return 'start'}
 const FWD=[];let HCUR=0,HBASE=0,OVH=0,OVIGN=0,OVT=0;
 try{HBASE=HCUR=(history.state&&history.state.ma)||0;history.replaceState({...history.state,ma:HCUR},'',location.href)}catch(e){}
 const snap=()=>({st:{...st,ts:[...st.ts],sx:[...st.sx]},tf:TFM,y:scrollY});
@@ -788,12 +923,12 @@ function ingest(d){
     if(r.right+g+W<=vw-8){x=r.right+g;y=r.top}else if(r.left-W-g>=8){x=r.left-W-g;y=r.top}
     else{x=Math.max(8,Math.min(vw-W-8,r.left));y=r.bottom+g;if(y+H>vh-8)y=r.top-H-g}
     y=Math.max(8,Math.min(vh-H-8,y));pop.style.left=x+'px';pop.style.top=y+'px'}
-  function show(el,h){const e=BY[el.dataset.go];if(!h&&!DATA){if(el.href)frag(el.href).then(x=>{if(x&&cur===el)show(el,x)});return}if(!h&&!e)return;
+  function show(el,h){const e=BY[el.dataset.go||el.dataset.ti];if(!h&&!DATA){if(el.href)frag(el.href).then(x=>{if(x&&cur===el)show(el,x)});return}if(!h&&!e)return;
     pop.innerHTML=h||card(e,[]);pop.querySelectorAll('article details').forEach(x=>x.remove());
     pop.querySelectorAll('img[data-b]').forEach(im=>load(im));pop.hidden=false;place(el);
     pop.querySelectorAll('img').forEach(im=>im.addEventListener('load',()=>{if(cur===el)place(el)},{once:true}))}
-  document.addEventListener('mouseover',ev=>{const el=ev.target.closest('#res [data-go]');if(el===cur)return;
-    if(!el){if(cur)hide();return}
+  document.addEventListener('mouseover',ev=>{const el=ev.target.closest('#res [data-go],#res .tier:not(.s-e) .tier-i');if(el===cur)return;
+    if(!el||document.documentElement.classList.contains('tierdrag')||document.getElementById('tierm')){if(cur)hide();return}
     clearTimeout(tm);pop.hidden=true;cur=el;tm=setTimeout(()=>{if(cur===el)show(el)},220)});
   document.addEventListener('mousedown',hide,true);addEventListener('scroll',hide,{passive:true});addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 })();
@@ -831,6 +966,7 @@ function catUrl(x){const sub=(T,k)=>{const d=k&&(SUBS[T]||[]).find(y=>y[0]===k);
   return CAT[x.t]?BASE()+CAT[x.t]+'/'+sub(x.t,x.sub):''}
 function urlNow(){
   if(st.cmp){const s=cmpSel();return BASE()+'compare/'+(s.length?'?f='+s.join(','):'')}
+  if(st.tier){const l=tierList();return BASE()+'tier-maker/'+(l===tierLists()[0]?'':'?of='+l[0])}
   if(st.only)return BY[st.only]&&cardUrl(BY[st.only])||BASE();
   if(st.q)return BASE()+'?q='+encodeURIComponent(st.q).replace(/%20/g,'+')+(CAT[st.rt0]?'&in='+CAT[st.rt0]:'');
   if(st.f&&!st.t&&!st.s)return facUrl(st.f)||BASE();
@@ -838,6 +974,7 @@ function urlNow(){
 const SITE='Mecatol Archives',bare=n=>n.replace(/\s*Ω+/g,'').replace(/^The /,'');
 function titleNow(){const tf=TFM?" – Twilight's Fall":'';
   if(st.cmp){const n=cmpSel().map(k=>bare(FN[k]||k));return (n.length?'Compare '+n.join(', '):'Compare factions')+tf+' – '+SITE}
+  if(st.tier){const l=tierList();return 'Tier maker'+(l===tierLists()[0]?'':': '+l[1])+tf+' – '+SITE}
   if(st.only){const e=BY[st.only];return e?`${e.n.replace(/\s*Ω+/g,'')} (${[IDXL(e).toLowerCase(),e.f&&FN[e.f]?bare(FN[e.f]):'',e.hb&&!(FBY[e.f]&&FBY[e.f].hb)?HBN[e.s].replace(' factions',''):''].filter(Boolean).join(', ')})${tf} – ${SITE}`:SITE}
   if(st.q)return `“${st.q}”${tf} – ${SITE}`;
   if(st.f&&!st.t&&!st.s){const f=FKS(st.f);return (f?f.n:'Faction')+tf+' – '+SITE}
@@ -854,6 +991,7 @@ function routeOf(p){const a=p.split('/').filter(x=>x&&x!=='index.html'),tf=a[0]=
   else if(x==='cards'||x==='rules'&&y){const e=card(e=>e.t!=='Faction'&&(e.t==='Reference')===(x==='rules'));if(e){const f=FBY[e.f];st={only:e.id,q:e.n,t:tkey(e)};hb=[e.hb&&e.s,f&&f.hb&&f.s]}}
   else if(x==='a-z')st={t:'Reference',sub:'Idx'};
   else if(x==='compare')st={cmp:'_'};
+  else if(x==='tier-maker')st={tier:'factions'};
   else if(x==='my-table')st={t:'Leader',sub:'Table'};
   else{const c=tf&&Object.keys(TFCAT).find(k=>TFCAT[k]===x),t=!c&&Object.keys(CAT).find(k=>CAT[k]===x);if(c)st={s:'TF',tfb:true,tfc:c,...sub('TF_'+c,y)};else if(t){st={t,...sub(t,y)};if(t==='Monument')hb=['Mon']}}
   return st&&{tf,st,hb:hb.filter(Boolean)}}
@@ -877,7 +1015,7 @@ function LX(h){return String(h).replace(/<button([^>]*)>([\s\S]*?)<\/button>/g,(
 {const c0=card;card=(e,t)=>LX(c0(e,t))}
 {const f0=facNav;facNav=()=>{f0();['#pvf','#nxf'].forEach(k=>{const n=$(k);if(n.dataset.to)n.href=facUrl(n.dataset.to)});document.querySelectorAll('.c.fa>.fnav button,.c.fa>.cmpb').forEach(b=>{b.outerHTML=LX(b.outerHTML)})}}
 /* links in the header belong to the game mode that is on */
-function chrome(){const b=BASE();$('h1.logo a').href=$('#clr').href=b;$('#idxb').href=b+'a-z/';$('#cmpo').href=b+'compare/'}
+function chrome(){const b=BASE();$('h1.logo a').href=$('#clr').href=b;$('#idxb').href=b+'a-z/';$('#cmpo').href=b+'compare/';$('#tmo').href=b+'tier-maker/'}
 {const h0=homeTF;homeTF=()=>{h0();chrome()}}
 /* in the A–Z index a faction opens its page */
 {const g0=go;go=id=>{const e=BY[id];if(e&&e.t==='Faction')fac(e.fk);else g0(id)}}
@@ -948,14 +1086,14 @@ function adopt(){
   const qs=new URLSearchParams(location.search),done=()=>document.documentElement.classList.remove('wait');let dyn=!!(PG.app||PG.build||MA.lost);
   if(PG.home&&(qs.get('q')||'').trim()){st.q=qs.get('q');dyn=true; /* in: the category the search was started from */
     const k=Object.keys(CAT).find(k=>CAT[k]===qs.get('in'));if(k){st.rt0=st.rt=k;if(TFM?TFA.has(k)||TFL.has(k):fsFil()&&k==='Reference')st.tfk=k}}
-  if(st.cmp&&qs.get('f'))st.cmp=qs.get('f');
+  const more=()=>{if(st.cmp&&qs.get('f'))st.cmp=qs.get('f');if(st.tier&&tierLists().some(l=>l[0]===qs.get('of')))st.tier=qs.get('of')};more();
   if(qs.get('me')&&st.sub==='Table'){TME=qs.get('me');tSave()}
   if(!TFM&&(st.hb&&(PG.dep||[]).some(x=>HBON.has(x))||FSEL&&PG.fsd))dyn=true;
   try{if(MA.pv)history.replaceState({...history.state,pv:MA.pv},'')}catch(e){}
   adopt();
   if(!dyn){done();return}
   need().then(()=>{if(PG.build)return;const y=MA.nt==='navigate'?null:(history.state||{}).y;
-    if(MA.lost){const r=routeOf(location.pathname);if(r){TFM=r.tf;sets(r.hb);Object.assign(st,r.st);if(st.cmp&&qs.get('f'))st.cmp=qs.get('f');applyHB();setup()}}
+    if(MA.lost){const r=routeOf(location.pathname);if(r){TFM=r.tf;sets(r.hb);Object.assign(st,r.st);more();applyHB();setup()}}
     sync();done();if(y!=null)scrollTo(0,y);else if(MA.lost&&MA['in'])toMain()}).catch(done);
   let yt;addEventListener('scroll',()=>{clearTimeout(yt);yt=setTimeout(()=>{try{history.replaceState({...history.state,y:Math.round(scrollY)},'')}catch(e){}},250)},{passive:true})})();
 }

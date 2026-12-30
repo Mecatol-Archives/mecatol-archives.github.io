@@ -23,6 +23,7 @@ function catUrl(x){const sub=(T,k)=>{const d=k&&(SUBS[T]||[]).find(y=>y[0]===k);
   return CAT[x.t]?BASE()+CAT[x.t]+'/'+sub(x.t,x.sub):''}
 function urlNow(){
   if(st.cmp){const s=cmpSel();return BASE()+'compare/'+(s.length?'?f='+s.join(','):'')}
+  if(st.tier){const l=tierList();return BASE()+'tier-maker/'+(l===tierLists()[0]?'':'?of='+l[0])}
   if(st.only)return BY[st.only]&&cardUrl(BY[st.only])||BASE();
   if(st.q)return BASE()+'?q='+encodeURIComponent(st.q).replace(/%20/g,'+')+(CAT[st.rt0]?'&in='+CAT[st.rt0]:'');
   if(st.f&&!st.t&&!st.s)return facUrl(st.f)||BASE();
@@ -30,6 +31,7 @@ function urlNow(){
 const SITE='Mecatol Archives',bare=n=>n.replace(/\s*Ω+/g,'').replace(/^The /,'');
 function titleNow(){const tf=TFM?" – Twilight's Fall":'';
   if(st.cmp){const n=cmpSel().map(k=>bare(FN[k]||k));return (n.length?'Compare '+n.join(', '):'Compare factions')+tf+' – '+SITE}
+  if(st.tier){const l=tierList();return 'Tier maker'+(l===tierLists()[0]?'':': '+l[1])+tf+' – '+SITE}
   if(st.only){const e=BY[st.only];return e?`${e.n.replace(/\s*Ω+/g,'')} (${[IDXL(e).toLowerCase(),e.f&&FN[e.f]?bare(FN[e.f]):'',e.hb&&!(FBY[e.f]&&FBY[e.f].hb)?HBN[e.s].replace(' factions',''):''].filter(Boolean).join(', ')})${tf} – ${SITE}`:SITE}
   if(st.q)return `“${st.q}”${tf} – ${SITE}`;
   if(st.f&&!st.t&&!st.s){const f=FKS(st.f);return (f?f.n:'Faction')+tf+' – '+SITE}
@@ -46,6 +48,7 @@ function routeOf(p){const a=p.split('/').filter(x=>x&&x!=='index.html'),tf=a[0]=
   else if(x==='cards'||x==='rules'&&y){const e=card(e=>e.t!=='Faction'&&(e.t==='Reference')===(x==='rules'));if(e){const f=FBY[e.f];st={only:e.id,q:e.n,t:tkey(e)};hb=[e.hb&&e.s,f&&f.hb&&f.s]}}
   else if(x==='a-z')st={t:'Reference',sub:'Idx'};
   else if(x==='compare')st={cmp:'_'};
+  else if(x==='tier-maker')st={tier:'factions'};
   else if(x==='my-table')st={t:'Leader',sub:'Table'};
   else{const c=tf&&Object.keys(TFCAT).find(k=>TFCAT[k]===x),t=!c&&Object.keys(CAT).find(k=>CAT[k]===x);if(c)st={s:'TF',tfb:true,tfc:c,...sub('TF_'+c,y)};else if(t){st={t,...sub(t,y)};if(t==='Monument')hb=['Mon']}}
   return st&&{tf,st,hb:hb.filter(Boolean)}}
@@ -69,7 +72,7 @@ function LX(h){return String(h).replace(/<button([^>]*)>([\s\S]*?)<\/button>/g,(
 {const c0=card;card=(e,t)=>LX(c0(e,t))}
 {const f0=facNav;facNav=()=>{f0();['#pvf','#nxf'].forEach(k=>{const n=$(k);if(n.dataset.to)n.href=facUrl(n.dataset.to)});document.querySelectorAll('.c.fa>.fnav button,.c.fa>.cmpb').forEach(b=>{b.outerHTML=LX(b.outerHTML)})}}
 /* links in the header belong to the game mode that is on */
-function chrome(){const b=BASE();$('h1.logo a').href=$('#clr').href=b;$('#idxb').href=b+'a-z/';$('#cmpo').href=b+'compare/'}
+function chrome(){const b=BASE();$('h1.logo a').href=$('#clr').href=b;$('#idxb').href=b+'a-z/';$('#cmpo').href=b+'compare/';$('#tmo').href=b+'tier-maker/'}
 {const h0=homeTF;homeTF=()=>{h0();chrome()}}
 /* in the A–Z index a faction opens its page */
 {const g0=go;go=id=>{const e=BY[id];if(e&&e.t==='Faction')fac(e.fk);else g0(id)}}
@@ -140,13 +143,13 @@ function adopt(){
   const qs=new URLSearchParams(location.search),done=()=>document.documentElement.classList.remove('wait');let dyn=!!(PG.app||PG.build||MA.lost);
   if(PG.home&&(qs.get('q')||'').trim()){st.q=qs.get('q');dyn=true; /* in: the category the search was started from */
     const k=Object.keys(CAT).find(k=>CAT[k]===qs.get('in'));if(k){st.rt0=st.rt=k;if(TFM?TFA.has(k)||TFL.has(k):fsFil()&&k==='Reference')st.tfk=k}}
-  if(st.cmp&&qs.get('f'))st.cmp=qs.get('f');
+  const more=()=>{if(st.cmp&&qs.get('f'))st.cmp=qs.get('f');if(st.tier&&tierLists().some(l=>l[0]===qs.get('of')))st.tier=qs.get('of')};more();
   if(qs.get('me')&&st.sub==='Table'){TME=qs.get('me');tSave()}
   if(!TFM&&(st.hb&&(PG.dep||[]).some(x=>HBON.has(x))||FSEL&&PG.fsd))dyn=true;
   try{if(MA.pv)history.replaceState({...history.state,pv:MA.pv},'')}catch(e){}
   adopt();
   if(!dyn){done();return}
   need().then(()=>{if(PG.build)return;const y=MA.nt==='navigate'?null:(history.state||{}).y;
-    if(MA.lost){const r=routeOf(location.pathname);if(r){TFM=r.tf;sets(r.hb);Object.assign(st,r.st);if(st.cmp&&qs.get('f'))st.cmp=qs.get('f');applyHB();setup()}}
+    if(MA.lost){const r=routeOf(location.pathname);if(r){TFM=r.tf;sets(r.hb);Object.assign(st,r.st);more();applyHB();setup()}}
     sync();done();if(y!=null)scrollTo(0,y);else if(MA.lost&&MA['in'])toMain()}).catch(done);
   let yt;addEventListener('scroll',()=>{clearTimeout(yt);yt=setTimeout(()=>{try{history.replaceState({...history.state,y:Math.round(scrollY)},'')}catch(e){}},250)},{passive:true})})();
