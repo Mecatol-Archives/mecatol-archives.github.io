@@ -58,7 +58,7 @@ const attr=(a,k)=>{const m=a.match(new RegExp(' data-'+k+'="([^"]*)"'));return m
 function hrefOf(a){let v;
   if((v=attr(a,'go'))!=null)return BY[v]?cardUrl(BY[v]):'';
   if((v=attr(a,'f'))!=null)return facUrl(v);
-  if((v=attr(a,'bt'))!=null)return catUrl({t:v});
+  if((v=attr(a,'bt'))!=null)return catUrl({t:v,sub:attr(a,'bsub')});
   if((v=attr(a,'tfc'))!=null)return catUrl({tfc:v});
   if((v=attr(a,'lsub'))!=null)return '/my-table/?me='+attr(a,'ltme');
   if((v=attr(a,'sub'))!=null)return catUrl({t:st.t,tfc:st.tfc,sub:v});
