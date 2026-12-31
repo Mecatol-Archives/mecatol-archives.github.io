@@ -16,6 +16,7 @@ Every faction, category, card and rule is its own finished page. Search, homebre
 | `src/single.py` | writes the version with everything in one page |
 | `data.json` | all cards, factions and rules |
 | `p/`, `ic/`, `img/`, `fonts/` | card pictures, icons, other pictures, fonts |
+| `app.v….css`, `app.v….js`, `head.v….js` | built look and program of this version and the one before |
 | all other folders | built pages, not edited by hand |
 
 ## Changing something

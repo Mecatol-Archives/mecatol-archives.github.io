@@ -199,9 +199,9 @@ def page(body,p,title,desc,url,cls='',img=None,robots=''):
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preload" href="/fonts/slider-ti4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ss3-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/app.css">
-<script src="/head.js"></script>
-<script src="/app.js" defer></script>
+<link rel="stylesheet" href="/app.{VER}.css">
+<script src="/head.{VER}.js"></script>
+<script src="/app.{VER}.js" defer></script>
 </head>
 <body{f' class="{cls}"' if cls else ''}>
 {body}
@@ -272,10 +272,12 @@ def main():
     sl=slugs()
     for e in I: e['sl']=sl[e['id']]
     SEED={'items':[{k:e[k] for k in('t','id','fk','n','s','hb','im','sl') if k in e} for e in I if e['t']=='Faction'],'factions':data['factions'],'fcol':data['fcol']}
-    put('data.json',json.dumps(data,ensure_ascii=False,separators=(',',':')));put('app.css',stylesheet());put('app.js',script());put('head.js',open(HERE+'/head.js').read())
+    put('data.json',json.dumps(data,ensure_ascii=False,separators=(',',':')));
+    # the version is part of these names, so a page never meets the look or script of another version in a cache
+    put(f'app.{VER}.css',stylesheet());put(f'app.{VER}.js',script());put(f'head.{VER}.js',open(HERE+'/head.js').read())
     put('sw.js',open(HERE+'/sw.js').read().replace('__VERSION__',VER).replace('__PICS__',PICS.hexdigest()[:8]))
     try:
-        put('app.build.js',script(True));put('__build.html',page(shell(),{'build':1},'build','','/').replace('src="/app.js"','src="/app.build.js"'))
+        put('app.build.js',script(True));put('__build.html',page(shell(),{'build':1},'build','','/').replace(f'src="/app.{VER}.js"','src="/app.build.js"'))
         PAGES,cards,frame=asyncio.run(run())
     finally:
         for f in('app.build.js','__build.html'):
@@ -285,7 +287,10 @@ def main():
     put('404.html',nf);put('robots.txt',f'User-agent: *\nAllow: /\nDisallow: /src/\nSitemap: {HOST}/sitemap.xml\n');put('.nojekyll','')
     put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{HOST}{u}</loc></url>\n' for u in sorted(set(urls)))+'</urlset>\n')
     # pages and icons of an earlier build that are gone now
-    gone=0
+    gone=0;old=sorted({int(m[1]) for f in os.listdir(OUT) if (m:=re.match(r'(?:app|head)\.v(\d+)\.(?:css|js)$',f))})[:-2]  # the version before this one stays for pages that are still saved somewhere
+    for f in os.listdir(OUT):
+        m=re.match(r'(?:app|head)\.v(\d+)\.(?:css|js)$',f)
+        if m and int(m[1]) in old: os.remove(OUT+'/'+f);gone+=1
     for root,ds,fs in os.walk(OUT):
         if root==OUT: ds[:]=[d for d in ds if d not in('.git','src','p','img','fonts')]
         for f in fs:
