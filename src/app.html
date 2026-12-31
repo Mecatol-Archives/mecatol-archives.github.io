@@ -679,9 +679,9 @@ function token(x,y,r,turn,side){const f=(turn-Math.round(turn))*Math.PI,h=Math.m
  /* a band of light runs over it while it turns */
  const b=f/1.1;if(Math.abs(f)>.02&&Math.abs(b)<1){G.beginPath();G.arc(0,0,R,0,TAU);G.clip();G.globalCompositeOperation='lighter';G.globalAlpha=.34*(1-Math.abs(b))*Math.min(1,Math.abs(f)*5);G.drawImage(dot('255,244,214'),-R*1.6,b*R*1.5-R*.55,R*3.2,R*1.1)}
  G.restore()}
-const SIX=[30,90,150,210,270,330].map(a=>(a-90)/360*TAU),REST=7.75;
+const SIX=[30,90,150,210,270,330].map(a=>(a-90)/360*TAU),REST=4.6;
 /* the side with the 6; lit: how brightly each of its six fields shines */
-const sixSide=lit=>R=>{plain('custodians',R);G.strokeStyle='#59c8ff';G.lineWidth=O.u*.28;G.beginPath();G.arc(0,0,R+O.u*.14,0,TAU);G.stroke();const i=pic('custodians');if(!there(i))return;lit.forEach((v,k)=>{if(v<=0)return;G.save();G.beginPath();G.arc(0,0,R*.62,SIX[k]-.5,SIX[k]+.5);G.arc(0,0,R*.4,SIX[k]+.5,SIX[k]-.5,true);G.closePath();G.clip();G.globalCompositeOperation='lighter';G.globalAlpha=Math.min(1,v);put(i,R);put(i,R);G.restore()})};
+const sixSide=lit=>R=>{plain('custodians',R);G.strokeStyle='#59c8ff';G.lineWidth=O.u*.26;G.beginPath();G.arc(0,0,R+O.u*.13,0,TAU);G.stroke();const i=pic('custodians');if(!there(i))return;lit.forEach((v,k)=>{if(v<=0)return;G.save();G.beginPath();G.arc(0,0,R*.62,SIX[k]-.5,SIX[k]+.5);G.arc(0,0,R*.4,SIX[k]+.5,SIX[k]-.5,true);G.closePath();G.clip();G.globalCompositeOperation='lighter';G.globalAlpha=Math.min(1,v);put(i,R);put(i,R);G.restore()})};
 const facSide=f=>R=>{plain('custodians-f',R);const b=f.big;put(there(b)?b:f.e.querySelector('img'),R*.76)};
 /* ---- one draw */
 function toss(){const my=++run,had=card&&card.f,F=all('#facs .rf').map(e=>({e})),pool=F.length>1?F.filter(f=>f.e.dataset.f!==last):F,to=any(pool);
@@ -1799,10 +1799,10 @@ body.home header.bar{background:none;border-color:transparent}
 /* the custodians token on Mecatol Rex picks a faction. Sizes in units of the ring's width (cqw) */
 .mxb{all:unset;position:absolute;left:50%;top:var(--cy);z-index:1;width:27.5%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .mxb:focus-visible{outline:2px solid var(--acc);outline-offset:7px}
-.mxk{position:absolute;left:50%;top:var(--cy);width:15.5cqw;height:15.5cqw;translate:-50% -50%;border-radius:50%;pointer-events:none;box-shadow:0 0 0 .28cqw #59c8ff,0 .9cqw 2.4cqw .3cqw rgba(0,0,0,.75),0 0 3.4cqw .5cqw rgba(50,165,250,.75);transition:scale .16s,opacity .35s}
+.mxk{position:absolute;left:50%;top:var(--cy);width:9.2cqw;height:9.2cqw;translate:-50% -50%;border-radius:50%;pointer-events:none;box-shadow:0 0 0 .26cqw #59c8ff,0 .7cqw 1.8cqw .2cqw rgba(0,0,0,.75),0 0 2.4cqw .3cqw rgba(50,165,250,.7);transition:scale .16s,opacity .35s}
 @media(scripting:none){.mxb,.mxk{display:none}}
 .ring .mec{transition:scale .16s}.ring :is(.rf,.orb,.glow){transition:opacity .45s}
-@media(hover:hover){.mxb:hover~.mec{scale:1.03}.mxb:hover~.mxk{scale:1.08}}.mxb:active~.mec{scale:.97}.mxb:active~.mxk{scale:.92}
+@media(hover:hover){.mxb:hover~.mec{scale:1.03}.mxb:hover~.mxk{scale:1.12}}.mxb:active~.mec{scale:.97}.mxb:active~.mxk{scale:.92}
 .mxc{position:absolute;z-index:3;pointer-events:none}
 .ring:is(.mxs,.mxw) .mxk{opacity:0;transition:none}
 .ring.mxs .rf{opacity:.26;transition:opacity .12s}.ring.mxs .rf img{transition:scale .12s}.ring.mxs .mxh{opacity:1}.ring.mxs .mxh img{scale:1.4;filter:brightness(1.4)}
