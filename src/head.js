@@ -16,7 +16,7 @@
   if(M.lost||p.home&&(/[?&]q=[^&]/.test(location.search)||location.hash.length>1)||p.app||!p.tf&&s&&(s.hb&&(p.dep||[]).some(function(x){return s.on.indexOf(x)>=0})||s.fs&&p.fsd)){
     h.classList.add('wait');setTimeout(function(){h.classList.remove('wait')},9000)}
   /* moving inside the site: start at the content, not at the logo */
-  M.top=function(){try{if(localStorage.getItem('mecatol-fx')==='1')d.body.classList.add('fx')}catch(e){}
+  M.top=function(){if(M.lost||p.home&&/[?&]q=[^&]/.test(location.search))d.body.classList.remove('home');
     if(p.home||!M['in']||M.nt!=='navigate'||location.hash)return;h.classList.add('sc');var b=d.querySelector('.bar');scrollTo(0,d.querySelector('main').offsetTop-(getComputedStyle(b).position==='sticky'?b.offsetHeight:0))};
   M.back=function(){var b=d.getElementById('back');if(b&&M.pv&&M.pv.l)b.textContent='← Back to '+M.pv.l};
   M.end=function(){if(innerWidth<761)return;h.classList.add('lorev');[].forEach.call(d.querySelectorAll('#res details.tlore,#res details.lo'),function(x){x.open=true})};

@@ -223,48 +223,39 @@ function setup(){
   drawFs();
   const facs=visFacs();
   $('#ff').innerHTML='<option value="">All factions</option>'+facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).map(f=>`<option value="${esc(f.fk)}">${esc(f.n.replace(/^The /,''))}</option>`).join('');
-  $('#facs').innerHTML=wall(facs);$('#browse').innerHTML=browseHtml(vis);$('#libs').innerHTML=LIBHTML;drawFtabs(facs);HOMEK='';homeTF();
+  drawFtabs(facs);$('#browse').innerHTML=browseHtml(vis);HOMEK='';homeTF();
   $("#q").placeholder=TFM?"Search Twilight's Fall…":"Search cards or rules…";
   $('#hbb').textContent=hbLabel();$('#hbb').setAttribute('aria-pressed',st.hb);$('#hbb').setAttribute('aria-haspopup','dialog');
   hydrate()}
 function fgrid(facs,attr,on){const groups={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(groups[f.s]=groups[f.s]||[]).push(f)});
   return SRC.filter(g=>groups[g]).map(g=>`<h3 style="font-size:15px;margin:14px 0 8px;color:var(--mute)">${esc(SRCN[g])}</h3><div class="fgrid">${groups[g].map(f=>`<button class="fbtn${on&&on(f)?' on':''}" ${attr(f)}${FCOL[f.fk]?` style="border-left:5px solid ${FCOL[f.fk]}"`:''}>${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}<small>${esc(f.s)}</small></span></button>`).join('')}</div>`).join('')}
 
-const BKI=k=>`<img src="/img/backs/${k}.${k==='tile'?'png':'webp'}" alt="" loading="lazy">`,BFAN=(...ks)=>`<span class="fan f${ks.length}">${ks.map(BKI).join('')}</span>`;
-function bgrid(t){const n=(t.match(/class="ty"/g)||[]).length;return n?`<div class="bgg" style="--bc:${n<9?Math.max(n,5):Math.ceil(n/2)}">${t}</div>`:''}
-let LIBHTML='';function browseHtml(vis){const c={};vis.forEach(e=>{if(e.s!=='TF'&&!LRRX(e)&&!e.dup){const m=e.t==='Action card'&&/(\d+) copies/.exec(e.u||'');const k=tkey(e);c[k]=(c[k]||0)+(m?+m[1]:1)}});const tf=vis.filter(e=>e.s==='TF').length;c['TF ability']=vis.filter(e=>e.t==='TF ability').length;const TV=t=>`<span class="tvi">${tvis(t)}</span>`;
-  const EMB=['fa:titans','fa:letnev','fa:bastion'].map(i=>BY[i]&&BY[i].im).filter(Boolean);const B=[['Factions','t','Faction','#7f6fb0',`<span class="emc">${EMB.map(m=>`<img data-b="${esc(m)}" alt="">`).join('')}</span>`],['Faction abilities','t','Faction ability','#7f6fb0',`<img class="fsym" src="/img/facsym.webp" alt="">`],['Leaders','t','Leader','#9b86c9',`<span class="fan f3 ldf">${['ld:letnevagent','ld:letnevcommander','ld:letnevhero'].map(i=>BY[i]&&BY[i].im?`<img data-b="${esc(BY[i].im)}" alt="">`:'').join('')}</span>`],['Units','t','Unit','#8f9bb3',TV('Unit')],...(st.hb&&HBON&&HBON.has('Mon')?[['Monuments','t','Monument','#c9a35c',BKI('monument')]]:[]),['Breakthroughs','t','Breakthrough','#00b5ad',`<span class="qc">${['Propulsion','Cybernetic','Biotic','Warfare'].map(k=>`<img src="${T[k]}" alt="">`).join('')}<svg class="qa" viewBox="0 0 40 26" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15 Q8 5 20 5 Q28 5 31 9" stroke="#111" stroke-width="7"/><path d="M33 11 Q32 21 20 21 Q12 21 9 17" stroke="#111" stroke-width="7"/><path d="M7 15 Q8 5 20 5 Q28 5 31 9" stroke="#fff" stroke-width="3.6"/><path d="M33 11 Q32 21 20 21 Q12 21 9 17" stroke="#fff" stroke-width="3.6"/></g><path d="M35 3 L35 13 L26 10 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 23 L5 13 L14 16 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg></span>`],['Action cards','t','Action card','#e5484d',BKI('action')],['Agendas','t','Agenda','#3e8ef7',BKI('agenda')],['Objectives','t','Objective','#f08a3c',BFAN('pub1','pub2','secret')],
-  ['Technologies','t','Technology','#30a46c',`<span class="tq4">${['Propulsion','Biotic','Cybernetic','Warfare'].map(k=>`<img src="${T[k]}" alt="">`).join('')}</span>`],
-  ['Systems','t','System','#2fb8c4',BKI('tile').replace('<img','<img class="tile"')],['Explorations','t','Exploration','#9aa3c4',BFAN('cultural','hazardous','industrial','frontier')],
-  ['Relics','t','Relic','#e2b52b',BKI('relic')],['Strategy cards','t','Strategy card','#f26fae',BFAN('sc1','sc4','sc7')],['Promissory notes','t','Promissory note','#5fb3c9',BKI('pn')],
-  ["Twilight's Fall",'s','TF','#9b6cf0',BFAN('genome','tfab','paradigm','edict')],['Galactic events','t','Galactic event','#5cc8ff',BKI('event').replace('<img','<img class="ev"')],['Outdated','t','Outdated','#8a8f99',BFAN('agenda','action','sc4').replace('<span class="','<span class="odf ')],
-  ['Twilight Codex','t','Codex','#d9aa52',BKI('codex')],['Rules and References','t','Reference','#c98a4b','<svg class="gav" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gvw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c98a4b"/><stop offset="1" stop-color="#7a4520"/></linearGradient><linearGradient id="gvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c9922e"/></linearGradient></defs><g transform="rotate(-40 30 26)"><rect x="27" y="22" width="5" height="34" rx="2.5" fill="url(#gvw)" stroke="#3a2210" stroke-width="1.2"/><rect x="14" y="10" width="32" height="15" rx="4" fill="url(#gvw)" stroke="#3a2210" stroke-width="1.4"/><rect x="11" y="9" width="5" height="17" rx="1.6" fill="url(#gvg)" stroke="#3a2210" stroke-width="1.2"/><rect x="44" y="9" width="5" height="17" rx="1.6" fill="url(#gvg)" stroke="#3a2210" stroke-width="1.2"/></g><rect x="30" y="49" width="28" height="7" rx="2" fill="url(#gvw)" stroke="#3a2210" stroke-width="1.3"/><rect x="33" y="45" width="22" height="5" rx="1.5" fill="url(#gvg)" stroke="#3a2210" stroke-width="1.1"/></svg>']];
-  const ORD=['Faction abilities','Leaders','Units','Monuments','Technologies','Breakthroughs','Promissory notes','Action cards','Agendas','Objectives','Explorations','Relics','Strategy cards','Galactic events','Systems'];const LIBN=['Rules and References','Twilight Codex','Outdated'];
-  const tile=([n,k,v,col,art])=>{if(k==='s'&&v==='TF')return '';const cnt=k==='s'?tf:v==='Objective'?(c['Public objective']||0)+(c['Secret objective']||0):(c[v]||0);return cnt?`<button class="ty" data-b${k}="${esc(v)}"${k==='t'&&v!=='TF ability'?' data-xs="TF"':''} style="--tc:${col}"><span class="art">${art}</span><b>${esc(n)}</b><small>${cnt}</small></button>`:''};const BM=Object.fromEntries(B.map(x=>[x[0],x]));LIBHTML=LIBN.map(n=>BM[n]?tile(BM[n]):'').join('');return bgrid(ORD.map(n=>BM[n]?tile(BM[n]):'').join(''))}
-let FTAB='';
+/* ---------- start page: the factions circle Mecatol Rex, the categories stand beside or below it ---------- */
+const RNAME={bastion:'Bastion',sardakk:"N'orr"},rName=k=>RNAME[k]||tierFac(k),rKey=f=>rName(f.fk).replace(/\W/g,'');
+const rfac=(f,xy)=>`<button type="button" class="rf" data-f="${esc(f.fk)}" title="${esc(f.n)}"${xy?` style="--x:${xy[0]};--y:${xy[1]}"`:''}><img src="/img/em/${esc(f.fk)}.webp" width="136" height="136" alt=""><span>${esc(rName(f.fk))}</span></button>`;
+/* two rings, the outer one first, clockwise from the top. A set that no longer fits (homebrew) stands below. */
+function ringHtml(facs){const by=(a,b)=>rKey(a).localeCompare(rKey(b)),rest=[];let ring=[];
+ facGroups(facs).forEach(([s,l])=>{if(!rest.length&&ring.length+l.length<=36)ring=ring.concat(l);else rest.push([s,l])});ring.sort(by);
+ const n=ring.length,o=n<11?n:Math.round(n*.6),few=n<11;
+ const at=i=>{const a=i<o,m=a?o:n-o,R=a?(few?35:42.75):27.1,t=2*Math.PI*(a?i:i-o+.5)/m-Math.PI/2;return [(R*Math.cos(t)).toFixed(2),(R*Math.sin(t)).toFixed(2)]};
+ return `<div class="ring${n>30?' many':!n?' none':few?' few':''}"><svg class="orb" viewBox="-500 -500 1000 1000" aria-hidden="true">${(few?[350,222]:[427.5,349,271]).map((r,i)=>`<circle r="${r}"${i===1?' class="f"':''}/>`).join('')}<path d="M0-152V-214M0 152V214M131.6-76L185.3-107M131.6 76L185.3 107M-131.6 76L-185.3 107M-131.6-76L-185.3-107"/></svg><i class="glow"></i><img class="mec" src="/img/mecatol.webp" width="440" height="440" alt="Mecatol Rex">${ring.map((f,i)=>rfac(f,at(i))).join('')}</div>`+rest.map(([s,l])=>`<div class="hbf"><h3>${esc(HBN[s]||SRCN[s])}</h3><div class="hbg">${l.slice().sort(by).map(f=>rfac(f)).join('')}</div></div>`).join('')}
+/* type, picture, name */
+const SYS=[['Faction ability','abilities','Abilities'],['Leader','leaders','Leaders'],['Unit','units','Units'],['Monument','mon','Monuments'],['Technology','tech','Technologies'],['Breakthrough','break','Breakthroughs'],['Promissory note','pn','Promissory notes'],['Relic','relic','Relics'],['Action card','action','Action cards'],['Agenda','agenda','Agendas'],['Objective','obj','Objectives'],['Exploration','expl','Explorations'],['Strategy card','strat','Strategy cards'],['System','sys','Systems'],['Galactic event','event','Events'],['Reference','rules','Rules'],['Codex','codex','Codex'],['Outdated','old','Outdated']];
+const SYT=[['FC','t-fc','Faction cards'],['Ab','t-ab','Abilities'],['Ge','t-ge','Genomes'],['UU','t-uu','Unit upgrades'],['Pa','t-pa','Paradigms'],['AC','t-ac','Action cards'],['Ed','t-ed','Edicts'],'Objective','Exploration','Relic',['SC','t-sc','Strategy cards'],'System','Reference'];
+const SYTOOL=[['cmpo','cmp','Compare'],['tmo','tier','Tier maker'],['idxb','az','A–Z index']];
+/* white symbols have a second picture for light pages */
+const SYL=new Set(['action','agenda','relic','pn','event','obj','az','expl','cmp','codex','mon','t-ab','t-ge','t-pa','t-uu','t-ac']);
+const csym=(at,k,n)=>`<button type="button" class="csym" ${at}>${SYL.has(k)?`<img class="dk" src="/img/sym/${k}.webp" width="240" height="147" alt=""><img class="lt" src="/img/sym/${k}-l.webp" width="240" height="147" alt="" loading="lazy">`:`<img src="/img/sym/${k}.webp" width="240" height="147" alt="">`}<b>${esc(n)}</b></button>`,csymT=([t,k,n])=>csym(`data-bt="${esc(t)}"`,k,n);
+function catGrid(a){a=a.concat(SYTOOL.map(([i,k,n])=>csym(`data-press="${i}"`,k,n)));const n=a.length,l=Math.ceil(n/2);return `<div class="cats ${n%5&&n%4===0?'c4':'c5'}${n%7?'':' c7'}" style="--r:${Math.ceil(l/2)}"><div class="cside">${a.slice(0,l).join('')}</div><div class="cside">${a.slice(l).join('')}</div></div>`}
+function browseHtml(vis){const c=new Set();vis.forEach(e=>{if(e.s!=='TF'&&!LRRX(e)&&!e.dup)c.add(/ objective$/.test(e.t)?'Objective':tkey(e))});return catGrid(SYS.filter(x=>c.has(x[0])).map(csymT))}
 function facGroups(facs){const g={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(g[f.s]=g[f.s]||[]).push(f)});return SRC.filter(s=>g[s]).map(s=>[s,g[s]])}
-function wall(facs){return ''}
 const TFKEEP=['Home system','Faction units','Echo'];const TFECHO={ghost:'ab:echo_of_sacrifice',crimson:'ab:echo_of_divergence'};
-function homeTF(){document.body.classList.toggle('tfm',TFM);$('#alsos').hidden=true;document.querySelectorAll('#mode [data-m]').forEach(b=>b.dataset.m==='1'===TFM?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(!TFM){$('#also').innerHTML='';return}
- const hbok=e=>st.hb||!e.hb,tf=ALL.filter(e=>e.s==='TF'&&e.t!=='Faction'&&hbok(e)),n=k=>{const d=SUBS.TFB.find(x=>x[0]===k);return tf.filter(d[2]).length};
- const BK=k=>`<img src="/img/backs/${k}.webp" alt="" loading="lazy">`,FAN=(...k)=>`<span class="fan f${k.length}">${k.map(BK).join('')}</span>`,col='#9b6cf0';
- const T=(k,nm,art)=>`<button class="ty" data-tfc="${k}" style="--tc:${col}"><span class="art">${art}</span><b>${esc(nm)}</b><small>${n(k)}</small></button>`;
- const TT={FC:T('FC','Faction cards',BK('fref').replace('<img','<img class="tfu"')),SC:T('SC','Strategy cards',FAN('tfb1','tfb4','tfb7')),Ab:T('Ab','Abilities',BK('tfab')),Ge:T('Ge','Genomes',BK('genome')),Pa:T('Pa','Paradigms',BK('paradigm')),UU:T('UU','Unit upgrades',BK('tfunit').replace('<img','<img class="tfu"')),AC:T('AC','Action cards',BK('tfaction')),Ed:T('Ed','Edicts',BK('edict'))};
- const std=ALL.filter(e=>hbok(e)&&e.s!=='TF'&&DEFS().includes(e.s)&&!tfOut(e));const cnt=t=>std.filter(e=>t==='Objective'?/ objective$/.test(e.t):tkey(e)===t).length;
- const A=(nm,t,c,art)=>`<button class="ty" data-bt="${t}" style="--tc:${c}"><span class="art">${art}</span><b>${nm}</b><small>${cnt(t)}</small></button>`;
-Object.assign(TT,{System:A('Systems','System','#2fb8c4',BK('tile').replace('.webp','.png').replace('<img','<img class="tile"')),Objective:A('Objectives','Objective','#d9a13d',FAN('pub1','pub2','secret')),Exploration:A('Explorations','Exploration','#9aa3c4',FAN('cultural','hazardous','industrial','frontier')),Relic:A('Relics','Relic','#e2b52b',BK('relic'))});
- $('#browse').innerHTML=bgrid(['FC','Ab','Ge','UU','Pa','AC','Ed','Objective','Exploration','Relic','SC','System'].map(k=>TT[k]||'').join(''));
-  const gm=/<svg class="gav"[\s\S]*?<\/svg>/.exec(LIBHTML);if(gm)homeTF.g=gm[0];const g=homeTF.g||'';browseHtml(ALL.filter(e=>hbok(e)&&e.s!=='TF'&&DEFS().includes(e.s)));$('#libs').innerHTML=(LIBHTML.match(/<button class="ty" data-bt="Reference"[\s\S]*?<\/button>/)||[''])[0];
- const fs=visFacs();$('#facs').innerHTML=wallHtml(fs.slice().sort((a,b)=>a.n.localeCompare(b.n)),16)}
+function homeTF(){document.body.classList.toggle('tfm',TFM);document.querySelectorAll('#mode [data-m]').forEach(b=>b.dataset.m==='1'===TFM?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(!TFM)return;
+ $('#browse').innerHTML=catGrid(SYT.map(x=>typeof x==='string'?csymT(SYS.find(y=>y[0]===x)):csym(`data-tfc="${x[0]}"`,x[1],x[2])));$('#facs').innerHTML=ringHtml(visFacs())}
 document.getElementById('mode').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;const m=b.dataset.m==='1';if(m===TFM)return;push();resetSt();setTFM(m);sync();drawBack()});
-function setTFM(m){TFM=m;try{localStorage.setItem('mecatol-tfm',m?'1':'0')}catch(e){}FTAB='';applyHB();setup()}
+function setTFM(m){TFM=m;try{localStorage.setItem('mecatol-tfm',m?'1':'0')}catch(e){}applyHB();setup()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-tfc]');if(!b)return;push();st.only='';st.q='';st.f='';st.t='';st.ts=[];st.s='TF';st.tfb=true;st.xs='';st.us='';st.sub='';st.tfc=b.dataset.tfc;sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})});
-function wallHtml(fs,tot){const n=tot||fs.length,cols=Math.min(Math.max(Math.ceil(n/2),1),15);return `<div class="wall" style="--fcols:${cols}">${fs.map(f=>`<button class="em" data-f="${esc(f.fk)}" style="--fc:${FCOL[f.fk]||'#8a93b8'}">${f.im?`<img data-b="${esc(f.im)}" alt="">`:''}<span>${esc(f.n.replace(/^The /,''))}</span></button>`).join('')}</div>`}
-let LASTFACS=null;
-function drawFtabs(facs){LASTFACS=facs;const exTF=(effSrc()||[]).includes('TF');const gs=facGroups(facs).filter(g=>g[0]!=='TF'||exTF);if(FTAB&&!gs.some(g=>g[0]===FTAB))FTAB='';$('#ftabs').style.display=gs.length<2&&!TFM?'none':'';
-  $('#ftabs').innerHTML=`<button role="tab" data-ft="" aria-selected="${!FTAB}">All <i>${facs.filter(f=>f.s!=='TF'||exTF).length}</i></button>`+gs.map(([s,fs])=>`<button role="tab" data-ft="${esc(s)}" aria-selected="${FTAB===s}">${esc(s)} <i>${fs.length}</i></button>`).join('');
-  const ALLN=n=>n.replace(/^The /,'');const sel=FTAB?(gs.find(g=>g[0]===FTAB)||[,[]])[1]:facs.filter(f=>f.s!=='TF'||exTF).slice().sort((a,b)=>ALLN(a.n).localeCompare(ALLN(b.n)));$('#facs').innerHTML=wallHtml(sel,facs.filter(f=>f.s!=='TF'||exTF).length)}
-$('#ftabs').addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;FTAB=b.dataset.ft;drawFtabs(LASTFACS||visFacs());hydrate()});
+function drawFtabs(facs){$('#facs').innerHTML=ringHtml(facs.filter(f=>f.s!=='TF'))}
 function facStats(e,terms){const ls=(e.x||'').split('\n').filter(l=>l.trim()&&!l.startsWith('Starting fleet'));const pills=[],rest=[];
   ls.forEach(l=>{const m=l.match(/^([A-Z][\w ]{2,20}):\s*(.{1,30})$/);if(m)pills.push(m[1]==='Commodities'?`<span class="fsp fcm" title="${esc(m[2])} commodities"><img class=\"cmstk\" src=\"/img/commstack.webp\" alt=\"\">Commodities <b>${esc(m[2])}</b></span>`:`<span class="fsp">${esc(m[1])} <b>${esc(m[2])}</b></span>`);else rest.push(l)});
   return (pills.length?`<div class="fst">${pills.join('')}</div>`:'')+(rest.length?`<p class="tx">${fmt(rest.join('\n'),terms)}</p>`:'')}
@@ -354,7 +345,7 @@ function cmpHtml(){const N=n=>n.replace(/^The /,'');const fs=visFacs().slice().s
   if(ev.key==='Escape'){const b=l.closest('.cmpd').querySelector('.cmpdb');close();b.focus();ev.preventDefault();ev.stopPropagation()}
   else if(ev.key==='ArrowDown'){(vis[k+1]||vis[0])?.focus();ev.preventDefault()}else if(ev.key==='ArrowUp'){(k>0?vis[k-1]:l.querySelector('.cmpf')).focus();ev.preventDefault()}
   else if(ev.key==='Enter'&&ev.target.classList.contains('cmpf')){const f=vis.find(b=>!b.classList.contains('rm'));if(f)f.click();ev.preventDefault()}},true)}
-document.addEventListener('click',ev=>{const b=ev.target.closest('#cmpo,.cmpb');if(!b)return;push();const k=b.dataset.k||'';st.only='';st.q='';st.t='';st.s='';st.f='';st.ts=[];st.tfb=false;st.sub='';st.cmp=k||'_';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})});
+document.addEventListener('click',ev=>{const b=ev.target.closest('#cmpo,.cmpb');if(!b)return;push();const k=b.dataset.k||'';resetSt();st.cmp=k||'_';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})});
 function facNav(){$('#brow').dataset.me='';const N=n=>n.replace(/^The /,'');const me=visFacs().find(f=>f.fk===st.f);if(!me)return;const on=pickFacs();const fs=(on.includes(me)?on.slice():on.concat(me)).sort((a,b)=>N(a.n).localeCompare(N(b.n)));const i=fs.indexOf(me);const pv=fs[(i-1+fs.length)%fs.length],nx=fs[(i+1)%fs.length];
  const b=(f,cls,lab)=>`<button type="button" class="fnb ${cls}" data-f="${esc(f.fk)}" title="${lab}: ${esc(N(f.n))} (${cls==='nx'?'→':'←'} key)" aria-label="${lab} faction: ${esc(N(f.n))}">${cls==='nx'?'':'<i>‹</i>'}<span><small>${lab}</small>${esc(N(f.n))}</span>${cls==='nx'?'<i>›</i>':''}</button>`;
  const fa=$('#res .c.fa');if(!fa)return;$('#brow').dataset.me=fs.length>1?st.f:'';[['#pvf',pv,'← '+N(pv.n),'Previous'],['#nxf',nx,N(nx.n)+' →','Next']].forEach(([k,f,t,l])=>{const n=$(k);n.dataset.to=f.fk;n.textContent=t;n.setAttribute('aria-label',l+' faction: '+N(f.n))});fa.classList.add('hasnav');fa.insertAdjacentHTML('beforeend',`${fs.length>1?`<nav class="fnav" aria-label="Other factions">${b(pv,'pv','Previous')}${b(nx,'nx','Next')}</nav>`:''}<button type="button" class="cmpb" data-k="${esc(st.f)}">Compare</button>`)}
@@ -639,7 +630,7 @@ function drawSub(){const b=$('#subf'),T=subType();const on=!!T&&!st.f&&!st.only&
   const ft=ftSel();let pool=T==='TFB'||/^TF_/.test(T)?ALL.filter(e=>e.s==='TF'&&e.t!=='Faction'&&(st.hb||!e.hb)&&(!st.tfc||SUBS.TFB.find(x=>x[0]===st.tfc)[2](e))):ALL.filter(e=>(st.hb||!e.hb)&&ft.includes(tkey(e))&&(!effSrc()||effSrc().includes(e.s)||(T==='TF ability'&&e.s==='TF')));
   pool=pool.filter(e=>!e.dup&&!(TFM&&tfOut(e))&&!(T==='Reference'&&LRRX(e)));b.innerHTML=`<button type="button" data-sub="" aria-pressed="${!st.sub}">All <i>${pool.length}</i></button>`+subDefs(T).filter(([k,l,f])=>k!=='Idx'&&k!=='Lore'&&pool.some(f)).map(([k,l,f])=>`<button type="button" data-sub="${k}" aria-pressed="${st.sub===k}"${T==='Exploration'&&['Cultural','Hazardous','Industrial','Frontier'].includes(k)?` class="xpip" title="${l}" aria-label="${l}"`:''}>${T==='Exploration'&&['Cultural','Hazardous','Industrial','Frontier'].includes(k)?ic(k,''):''}${T==='Exploration'&&['Cultural','Hazardous','Industrial','Frontier'].includes(k)?'':['Propulsion','Biotic','Cybernetic','Warfare'].includes(k)?ic(k,''):k==='Unit'&&UICON['War Sun']?`<img class="ic" src="${UICON['War Sun']}" alt="">`:k==='Fac'&&T==='Technology'?`<img class="ic fte" src="/img/facsym.webp" alt="">`:''}${T==='Exploration'&&['Cultural','Hazardous','Industrial','Frontier'].includes(k)?'':l}${k==='Table'?'':` <i>${k==='Idx'?idxItems().length:pool.filter(f).length}</i>`}</button>`).join('')}
 $('#subf').addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;st.sub=b.dataset.sub;st.us='';run()});
-$('#idxb').addEventListener('click',()=>{push();st.only='';st.q='';st.f='';st.s='';st.ts=[];st.tfb=false;st.xs='';st.t='Reference';st.sub='Idx';st.us='';$('#q').value='';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})});
+$('#idxb').addEventListener('click',()=>{push();resetSt();st.t='Reference';st.sub='Idx';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})});
 false&&$('#lorb')?.addEventListener('click',()=>{push();st.only='';st.q='';st.f='';st.s='';st.ts=[];st.tfb=false;st.xs='';st.t='Reference';st.sub='Lore';st.us='';$('#q').value='';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)})});
 function drawRtabs(){const b=$('#rtabs');const on=!!st.q&&!st.lm&&!st.only&&Object.keys(RTC).length>1;b.hidden=!on;if(!on)return;
   const tot=Object.values(RTC).reduce((a,c)=>a+c,0);const ks=Object.entries(RTC).sort((a,c)=>c[1]-a[1]);
@@ -670,10 +661,10 @@ function draw(terms){TERMS=terms;tierShut();
   SEEN.clear();
   if(st.cmp&&(st.f||st.q||st.t||st.only||st.tfb||st.ts.length))st.cmp='';
   const browsing=!st.q&&!st.t&&!st.ts.length&&!st.f&&!st.only&&!st.tfb&&!st.lm&&!st.cmp&&!st.tier;
-  $('#home').hidden=!browsing;
+  $('#home').hidden=!browsing;document.body.classList.toggle('home',browsing);document.body.classList.toggle('onfac',onFac());setBarH();
   if(browsing){const ex=effSrc()||srcsVis(),hbok=e=>st.hb||!e.hb;const facs=visFacs().filter(f=>TFM||ex.includes(f.s));
-    const key=ex.join(',')+'|'+st.hb+'|'+TFM;if(HOMEK!==key){HOMEK=key;$('#browse').innerHTML=browseHtml(ALL.filter(e=>hbok(e)&&(ex.includes(e.s)||e.s==='TF'||e.t==='Reference')));$('#libs').innerHTML=LIBHTML;$('#facs').innerHTML=wall(facs);drawFtabs(facs);homeTF();
-      $('#nosets').hidden=TFM||fsOn().length>0;$('#facs').closest('.sect').hidden=!facs.length;$('#browse').closest('.sect').hidden=!$('#browse').innerHTML}}
+    const key=ex.join(',')+'|'+st.hb+'|'+TFM;if(HOMEK!==key){HOMEK=key;$('#browse').innerHTML=browseHtml(ALL.filter(e=>hbok(e)&&(ex.includes(e.s)||e.s==='TF'||e.t==='Reference')));drawFtabs(facs);homeTF();
+      $('#nosets').hidden=TFM||fsOn().length>0}}
   const cpt=!browsing&&compactMode();
   $('#res').innerHTML=browsing?'':(list.length?(st.lm?loreList(list,terms):cpt?compactHtml(list):st.q&&!st.only?searchHtml(list):(LASTS=null,LASTT=null,cards(list.slice(0,shown),hl(terms)))):(fsFil()?'<p class="empty">Nothing matches in the sets you have switched on. <br><button type="button" class="cmpo" data-allsets="1">Show all sets</button></p>':'<p class="empty">Nothing matches. Try fewer words or clear a filter.</p>'));
   if(TFM&&!browsing&&TFA.has(st.t)&&!st.q&&!st.f&&!st.only){const nu={Relic:['re:mawofworlds','re:prophetstears','re:quantumcore'],Objective:['ob:baf','ob:dp','ob:dtd','ob:sb'],System:['pt:thundersedge']}[st.t];if(nu)$('#res').insertAdjacentHTML('afterbegin',`<div class="tfnote"><b>Not used in Twilight's Fall:</b> ${nu.filter(i=>BY[i]).map(i=>`<button type="button" class="tfnb" data-go="${i}">${esc(BY[i].n)}</button>`).join('')}</div>`)}
@@ -687,7 +678,7 @@ function draw(terms){TERMS=terms;tierShut();
   drawSx();drawSub();if(st.t==='Reference'&&!st.q&&!st.sub)$('#subf').hidden=true;drawRtabs();if(SHEET)drawSheet();
   fitNames();
   hydrate();
-  $('#clr').hidden=browsing&&!st.only&&!fsFil();drawBack();if(st.t!=='System')st.sx=[];
+  $('#clr').hidden=!fsFil();$('#count').className=browsing||onFac()||st.only||st.cmp||st.sub==='Idx'&&!st.q?'q':'';drawBack();if(st.t!=='System')st.sx=[];
   $('#count').textContent=st.tier?tierCount():browsing?`${ALL.filter(e=>(st.hb||!e.hb)&&(effSrc()||srcsVis()).includes(e.s)).length} entries`:st.t==='Reference'&&st.sub==='Idx'&&!st.q?`${idxItems().length} entries`:st.t==='Leader'&&st.sub==='Table'&&!st.q?'My table':`${list.length} result${list.length===1?'':'s'}`}
 
 function ftVis(){const on=false;$('#ft').hidden=!on;document.body.classList.toggle('noft',!on)}
@@ -758,7 +749,7 @@ function ftLabel(){const a=ftSel();if(!a.length)return 'All types';if(st.t==='Ob
 function fsLabel(){if(!fsFil())return st.hb?'All expansions':'Base + PoK + TE';const a=fsOn();if(!a.length)return 'All sets off';if(a.length>3&&a.every(x=>HBS.includes(x)))return 'Homebrew only';return a.length===1?(a[0]==='BR'?'BR factions':SRCN[a[0]].replace(' (homebrew)','')):a.length<=3?a.map(x=>SH[x]).join(' + '):a.length+' expansions'}
 function drawFt(){if(!(st.hb&&HBON&&HBON.has('Mon'))&&!st.only&&ftSel().includes('Monument')){if(st.t==='Monument')st.t='';st.ts=st.ts.filter(x=>x!=='Monument')}$('#ft').textContent=ftLabel();$('#ft').classList.toggle('on',ftSel().length>0);if(SHEET==='ft')drawSheet()}
 function drawFs(){if(!TFM&&st.s==='TF'){st.s='';st.tfb=false}
-  $('#fs').textContent=fsLabel();$('#fs').classList.toggle('on',fsFil());if(SHEET==='fs')drawSheet()}
+  $('#fs').textContent=fsLabel();$('#fs').classList.toggle('on',fsFil());$('#sets').classList.toggle('on',!!st.hb||fsFil());if(SHEET==='fs')drawSheet()}
 function setFt(a){st.only='';st.xs='';st.tfb=false;st.sub='';st.us='';if(a.length===FTYPES().length)a=[];
   if(a.length===2&&OBJ2.every(x=>a.includes(x))){st.t='Objective';st.ts=[]}else if(a.length===1){st.t=a[0];st.ts=[]}else{st.t='';st.ts=a}sync()}
 function setFs(a){const d=DEFS();FSEL=!a||d.every(x=>a.includes(x))?null:d.filter(x=>a.includes(x));sync()}
@@ -809,14 +800,16 @@ function applyHB(){if(!HBF){HBF={};FULL.forEach(e=>{if(e.t==='Faction'&&e.hb)HBF
 function hbLabel(){return 'Homebrew'}
 function hbSet(on,sets,add){const was=st.hb?[...HBON]:[];st.hb=on&&sets.size>0;if(sets.size)HBON=sets;if(FSEL){const now=st.hb?[...HBON]:[];FSEL=FSEL.filter(x=>!HBS.includes(x)||now.includes(x));now.forEach(x=>{if((x===add||!was.includes(x))&&!FSEL.includes(x))FSEL.push(x)});if(srcsVis().every(x=>x==='TF'||FSEL.includes(x)))FSEL=null}try{localStorage.setItem('mecatol-hbsets',JSON.stringify([...HBON]))}catch(e){}applyHB();
  const f=FULL.find(e=>e.fk===st.f);if(f&&f.hb&&!ALL.includes(f)||st.only&&!ALL.includes(BY[st.only]))resetSt();setup();sync();if(SHEET==='hbb')drawSheet()}
-$('#hbb').addEventListener('click',()=>hbInfo());const HBD={"DS": "34 fan-made factions, each with its own abilities, leaders, units, technologies and home system. Also adds plot cards.", "US": "Companion to Discordant Stars: new systems, action cards, exploration cards and relics.", "BR": "9 fan-made factions with full faction sheets.", "BRx": "Blue Reverie's other content: new action cards, agendas, events, exploration cards, relics and technologies, plus reworks of some official faction pieces.", "Mon": "A monument for each faction, built on a planet you control, plus a few cards that use them.", "Abs": "A rebalance mod: reworked technologies, agendas and relics, and some faction mechs. Absol's versions are shown next to the originals."};
+$('#hbb').addEventListener('click',()=>hbInfo());$('#sets').addEventListener('click',()=>hbInfo(true));const HBD={"DS": "34 fan-made factions, each with its own abilities, leaders, units, technologies and home system. Also adds plot cards.", "US": "Companion to Discordant Stars: new systems, action cards, exploration cards and relics.", "BR": "9 fan-made factions with full faction sheets.", "BRx": "Blue Reverie's other content: new action cards, agendas, events, exploration cards, relics and technologies, plus reworks of some official faction pieces.", "Mon": "A monument for each faction, built on a planet you control, plus a few cards that use them.", "Abs": "A rebalance mod: reworked technologies, agendas and relics, and some faction mechs. Absol's versions are shown next to the originals."};
 const hbIs=x=>!!st.hb&&HBON.has(x)&&fsOn().includes(x);
-function hbInfo(){const ex=document.getElementById('hbinfo');if(ex){ovClose(ex);return}
+const OFS=['Base','PoK','TE'],HBINTRO='<p class="hbi-l">Fan-made expansions for Twilight Imperium. They are not official, so they stay hidden until you switch them on. Turn on only the sets your group plays with.</p>';
+function hbInfo(all){const ex=document.getElementById('hbinfo');if(ex){ovClose(ex);return}
  const sum=x=>{const c={};FULL.forEach(e=>{if(e.hb&&e.s===x)c[e.t]=(c[e.t]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([t,n])=>`<span>${n} ${esc((n>1?PL(t):t).toLowerCase())}</span>`).join('')};
- const d=document.createElement('div');d.id='hbinfo';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Homebrew');
- d.innerHTML=`<div class="hbi-b"></div><div class="hbi-w"><div class="hbi-h"><h3>Homebrew</h3><button type="button" class="hbi-off">Turn all off</button></div><p class="hbi-l">Fan-made expansions for Twilight Imperium. They are not official, so they stay hidden until you switch them on. Turn on only the sets your group plays with.</p><div class="hbi-s">${HBS.map(x=>`<div class="hbi-r"><button type="button" class="hbi-t" role="switch" data-hbs="${x}" aria-checked="${hbIs(x)}"><span class="sbg">${esc(SH[x]||x)}</span><b>${esc(HBN[x])}</b><span class="hbi-tg" aria-hidden="true"></span></button><p>${esc(HBD[x]||'')}</p></div>`).join('')}</div><button type="button" class="hbi-x">Done</button></div>`;
- d.addEventListener('click',e=>{if(e.target.closest('.hbi-off')){hbSet(false,HBON);d.querySelectorAll('[data-hbs]').forEach(b=>b.setAttribute('aria-checked','false'));return}const t=e.target.closest('[data-hbs]');if(!t)return;const k=t.dataset.hbs;const n=st.hb?new Set(HBON):new Set(),off=hbIs(k);off?n.delete(k):n.add(k);if(n.size)hbSet(true,n,off?'':k);else hbSet(false,HBON);d.querySelectorAll('[data-hbs]').forEach(b=>b.setAttribute('aria-checked',String(hbIs(b.dataset.hbs))))});
- document.body.appendChild(d);document.documentElement.classList.add('pvon');const cl=()=>{d.remove();document.documentElement.classList.remove('pvon');if(fsFil()&&!fsOn().length)setFs(null);$('#hbb').focus({preventScroll:true})};d.querySelector('.hbi-b').onclick=cl;d.querySelector('.hbi-x').onclick=cl;d.querySelector('.hbi-x').focus({preventScroll:true})}
+ const d=document.createElement('div');d.id='hbinfo';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',all?'Sets':'Homebrew');
+ d.innerHTML=`<div class="hbi-b"></div><div class="hbi-w"><div class="hbi-h"><h3>${all?'Sets':'Homebrew'}</h3><button type="button" class="hbi-off">${all?'Reset':'Turn all off'}</button></div>${all?'':HBINTRO}<div class="hbi-s">${all?OFS.map(x=>`<div class="hbi-r"><button type="button" class="hbi-t" role="switch" data-ofs="${x}" aria-checked="${fsOn().includes(x)}"><span class="sbg">${esc(SH[x])}</span><b>${esc(SRCN[x])}</b><span class="hbi-tg" aria-hidden="true"></span></button></div>`).join('')+'<h3 class="hbi-m">Homebrew</h3>'+HBINTRO:''}${HBS.map(x=>`<div class="hbi-r"><button type="button" class="hbi-t" role="switch" data-hbs="${x}" aria-checked="${hbIs(x)}"><span class="sbg">${esc(SH[x]||x)}</span><b>${esc(HBN[x])}</b><span class="hbi-tg" aria-hidden="true"></span></button><p>${esc(HBD[x]||'')}</p></div>`).join('')}</div><button type="button" class="hbi-x">Done</button></div>`;
+ const now=()=>{d.querySelectorAll('[data-hbs]').forEach(b=>b.setAttribute('aria-checked',String(hbIs(b.dataset.hbs))));d.querySelectorAll('[data-ofs]').forEach(b=>b.setAttribute('aria-checked',String(fsOn().includes(b.dataset.ofs))))};
+ d.addEventListener('click',e=>{if(e.target.closest('.hbi-off')){hbSet(false,HBON);if(all)setFs(null);now();return}const o=e.target.closest('[data-ofs]');if(o){const k=o.dataset.ofs,cur=fsOn();setFs(cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k));now();return}const t=e.target.closest('[data-hbs]');if(!t)return;const k=t.dataset.hbs;const n=st.hb?new Set(HBON):new Set(),off=hbIs(k);off?n.delete(k):n.add(k);if(n.size)hbSet(true,n,off?'':k);else hbSet(false,HBON);now()});
+ document.body.appendChild(d);document.documentElement.classList.add('pvon');const cl=()=>{d.remove();document.documentElement.classList.remove('pvon');if(fsFil()&&!fsOn().length)setFs(null);$(all?'#sets':'#hbb').focus({preventScroll:true})};d.querySelector('.hbi-b').onclick=cl;d.querySelector('.hbi-x').onclick=cl;d.querySelector('.hbi-x').focus({preventScroll:true})}
 
 
 
@@ -824,7 +817,7 @@ function hbInfo(){const ex=document.getElementById('hbinfo');if(ex){ovClose(ex);
 const get=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}},set=v=>{try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}};
 const PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>',PC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
 const btn=document.getElementById('lay');
-function upd(){const desk=inDF?true:inMF?false:isPhone?get()==='d':get()!=='m';const l=desk?'Switch to mobile view':'Switch to desktop view';btn.innerHTML=desk?PH:PC;btn.title=l;btn.setAttribute('aria-label',l)}
+function upd(){const desk=inDF?true:inMF?false:isPhone?get()==='d':get()!=='m';const l=desk?'Switch to mobile view':'Switch to desktop view';btn.innerHTML=(desk?PH:PC)+(desk?'Phone view':'PC view');btn.title=l;btn.setAttribute('aria-label',l)}
 function apply(){const v=get();
  if(!inMF&&!inDF&&isPhone){let f=document.getElementById('dframe');if(v==='d'){if(!f){f=document.createElement('div');f.id='dframe';const i=document.createElement('iframe');i.title='Desktop view';i.src=location.href;f.appendChild(i);document.body.appendChild(f);addEventListener('resize',dfit)}document.documentElement.classList.add('dfon');dfit()}else{if(f)f.remove();document.documentElement.classList.remove('dfon')}}
  if(!inMF&&!isPhone){let f=document.getElementById('mframe');if(v==='m'){if(!f){f=document.createElement('div');f.id='mframe';const i=document.createElement('iframe');i.title='Mobile view';i.src=location.href;f.appendChild(i);document.body.appendChild(f)}document.documentElement.classList.add('mfon')}else{if(f)f.remove();document.documentElement.classList.remove('mfon')}}
@@ -902,7 +895,7 @@ function tableHtml(xs,t){const C00=t==='Technology'&&xs.every(x=>x[1].t==='TF ab
 document.addEventListener('click',ev=>{const b=ev.target.closest('.tlb');if(!b)return;const r=b.closest('.trw');if(!r)return;const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(o));r.querySelectorAll('details.tlore').forEach(d=>{d.open=o})});
 document.addEventListener('click',ev=>{const x=ev.target.closest('[data-ttx]');if(!x)return;ev.stopPropagation();TXT=!TXT;try{localStorage.setItem('mecatol-txt',TXT?'1':'0')}catch(e){}const sec=x.closest('.tview');const P=sec.dataset.pix==='1';sec.classList.toggle(P?'pics':'notx',!TXT);x.textContent=TXT?'Hide card text':'Show card text'},true);document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ts]');if(!b)return;ev.stopPropagation();const t=b.dataset.tt,k=b.dataset.ts;const C1=TCOL[t]||{k:[]};const o=TSORT[t]||{k:t==='System'?'tile':(C1.k.includes('faction')&&!(st.sub&&SUBS[t]&&t!=='Unit'))?'faction':'name',d:1};TSORT[t]=o.k===k?{k,d:-o.d}:{k,d:1};const y=scrollY;sync();scrollTo(0,y)},true);
 const goHome=()=>{if(isAway())push();resetSt();sync();drawBack()};
-document.querySelector('h1.logo').addEventListener('click',()=>{goHome();$('#q').blur();window.scrollTo({top:0,behavior:'smooth'})});document.addEventListener('click',ev=>{const b=ev.target.closest('[data-allsets],[data-press]');if(!b)return;if(b.dataset.press)$('#'+b.dataset.press).click();else setFs(null)});$('#clr').addEventListener('click',()=>{if(!isAway())FSEL=null;goHome();window.scrollTo({top:0});if(matchMedia('(hover:hover)').matches)$('#q').focus({preventScroll:true})});
+document.querySelector('h1.logo').addEventListener('click',()=>{goHome();$('#q').blur();window.scrollTo({top:0,behavior:'smooth'})});document.addEventListener('click',ev=>{const b=ev.target.closest('[data-allsets],[data-press]');if(!b)return;if(b.dataset.press)$('#'+b.dataset.press).click();else setFs(null)});$('#clr').addEventListener('click',()=>setFs(null));
 $('#more').addEventListener('click',more);
 addEventListener('hashchange',()=>{const k=facKey(location.hash.slice(1));if(k)location.href=facUrl(k)});
 
@@ -941,7 +934,7 @@ function ingest(d){
   const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>';
   const MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z" fill="currentColor"/></svg>';
   const cur=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-  const paint=()=>{const dark=cur()==='dark';b.innerHTML=dark?SUN:MOON;const l=dark?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-label',l);b.title=l};
+  const paint=()=>{const dark=cur()==='dark';b.innerHTML=(dark?SUN:MOON)+(dark?'Light mode':'Dark mode');const l=dark?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-label',l);b.title=l};
   b.addEventListener('click',()=>{const n=cur()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('ia-theme',n)}catch(e){}paint()});
   matchMedia('(prefers-color-scheme: light)').addEventListener('change',paint);paint()})();
 
@@ -1007,29 +1000,30 @@ function hrefOf(a){let v;
   if((v=attr(a,'f'))!=null)return facUrl(v);
   if((v=attr(a,'bt'))!=null)return catUrl({t:v});
   if((v=attr(a,'tfc'))!=null)return catUrl({tfc:v});
+  if((v=attr(a,'press'))!=null)return {cmpo:BASE()+'compare/',tmo:BASE()+'tier-maker/',idxb:BASE()+'a-z/'}[v]||'';
   if((v=attr(a,'lsub'))!=null)return '/my-table/?me='+attr(a,'ltme');
   if((v=attr(a,'sub'))!=null)return catUrl({t:st.t,tfc:st.tfc,sub:v});
   if(/class="cmpb"/.test(a))return BASE()+'compare/?f='+attr(a,'k');
   return ''}
-function LX(h){return String(h).replace(/<button([^>]*)>([\s\S]*?)<\/button>/g,(m,a,c)=>{if(!/ data-(go|f|bt|tfc|l?sub|k)="/.test(a))return m;const u=hrefOf(a);return u?`<a data-l href="${u}"${a.replace(' type="button"','').replace(' aria-pressed="true"',' aria-current="true"').replace(' aria-pressed="false"','')}>${c}</a>`:m})}
+function LX(h){return String(h).replace(/<button([^>]*)>([\s\S]*?)<\/button>/g,(m,a,c)=>{if(!/ data-(go|f|bt|tfc|press|l?sub|k)="/.test(a))return m;const u=hrefOf(a);return u?`<a data-l href="${u}"${a.replace(' type="button"','').replace(' aria-pressed="true"',' aria-current="true"').replace(' aria-pressed="false"','')}>${c}</a>`:m})}
 {const ih=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
- for(const k of ['res','facs','browse','libs','subf']){const el=$('#'+k);
+ for(const k of ['res','facs','browse','subf']){const el=$('#'+k);
   Object.defineProperty(el,'innerHTML',{configurable:true,get(){return ih.get.call(this)},set(v){ih.set.call(this,LX(v))}});
   el.insertAdjacentHTML=function(p,h){Element.prototype.insertAdjacentHTML.call(this,p,LX(h))}}}
 {const c0=card;card=(e,t)=>LX(c0(e,t))}
 {const f0=facNav;facNav=()=>{f0();['#pvf','#nxf'].forEach(k=>{const n=$(k);if(n.dataset.to)n.href=facUrl(n.dataset.to)});document.querySelectorAll('.c.fa>.fnav button,.c.fa>.cmpb').forEach(b=>{b.outerHTML=LX(b.outerHTML)})}}
 /* links in the header belong to the game mode that is on */
-function chrome(){const b=BASE();$('h1.logo a').href=$('#clr').href=b;$('#idxb').href=b+'a-z/';$('#cmpo').href=b+'compare/';$('#tmo').href=b+'tier-maker/'}
+function chrome(){const b=BASE();$('h1.logo a').href=b;$('#idxb').href=b+'a-z/';$('#cmpo').href=b+'compare/';$('#tmo').href=b+'tier-maker/'}
 {const h0=homeTF;homeTF=()=>{h0();chrome()}}
 /* in the A–Z index a faction opens its page */
 {const g0=go;go=id=>{const e=BY[id];if(e&&e.t==='Faction')fac(e.fk);else g0(id)}}
 
 /* ---------- card data on demand ---------- */
-const say=t=>{const c=$('#count');if(c)c.textContent=t};
-function need(){if(NEED)return NEED;const t=setTimeout(()=>{if(!DATA)say('Loading card data…')},400),was=$('#count').textContent;
-  return NEED=fetch('/data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{clearTimeout(t);ingest(d);TFSL=null;DATA=true;say(was)}).catch(e=>{clearTimeout(t);NEED=null;say('Could not load the card data. Check your connection and try again.');throw e})}
-const ND='#fs,[data-hbs],.hbi-off,[data-ts],[data-sx],[data-sxm],#more,.cmpdb,.cmpi,[data-tme],[data-top],[data-tclr],[data-allsets]';
-const warm=ev=>{const t=ev.target;if(!DATA&&t.closest&&t.closest('#q,#hbb,'+ND))need().catch(()=>{})};
+const say=(t,m)=>{const c=$('#count');c.textContent=t;c.classList.toggle('msg',!!m)};
+function need(){if(NEED)return NEED;const t=setTimeout(()=>{if(!DATA)say('Loading card data…',1)},400),was=$('#count').textContent;
+  return NEED=fetch('/data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{clearTimeout(t);ingest(d);TFSL=null;DATA=true;say(was)}).catch(e=>{clearTimeout(t);NEED=null;say('Could not load the card data. Check your connection and try again.',1);throw e})}
+const ND='#fs,#clr,[data-ofs],[data-hbs],.hbi-off,[data-ts],[data-sx],[data-sxm],#more,.cmpdb,.cmpi,[data-tme],[data-top],[data-tclr],[data-allsets]';
+const warm=ev=>{const t=ev.target;if(!DATA&&t.closest&&t.closest('#q,#hbb,#sets,'+ND))need().catch(()=>{})};
 for(const t of ['pointerdown','focusin'])addEventListener(t,warm,{passive:true,capture:true});
 /* a card for a pop-up while the data is not loaded: taken from the card's own page */
 const FR={},frag=u=>FR[u]||(FR[u]=fetch(u).then(r=>r.ok?r.text():'').then(t=>{const a=t&&new DOMParser().parseFromString(t,'text/html').querySelector('#res article.c');return a?a.outerHTML:''}).catch(()=>{delete FR[u];return ''}));
@@ -1072,7 +1066,7 @@ function wireTabs(tabs,bar,btt,bx,first){
 
 /* ---------- start ---------- */
 function adopt(){
-  drawFs();$('#hbb').setAttribute('aria-pressed',String(st.hb));
+  setBarH();drawFs();$('#hbb').setAttribute('aria-pressed',String(st.hb));
   const bar=$('#res>.ftabs');
   if(bar){const tabs=[...bar.children].map(b=>({name:b.textContent,els:[]})),bi=bar.dataset.bti,bx=[];
     document.querySelectorAll('#res>[data-tb]').forEach(x=>{const k=x.dataset.tb.split(' ');k.forEach(i=>tabs[i].els.push(x));if(k.length>1&&k.includes(bi))bx.push(x)});
@@ -1102,9 +1096,6 @@ function adopt(){
   let yt;addEventListener('scroll',()=>{clearTimeout(yt);yt=setTimeout(()=>{try{history.replaceState({...history.state,y:Math.round(scrollY)},'')}catch(e){}},250)},{passive:true})})();
 }
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(r=>{r.update();let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}had=true})}).catch(()=>{})}catch(e){};
-(()=>{const F=document.getElementById('facs'),B=document.getElementById('fmore');let x=false;try{x=localStorage.getItem('mecatol-fx')==='1'}catch(e){}
-const up=()=>{const n=F.querySelectorAll('.em').length;document.body.classList.toggle('fx',x);B.hidden=n<=8;B.textContent=x?'Show fewer':`Show all ${n} factions`};
-B.onclick=()=>{x=!x;try{localStorage.setItem('mecatol-fx',x?'1':'0')}catch(e){}up();if(!x)F.parentNode.scrollIntoView({block:'start'})};new MutationObserver(up).observe(F,{childList:true,subtree:true});up()})();
 (()=>{let q=0;const al=()=>{q=0;document.querySelectorAll('.tnm2').forEach(b=>{const r=b.closest('.trw'),tn=b.closest('.tn');b.classList.remove('abs');b.style.top=b.style.left='';if(!r||!tn)return;const p=r.querySelectorAll('.tp .tpi')[1],x=r.querySelector('.tx');if(!p||!x)return;const rr=r.getBoundingClientRect(),pr=p.getBoundingClientRect(),xr=x.getBoundingClientRect();if(pr.height<20||(xr.top<pr.bottom-2&&xr.left<tn.getBoundingClientRect().right-2))return;b.classList.add('abs');b.style.top=(pr.top-rr.top+4)+'px';b.style.left=(tn.getBoundingClientRect().left-rr.left+parseFloat(getComputedStyle(tn).paddingLeft))+'px'})};const sc=()=>{if(!q)q=requestAnimationFrame(al)};addEventListener('resize',sc);document.addEventListener('load',e=>{if(e.target.tagName==='IMG')sc()},true);new MutationObserver(sc).observe(document.body,{childList:true,subtree:true})})();
 (()=>{const mq=matchMedia('(min-width:761px)');let q=0;const ap=()=>{q=0;const d=mq.matches;document.documentElement.classList.toggle('lorev',d);if(d)document.querySelectorAll('#res details.tlore:not([open]),#res details.lo:not([open])').forEach(x=>{x.open=true})};const sc=()=>{if(!q)q=requestAnimationFrame(ap)};new MutationObserver(sc).observe(document.body,{childList:true,subtree:true});mq.addEventListener('change',()=>{if(!mq.matches)document.querySelectorAll('#res details.tlore,#res details.lo').forEach(x=>{x.open=false});document.querySelectorAll('#res .tlb').forEach(b=>b.setAttribute('aria-expanded','false'));sc()});sc()})();
 (()=>{let tip=null,cur=null;const hide=()=>{if(tip){tip.remove();tip=null;cur=null}};

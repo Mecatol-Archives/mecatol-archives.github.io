@@ -60,29 +60,30 @@ function hrefOf(a){let v;
   if((v=attr(a,'f'))!=null)return facUrl(v);
   if((v=attr(a,'bt'))!=null)return catUrl({t:v});
   if((v=attr(a,'tfc'))!=null)return catUrl({tfc:v});
+  if((v=attr(a,'press'))!=null)return {cmpo:BASE()+'compare/',tmo:BASE()+'tier-maker/',idxb:BASE()+'a-z/'}[v]||'';
   if((v=attr(a,'lsub'))!=null)return '/my-table/?me='+attr(a,'ltme');
   if((v=attr(a,'sub'))!=null)return catUrl({t:st.t,tfc:st.tfc,sub:v});
   if(/class="cmpb"/.test(a))return BASE()+'compare/?f='+attr(a,'k');
   return ''}
-function LX(h){return String(h).replace(/<button([^>]*)>([\s\S]*?)<\/button>/g,(m,a,c)=>{if(!/ data-(go|f|bt|tfc|l?sub|k)="/.test(a))return m;const u=hrefOf(a);return u?`<a data-l href="${u}"${a.replace(' type="button"','').replace(' aria-pressed="true"',' aria-current="true"').replace(' aria-pressed="false"','')}>${c}</a>`:m})}
+function LX(h){return String(h).replace(/<button([^>]*)>([\s\S]*?)<\/button>/g,(m,a,c)=>{if(!/ data-(go|f|bt|tfc|press|l?sub|k)="/.test(a))return m;const u=hrefOf(a);return u?`<a data-l href="${u}"${a.replace(' type="button"','').replace(' aria-pressed="true"',' aria-current="true"').replace(' aria-pressed="false"','')}>${c}</a>`:m})}
 {const ih=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
- for(const k of ['res','facs','browse','libs','subf']){const el=$('#'+k);
+ for(const k of ['res','facs','browse','subf']){const el=$('#'+k);
   Object.defineProperty(el,'innerHTML',{configurable:true,get(){return ih.get.call(this)},set(v){ih.set.call(this,LX(v))}});
   el.insertAdjacentHTML=function(p,h){Element.prototype.insertAdjacentHTML.call(this,p,LX(h))}}}
 {const c0=card;card=(e,t)=>LX(c0(e,t))}
 {const f0=facNav;facNav=()=>{f0();['#pvf','#nxf'].forEach(k=>{const n=$(k);if(n.dataset.to)n.href=facUrl(n.dataset.to)});document.querySelectorAll('.c.fa>.fnav button,.c.fa>.cmpb').forEach(b=>{b.outerHTML=LX(b.outerHTML)})}}
 /* links in the header belong to the game mode that is on */
-function chrome(){const b=BASE();$('h1.logo a').href=$('#clr').href=b;$('#idxb').href=b+'a-z/';$('#cmpo').href=b+'compare/';$('#tmo').href=b+'tier-maker/'}
+function chrome(){const b=BASE();$('h1.logo a').href=b;$('#idxb').href=b+'a-z/';$('#cmpo').href=b+'compare/';$('#tmo').href=b+'tier-maker/'}
 {const h0=homeTF;homeTF=()=>{h0();chrome()}}
 /* in the A–Z index a faction opens its page */
 {const g0=go;go=id=>{const e=BY[id];if(e&&e.t==='Faction')fac(e.fk);else g0(id)}}
 
 /* ---------- card data on demand ---------- */
-const say=t=>{const c=$('#count');if(c)c.textContent=t};
-function need(){if(NEED)return NEED;const t=setTimeout(()=>{if(!DATA)say('Loading card data…')},400),was=$('#count').textContent;
-  return NEED=fetch('/data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{clearTimeout(t);ingest(d);TFSL=null;DATA=true;say(was)}).catch(e=>{clearTimeout(t);NEED=null;say('Could not load the card data. Check your connection and try again.');throw e})}
-const ND='#fs,[data-hbs],.hbi-off,[data-ts],[data-sx],[data-sxm],#more,.cmpdb,.cmpi,[data-tme],[data-top],[data-tclr],[data-allsets]';
-const warm=ev=>{const t=ev.target;if(!DATA&&t.closest&&t.closest('#q,#hbb,'+ND))need().catch(()=>{})};
+const say=(t,m)=>{const c=$('#count');c.textContent=t;c.classList.toggle('msg',!!m)};
+function need(){if(NEED)return NEED;const t=setTimeout(()=>{if(!DATA)say('Loading card data…',1)},400),was=$('#count').textContent;
+  return NEED=fetch('/data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{clearTimeout(t);ingest(d);TFSL=null;DATA=true;say(was)}).catch(e=>{clearTimeout(t);NEED=null;say('Could not load the card data. Check your connection and try again.',1);throw e})}
+const ND='#fs,#clr,[data-ofs],[data-hbs],.hbi-off,[data-ts],[data-sx],[data-sxm],#more,.cmpdb,.cmpi,[data-tme],[data-top],[data-tclr],[data-allsets]';
+const warm=ev=>{const t=ev.target;if(!DATA&&t.closest&&t.closest('#q,#hbb,#sets,'+ND))need().catch(()=>{})};
 for(const t of ['pointerdown','focusin'])addEventListener(t,warm,{passive:true,capture:true});
 /* a card for a pop-up while the data is not loaded: taken from the card's own page */
 const FR={},frag=u=>FR[u]||(FR[u]=fetch(u).then(r=>r.ok?r.text():'').then(t=>{const a=t&&new DOMParser().parseFromString(t,'text/html').querySelector('#res article.c');return a?a.outerHTML:''}).catch(()=>{delete FR[u];return ''}));
@@ -125,7 +126,7 @@ function wireTabs(tabs,bar,btt,bx,first){
 
 /* ---------- start ---------- */
 function adopt(){
-  drawFs();$('#hbb').setAttribute('aria-pressed',String(st.hb));
+  setBarH();drawFs();$('#hbb').setAttribute('aria-pressed',String(st.hb));
   const bar=$('#res>.ftabs');
   if(bar){const tabs=[...bar.children].map(b=>({name:b.textContent,els:[]})),bi=bar.dataset.bti,bx=[];
     document.querySelectorAll('#res>[data-tb]').forEach(x=>{const k=x.dataset.tb.split(' ');k.forEach(i=>tabs[i].els.push(x));if(k.length>1&&k.includes(bi))bx.push(x)});

@@ -108,17 +108,15 @@ def stylesheet():
 :where(a[data-l]){padding:1px 6px;border:0 solid;text-align:center;text-decoration:none;color:inherit;font:inherit;letter-spacing:normal;word-spacing:normal;text-transform:none;text-indent:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :where(img[height]){height:auto}
 """+css.strip()+"""
-a.tnm,a.tlk.tlk,a.fsl,a.tul{display:inline-block;width:fit-content}a.tfg{width:fit-content}a#clr:not([hidden]){display:inline-flex;align-items:center}
+a.tnm,a.tlk.tlk,a.fsl,a.tul{display:inline-block;width:fit-content}a.tfg{width:fit-content}
 h1.logo a{all:unset;display:block;cursor:pointer}h1.logo a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-header svg.stars{background:url(/img/stars.svg) 0 0/100% 100% no-repeat}
 html.sc main{min-height:100vh}
-html.wait main>*{visibility:hidden}html.wait main::before{content:"Loading card data…";position:absolute;color:var(--mute)}
-html:not(.js) #res .tabhide,html:not(.js) #res .tabhead{display:block!important}html:not(.js) #res .ftabs,html:not(.js) #more,html:not(.js) #fmore,html:not(.js) .bar .fgr,html:not(.js) .bar .qw,html:not(.js) #lay,html:not(.js) #thm{display:none!important}
+html.wait main>*{visibility:hidden}html.wait main::before{content:"Loading card data…";position:absolute;color:var(--mute)}html.wait body.home main::before{left:0;right:0;top:min(42vh,340px);text-align:center}
+html:not(.js) #res .tabhide,html:not(.js) #res .tabhead{display:block!important}html:not(.js) #res .ftabs,html:not(.js) #more,html:not(.js) body header.bar .row.fgr,html:not(.js) .bar .qw,html:not(.js) #lay,html:not(.js) #thm{display:none!important}
 """
 def script(build=False):
     blocks=re.findall(r'<script>([\s\S]*?)</script>',src);main=next(b for b in blocks if 'const TC0=' in b);small=[b for b in blocks if b is not main and 'ia-theme' not in b]
     s=main
-    s=re.sub(r"// stars\n\{const s=\$\('#stars'\).*?s\.innerHTML=h\}\n",'',s,count=1,flags=re.S);assert "$('#stars')" not in s
     s=rx(s,"const bundle=b=>BC[b]||(BC[b]=fetch('b/'+b+'.json').then(r=>r.json()).catch(()=>{delete BC[b];return {}}));\nconst pic=id=>{const [b,k]=id.split('/');return bundle(b).then(m=>m[k]||'')};","const PU=id=>'/p/'+id+'.webp',pic=id=>Promise.resolve(PU(id));")
     s=re.sub(r"const io=\('IntersectionObserver' in window\)\?.*?:null;",'const io=null;',s,count=1,flags=re.S);assert 'new IntersectionObserver' not in s
     s=rx(s,"function load(im){const id=im.dataset.b;if(URLC[id]){im.src=URLC[id];return}pic(id).then(u=>{if(u){URLC[id]=u;im.src=u}})}","function load(im){im.loading='lazy';im.src=PU(im.dataset.b)}")
@@ -159,10 +157,10 @@ HOOK=open(HERE+'/hook.js').read()
 
 # ---------------------------------------------------------------- page frame
 def shell():
-    b=src[src.index('<header>'):src.index('<script src="icons.js">')];b=re.sub(r'<style>[\s\S]*?</style>\n?','',b)
+    b=src[src.index('<header class="bar">'):src.index('<script src="icons.js">')];b=re.sub(r'<style>[\s\S]*?</style>\n?','',b)
     b=rx(b,'<h1 class="logo"><img src="img/logo.webp" width="1400" height="259" alt="Mecatol Archives"></h1>','<h1 class="logo"><a data-l href="/"><img src="/img/logo.webp" width="1400" height="259" alt="Mecatol Archives"></a></h1>')
-    b=rx(b,'<button type="button" data-m="0">Standard game</button><button type="button" data-m="1">Twilight\'s Fall</button>','<a data-l href="/" data-m="0">Standard game</a><a data-l href="/twilights-fall/" data-m="1">Twilight\'s Fall</a>')
-    b=rx(b,'<button id="clr" type="button" hidden>Clear filters</button><button id="idxb" type="button" title="Open the A–Z index of everything">A–Z index</button>','<a data-l id="clr" href="/" hidden>Clear filters</a><a data-l id="idxb" href="/a-z/" title="Open the A–Z index of everything">A–Z index</a>')
+    b=rx(b,'<button type="button" data-m="0">Standard</button><button type="button" data-m="1">Twilight\'s Fall</button>','<a data-l href="/" data-m="0">Standard</a><a data-l href="/twilights-fall/" data-m="1">Twilight\'s Fall</a>')
+    b=rx(b,'<button id="idxb" type="button" title="Open the A–Z index of everything">A–Z index</button>','<a data-l id="idxb" href="/a-z/" title="Open the A–Z index of everything">A–Z index</a>')
     b=rx(b,'<main>\n<div id="load">Loading card data…</div>\n','<main>\n<script>MA.top()</script>\n')
     b=rx(b,'<button type="button" id="cmpo" class="cmpo">Compare factions</button>','<a data-l id="cmpo" class="cmpo" href="/compare/">Compare factions</a>')
     b=rx(b,'<button id="tmo" type="button" title="Rank factions and cards in tiers">Tier maker</button>','<a data-l id="tmo" href="/tier-maker/" title="Rank factions and cards in tiers">Tier maker</a>')
@@ -274,11 +272,6 @@ def main():
     sl=slugs()
     for e in I: e['sl']=sl[e['id']]
     SEED={'items':[{k:e[k] for k in('t','id','fk','n','s','hb','im','sl') if k in e} for e in I if e['t']=='Faction'],'factions':data['factions'],'fcol':data['fcol']}
-    x=7;st=[]
-    def r():
-        nonlocal x;x=(x*9301+49297)%233280;return x/233280
-    for i in range(120): st.append(f'<circle cx="{r()*100:.2f}%" cy="{r()*100:.2f}%" r="{r()*1.3+.2:.2f}" fill="#fff" opacity="{r()*.7+.2:.2f}"/>')
-    put('img/stars.svg','<svg xmlns="http://www.w3.org/2000/svg">'+''.join(st)+'</svg>')
     put('data.json',json.dumps(data,ensure_ascii=False,separators=(',',':')));put('app.css',stylesheet());put('app.js',script());put('head.js',open(HERE+'/head.js').read())
     put('sw.js',open(HERE+'/sw.js').read().replace('__VERSION__',VER).replace('__PICS__',PICS.hexdigest()[:8]))
     try:

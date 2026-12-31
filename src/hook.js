@@ -1,7 +1,7 @@
 /* only while building: draws the pages for build.py */
 if(PG.build)need().then(()=>{
  const B={dim:{}},SHARE=e=>!e.hb&&(TFA.has(/ objective$/.test(e.t)?'Objective':e.t)||TFL.has(e.t));
- const set=r=>{HIST.length=FWD.length=0;for(const k in TABSEL)delete TABSEL[k];for(const k in UPOF)delete UPOF[k];TSORT={};SXM='all';FSEL=null;FTAB='';HOMEK='';TFM=!!r.tf;st.hb=!!(r.hb&&r.hb.length);HBON=new Set(st.hb?r.hb:HBS);applyHB();const hb=st.hb;resetSt();st.hb=hb;Object.assign(st,r.st||{});setup();sync()};
+ const set=r=>{HIST.length=FWD.length=0;for(const k in TABSEL)delete TABSEL[k];for(const k in UPOF)delete UPOF[k];TSORT={};SXM='all';FSEL=null;HOMEK='';TFM=!!r.tf;st.hb=!!(r.hb&&r.hb.length);HBON=new Set(st.hb?r.hb:HBS);applyHB();const hb=st.hb;resetSt();st.hb=hb;Object.assign(st,r.st||{});setup();sync()};
  /* a copy without anything that only a running app needs; made in an empty document so that no picture loads */
  const clean=(h,eager)=>{const D=document.implementation.createHTMLDocument('');D.body.innerHTML=h;const b=D.body,all=(s,f)=>b.querySelectorAll(s).forEach(f);
   all('style,script,#sheet,#hov,#pv,#zoomi,#hbinfo,.hbtip,#dframe,#mframe',x=>{if(x.tagName!=='SCRIPT'||!/^MA\./.test(x.textContent))x.remove()});
@@ -11,7 +11,7 @@ if(PG.build)need().then(()=>{
   let n=0;all('img[data-b]',i=>{const k=i.dataset.b,d=B.dim[k];if(!d)throw new Error('no picture '+k);const alt=i.alt;for(const a of ['src','data-b','data-h','loading','alt'])i.removeAttribute(a);i.setAttribute('src',PU(k));i.setAttribute('width',d[0]);i.setAttribute('height',d[1]);if(++n>eager)i.setAttribute('loading','lazy');i.setAttribute('alt',alt)});
   all('[data-h]',x=>x.removeAttribute('data-h'));all('.tnm2',x=>{x.classList.remove('abs');x.removeAttribute('style')});all('.c.fa>h3[style]',x=>x.removeAttribute('style'));
   all('[style=""]',x=>x.removeAttribute('style'));all('[class=""]',x=>x.removeAttribute('class'));
-  all('#home[hidden] #facs,#home[hidden] #ftabs,#home[hidden] #browse,#home[hidden] #libs,#home[hidden] #also,#subf[hidden],#rtabs[hidden],#sysf[hidden],#ff',x=>{x.innerHTML=''});
+  all('#home[hidden] #facs,#home[hidden] #browse,#subf[hidden],#rtabs[hidden],#sysf[hidden],#ff',x=>{x.innerHTML=''});
   all('#pvf[hidden],#nxf[hidden]',x=>{x.textContent='';for(const a of ['href','data-to','aria-label'])x.removeAttribute(a)});
   return b.innerHTML.trim()};
  const sig=()=>[$('#home').hidden?'':$('#home').innerHTML,$('#res').innerHTML.replace(/<nav class="fnav"[\s\S]*?<\/nav>/g,''),$('#subf').innerHTML].join('|');
