@@ -238,7 +238,7 @@ function ringHtml(facs){const by=(a,b)=>rKey(a).localeCompare(rKey(b)),rest=[];l
  facGroups(facs).forEach(([s,l])=>{if(!rest.length&&ring.length+l.length<=36)ring=ring.concat(l);else rest.push([s,l])});ring.sort(by);
  const n=ring.length,o=n<11?n:Math.round(n*(n>33?.615:.6)),few=n<11;
  const at=i=>{const a=i<o,m=a?o:n-o,R=a?(few?35:42.75):27.1,t=2*Math.PI*(a?i:i-o+.5)/m-Math.PI/2;return [(R*Math.cos(t)).toFixed(2),(R*Math.sin(t)).toFixed(2)]};
- return `<div class="ring${n>30?' many':!n?' none':few?' few':''}"><svg class="orb" viewBox="-500 -500 1000 1000" aria-hidden="true">${(few?[350,222]:[427.5,349,271]).map((r,i)=>`<circle r="${r}"${i===1?' class="f"':''}/>`).join('')}<path d="M0-152V-214M0 152V214M131.6-76L185.3-107M131.6 76L185.3 107M-131.6 76L-185.3 107M-131.6-76L-185.3-107"/></svg>${n?'<button type="button" class="mxb" aria-label="Mecatol Rex: fire the Stellar Converter"></button>':''}<i class="glow"></i><img class="mec" src="/img/mecatol.webp" width="440" height="440" alt="Mecatol Rex">${ring.map((f,i)=>rfac(f,at(i))).join('')}</div>`+rest.map(([s,l])=>`<div class="hbf"><h3>${esc(HBN[s]||SRCN[s])}</h3><div class="hbg">${l.slice().sort(by).map(f=>rfac(f)).join('')}</div></div>`).join('')}
+ return `<div class="ring${n>30?' many':!n?' none':few?' few':''}"><svg class="orb" viewBox="-500 -500 1000 1000" aria-hidden="true">${(few?[350,222]:[427.5,349,271]).map((r,i)=>`<circle r="${r}"${i===1?' class="f"':''}/>`).join('')}<path d="M0-152V-214M0 152V214M131.6-76L185.3-107M131.6 76L185.3 107M-131.6 76L-185.3 107M-131.6-76L-185.3-107"/></svg>${n?'<button type="button" class="mxb" aria-label="Claim the custodians token: random faction" title="Claim the custodians token"></button>':''}<i class="glow"></i><img class="mec" src="/img/mecatol.webp" width="440" height="440" alt="Mecatol Rex">${n?'<img class="mxk" src="/img/custodians.webp" width="400" height="400" alt="">':''}${ring.map((f,i)=>rfac(f,at(i))).join('')}</div>`+rest.map(([s,l])=>`<div class="hbf"><h3>${esc(HBN[s]||SRCN[s])}</h3><div class="hbg">${l.slice().sort(by).map(f=>rfac(f)).join('')}</div></div>`).join('')}
 /* type, picture, name */
 const SYS=[['Faction ability','abilities','Abilities'],['Leader','leaders','Leaders'],['Unit','units','Units'],['Technology','tech','Technologies'],['Breakthrough','break','Breakthroughs'],['Promissory note','pn','Promissory notes'],['Monument','mon','Monuments'],['Relic','relic','Relics'],['Action card','action','Action cards'],['Agenda','agenda','Agendas'],['Objective','obj','Objectives'],['Exploration','expl','Explorations'],['Strategy card','strat','Strategy cards'],['System','sys','Systems'],['Galactic event','event','Events'],['Reference','rules','Rules'],['Codex','codex','Codex'],['Outdated','old','Outdated']];
 const SYT=[['FC','t-fc','Faction cards'],['Ab','t-ab','Abilities'],['Ge','t-ge','Genomes'],['UU','t-uu','Unit upgrades'],['Pa','t-pa','Paradigms'],['AC','t-ac','Action cards'],['Ed','t-ed','Edicts'],'Objective','Exploration','Relic',['SC','t-sc','Strategy cards'],'System','Reference'];
@@ -248,66 +248,91 @@ const SYL=new Set(['action','agenda','relic','pn','event','obj','az','expl','cmp
 const csym=(at,k,n)=>`<button type="button" class="csym" ${at}>${SYL.has(k)?`<img class="dk" src="/img/sym/${k}.webp" width="240" height="147" alt=""><img class="lt" src="/img/sym/${k}-l.webp" width="240" height="147" alt="" loading="lazy">`:`<img src="/img/sym/${k}.webp" width="240" height="147" alt="">`}<b>${esc(n)}</b></button>`,csymT=([t,k,n])=>csym(`data-bt="${esc(t)}"`,k,n);
 function catGrid(a){a=a.concat(SYTOOL.map(([i,k,n])=>csym(`data-press="${i}"`,k,n)));const n=a.length,l=Math.ceil(n/2);return `<div class="cats ${n%5&&n%4===0?'c4':'c5'}${n%7?'':' c7'}" style="--r:${Math.ceil(l/2)}"><div class="cside">${a.slice(0,l).join('')}</div><div class="cside">${a.slice(l).join('')}</div></div>`}
 function browseHtml(vis){const c=new Set();vis.forEach(e=>{if(e.s!=='TF'&&!LRRX(e)&&!e.dup)c.add(/ objective$/.test(e.t)?'Objective':tkey(e))});return catGrid(SYS.filter(x=>c.has(x[0])).map(csymT))}
-/* ---------- pressing Mecatol Rex: a dreadnought flies in and fires the Stellar Converter. A shield stops the shot, and the card says why: "other than Mecatol Rex" ---------- */
+/* ---------- the custodians token lies on Mecatol Rex. Pressing it pays the 6 influence, turns the token over (1 victory point) and tosses it: it lands on one of the factions shown ---------- */
 (()=>{
-const TAU=Math.PI*2,all=(s,e)=>[...(e||document).querySelectorAll(s)],lim=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=lim(t,0,1);return t*t*(3-2*t)},rnd=(a,b)=>a+Math.random()*(b-a),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let ring=null,state='',run=0,scene=null,P=[],CV=null,G=null,O=null,on=false,was=0,dark=true;
+const TAU=Math.PI*2,all=(s,e)=>[...(e||document).querySelectorAll(s)],lim=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=lim(t,0,1);return t*t*(3-2*t)},rnd=(a,b)=>a+Math.random()*(b-a),any=a=>a[Math.random()*a.length|0],calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+let ring=null,state='',run=0,last='',card=null,scene=null,hurry=null,P=[],CV=null,G=null,O=null,on=false,was=0,dark=true;
 /* ---- the drawing: a canvas over the ring that moves with the page. O: the middle of the planet on it, and 1% of the ring's width */
-let LEN=28,AT=50;const BOW=.578;
 function place(){const r=ring.getBoundingClientRect(),m=r.width*.2,l=Math.max(0,r.left-m),t=Math.max(-scrollY,r.top-m),w=Math.min(document.documentElement.clientWidth,r.right+m)-l,h=r.bottom+m-t,d=Math.min(devicePixelRatio||1,2);
- CV.style.cssText=`left:${l+scrollX}px;top:${t+scrollY}px;width:${w}px;height:${h}px`;CV.width=Math.round(w*d);CV.height=Math.round(h*d);const cy=r.height*parseFloat(getComputedStyle(ring).getPropertyValue('--cy'))/100;O={x:r.left+r.width/2-l,y:r.top+cy-t,u:r.width/100,w,h,d};
- /* the ship is as long as the room above allows: 28% of the ring's width, a little less in a low ring */
- LEN=Math.min(28,(cy/O.u-22.4)/.763);AT=33.6+BOW*LEN}
+ CV.style.cssText=`left:${l+scrollX}px;top:${t+scrollY}px;width:${w}px;height:${h}px`;CV.width=Math.round(w*d);CV.height=Math.round(h*d);O={x:r.left+r.width/2-l,y:r.top+r.height*parseFloat(getComputedStyle(ring).getPropertyValue('--cy'))/100-t,u:r.width/100,l,t,w,h,d}}
 const DOT={},dot=c=>{if(!DOT[c]){const s=DOT[c]=document.createElement('canvas');s.width=s.height=64;const q=s.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);[[0,1],[.25,.55],[.6,.13],[1,0]].forEach(([p,a])=>r.addColorStop(p,`rgba(${c},${a})`));q.fillStyle=r;q.fillRect(0,0,64,64)}return DOT[c]};
-const dab=(x,y,z,c,al)=>{if(z<=0)return;G.globalAlpha=lim(al,0,1);G.drawImage(dot(c),x-z,y-z,z*2,z*2);G.globalAlpha=1},line=(x,y,v,w,c,a,z)=>{G.strokeStyle=`rgba(${c},${a})`;G.lineWidth=z;G.beginPath();G.moveTo(x,y);G.lineTo(v,w);G.stroke()},arc=(r,a,b,c,al,z)=>{G.strokeStyle=`rgba(${c},${al})`;G.lineWidth=z;G.beginPath();G.arc(O.x,O.y,r*O.u,a,b);G.stroke()},mode=()=>{G.globalCompositeOperation=dark?'lighter':'source-over'};
+const dab=(x,y,z,c,al)=>{if(z<=0||al<=0)return;G.globalAlpha=lim(al,0,1);G.drawImage(dot(c),x-z,y-z,z*2,z*2);G.globalAlpha=1},wave=(r,c,al,z)=>{G.strokeStyle=`rgba(${c},${al})`;G.lineWidth=z;G.beginPath();G.arc(O.x,O.y,r*O.u,0,TAU);G.stroke()},mode=()=>{G.globalCompositeOperation=dark?'lighter':'source-over'};
+/* x, y in % of the ring's width from the middle of the planet; r: how far from there the sparks start */
+const burst=(x,y,n,v0,v1,c,r=0)=>{for(let i=0;i<n;i++){const a=TAU*(i+rnd(-.35,.35))/n,v=rnd(v0,v1)*O.u;P.push({x:O.x+(x+Math.cos(a)*r)*O.u,y:O.y+(y+Math.sin(a)*r)*O.u,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(420,900),a:0,c:any(c)})}};
 function frame(t){const dt=lim(t-was,0,40);was=t;if(!ring.isConnected)scene=null,P=[];G.setTransform(O.d,0,0,O.d,0,0);G.globalCompositeOperation='source-over';G.clearRect(0,0,O.w,O.h);mode();G.lineCap='round';
- if(scene)scene(t);
- P=P.filter(p=>{p.a+=dt;if(p.a>p.l)return false;const s=dt/16.7,f=Math.pow(.95,s),q=1-p.a/p.l;p.vx*=f;p.vy=p.vy*f+.05*s;p.x+=p.vx*s;p.y+=p.vy*s;G.strokeStyle=`rgba(${p.c},${Math.min(1,q*1.6)})`;G.lineWidth=p.w*(.35+.65*q);G.beginPath();G.moveTo(p.x,p.y);G.lineTo(p.x-p.vx*2.4,p.y-p.vy*2.4);G.stroke();return true});
+ if(scene)scene(t);mode();
+ const Q={};P=P.filter(p=>{p.a+=dt;if(p.a>p.l)return false;const s=dt/16.7,f=Math.pow(.93,s),n=Math.min(3,(1-p.a/p.l)*5|0),k=p.c+'|'+n;p.vx*=f;p.vy=p.vy*f+.03*s;p.x+=p.vx*s;p.y+=p.vy*s;(Q[k]=Q[k]||[]).push(p);return true});
+ for(const k in Q){const [c,n]=k.split('|');G.strokeStyle=`rgba(${c},${.28+n*.24})`;G.lineWidth=.8+n*.38;G.beginPath();Q[k].forEach(p=>{G.moveTo(p.x,p.y);G.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2)});G.stroke()}
  if(scene||P.length)requestAnimationFrame(frame);else{on=false;CV.remove()}}
 function open(){if(!CV){CV=document.createElement('canvas');CV.className='mxc';CV.setAttribute('aria-hidden','true');G=CV.getContext('2d')}document.body.appendChild(CV);place();dark=(getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[0,0,0]).slice(0,3).reduce((s,x)=>s+ +x,0)<382;if(!on){on=true;was=performance.now();requestAnimationFrame(frame)}}
-/* ---- the ship: img/dreadnought.webp holds two large pictures (holding still, lit by its own shot) and twelve small ones (rolling in). x, y: its middle, l: its length */
-const BIG={w:405,h:353,x:217,y:168,l:440},TURN={w:252,h:225,x:136,y:109,l:270,n:12};
-/* it stands up and to the left; its bow points at the middle of the planet */
-const A=-2.4194,CA=Math.cos(A),SA=Math.sin(A);
-/* r: how far its middle is from the planet's, z: size, b: 0 on its side, 1 upright, lit: light of the shot, al: how solid, tw: tumbling */
-function ship(pic,r,z,b,lit,al,tw){const s=LEN*O.u*z;G.save();G.globalCompositeOperation='source-over';G.translate(O.x+CA*r*O.u,O.y+SA*r*O.u);if(tw)G.rotate(tw);
- const put=(x,y,f,a)=>{const k=s/f.l;G.globalAlpha=lim(a,0,1);G.drawImage(pic,x,y,f.w,f.h,-f.x*k,-f.y*k,f.w*k,f.h*k)},turn=(i,a)=>i<TURN.n?put(i%4*TURN.w,BIG.h+(i>>2)*TURN.h,TURN,a):put(0,0,BIG,a);
- if(b>=1){put(0,0,BIG,al);if(lit)put(BIG.w,0,BIG,al*lit)}else{const i=Math.max(0,b)*TURN.n;turn(i|0,al);turn((i|0)+1,al*(i%1))}G.restore()}
-/* ---- the scene */
-function play(pic,done){const my=run,IN=900,CH=IN-120,F0=CH+950,F1=F0+1450,HIT=F1+270,OUT=HIT+800,seed=[...Array(14)].map(Math.random),Y='255,205,55',R='255,120,25',B=dark?'90,190,255':'40,130,235',W=dark?'255,250,215':'255,214,90',H=dark?'225,247,255':'20,96,215',J=dark?'120,190,255':'60,140,250';let T0=0,step=0,last=0,due=0;
- scene=t=>{if(!T0)T0=t;t-=T0;const u=O.u,at=r=>[O.x+CA*r*u,O.y+SA*r*u];let r=AT,z=1,b=1,lit=0,al=1,tw=0,burn=.55+Math.random()*.15;
-  if(t<IN){const k=t/IN,e=1+2.1*Math.pow(k-1,3)+1.1*(k-1)*(k-1);r=mix(AT+32,AT,e);z=mix(.16,1,lim(e,0,1.04));b=ease(k*1.06);burn=1.5-k*.8;
-   const [x,y]=at(r+(1-BOW)*LEN*z),[v,w]=at(AT+46);if(k<.75){line(x,y,v,w,J,.55*(1-k/.75),u*(1.5-k));line(x,y,v,w,H,.8*(1-k/.75),u*.45)}const [fx,fy]=at(AT+24);dab(fx,fy,u*30*(1-k*2.6),J,.9);dab(fx,fy,u*12*(1-k*2.6),H,1)}
-  else{r+=Math.sin((t-IN)/430)*.22;tw=Math.sin((t-IN)/610)*.007}
-  if(t>=CH&&t<F0)lit=.55*Math.pow((t-CH)/950,2)*rnd(.8,1);
-  if(t>=F0&&t<F1){const k=(t-F0)/1450;r+=1.7*Math.exp(-(t-F0)/300)*Math.sin(Math.min(1,(t-F0)/60)*Math.PI/2)+.5*(1-k)+rnd(-.12,.12);lit=(k>.84?1-(k-.84)/.16:1)*rnd(.82,1)}
-  if(t>=HIT){const k=lim((t-HIT)/800,0,1),e=1-Math.pow(1-k,2);r=AT+34*e;z=mix(1,.2,e);b=1-k*1.05;tw=-2.1*e;al=1-ease((k-.72)/.28);burn=k<.4&&Math.random()<.5?.5:0}
-  const bow=r-BOW*LEN*z,[sx,sy]=at(bow),[hx,hy]=at(14.1);
-  if(pic&&t<OUT){if(burn){const [x,y]=tw&&t>=HIT?at(r):at(r+(1-BOW)*LEN*z*.93);dab(x,y,u*11*z*burn,J,.85*al);dab(x,y,u*5*z*burn,H,.9*al)}ship(pic,r,z,b,lit,al,tw)}
-  if(t>CH&&t<F0+140){const k=lim((t-CH)/950,0,1);seed.forEach((s,i)=>{const f=(s+t/520)%1,b=s*50+i*.9,d=(1-f)*u*15;line(sx+Math.cos(b)*d,sy+Math.sin(b)*d,sx+Math.cos(b)*d*.72,sy+Math.sin(b)*d*.72,dark?Y:R,f*k*.85,1.1+f*1.2)});dab(sx,sy,u*(2.5+10*k*k)+rnd(0,1.6),R,k*.9);dab(sx,sy,u*(.8+4.4*k*k)+rnd(0,1.2),W,k)}
-  if(t>F0&&t<F1){const k=(t-F0)/1450,p=Math.min(1,(t-F0)/100),q=k>.84?1-(k-.84)/.16:1,fl=.86+Math.random()*.28;
-   if(!step&&p===1){step=1;ring.classList.add('mxk');try{navigator.vibrate&&navigator.vibrate(1300)}catch(e){}}
-   (dark?[[8.6,R,.2],[5.4,R,.34],[3.3,Y,.75],[1.5,'255,255,240',1]]:[[8.6,R,.2],[5.4,R,.5],[3.5,'255,166,16',1],[1.5,'255,243,178',1]]).forEach(([w,c,a])=>line(sx,sy,mix(sx,hx,p),mix(sy,hy,p),c,a*q,w*u*fl*(.4+.6*q)));dab(sx,sy,u*10*fl,Y,.9*q);dab(sx,sy,u*4.5*fl,W,q);
-   if(p===1){for(let i=0;i<4;i++){const w=(.55+i*.27)*(1+Math.random()*.12);arc(15+i*.55,A-w,A+w,i?B:H,(.95-i*.22)*q,u*(.55+i*.95))}arc(15,0,TAU,B,.32*q,u*.5);if(dark){dab(hx,hy,u*15*fl,'255,235,170',.95*q);dab(hx,hy,u*26*fl,B,.34*q)}else{dab(hx,hy,u*17*fl,'255,140,20',q);dab(hx,hy,u*8*fl,'255,240,160',q)}
-    due+=Math.min(50,t-last)/6.6;for(;due>=1;due--){const b=A+(Math.random()<.5?-1:1)*rnd(.9,1.75),v=rnd(u*.8,u*3.1);P.push({x:hx+rnd(-3,3),y:hy+rnd(-3,3),vx:Math.cos(b)*v,vy:Math.sin(b)*v,l:rnd(300,680),a:0,c:[Y,R,dark?'255,245,205':'214,80,10',B][Math.random()*4|0],w:rnd(1.2,2.8)})}}}
-  /* the shield throws the shot back: a wave runs outwards and takes the ship with it */
-  if(t>=F1){if(step===1){step=2;ring.classList.remove('mxk');setTimeout(()=>{if(my===run)done()},600)}const k=(t-F1)/640;if(k<1){arc(15+48*k,0,TAU,B,.75*(1-k),u*(1.9*(1-k)+.2));arc(15+48*k,A-.8,A+.8,H,.9*(1-k),u*(2.6*(1-k)+.2))}}
-  if(t>=HIT&&step===2){step=3;if(pic)for(let i=0;i<34;i++){const b=A+rnd(-1.1,1.1),v=rnd(u*.5,u*2.8);P.push({x:sx+rnd(-4,4),y:sy+rnd(-4,4),vx:Math.cos(b)*v,vy:Math.sin(b)*v,l:rnd(300,780),a:0,c:[H,B,Y,R][i%4],w:rnd(1,2.4)})}}
-  if(t>=HIT&&t<HIT+260&&pic){const k=(t-HIT)/260;dab(sx,sy,u*14*(1-k*.5),H,1-k);dab(sx,sy,u*20*(1-k*.4),B,.6*(1-k))}
-  last=t;if(t>=OUT)scene=null}}
-function fire(){const my=++run,lay=document.createElement('div'),card=new Image(500,750),pic=new Image();state='run';lay.className='mxl';lay.setAttribute('aria-live','polite');ring.querySelector('.mec').after(lay);ring.classList.add('mxf');
- card.alt='Stellar Converter: choose 1 planet other than Mecatol Rex';card.src='/img/stellar.webp';
- /* without a connection it goes on without the picture that is missing */
- const end=still=>card.decode().then(()=>card,()=>null).then(c=>{if(my===run)miss(c,lay,still)});if(calm()){end(true);return}
- pic.src='/img/dreadnought.webp';pic.decode().then(()=>pic,()=>null).then(p=>{if(my===run){open();play(p,()=>end())}})}
-function miss(card,lay,still){if(!ring.isConnected){reset();return}state='card';const w=document.createElement('div');w.className='mxr'+(still?' still':'');
- w.innerHTML='<div class="mxy"><svg viewBox="0 0 280 420" aria-hidden="true"><path pathLength="1" d="M40 157.500C16 153 19 139 62 137C112 134.500 206 133.500 210.500 146C214 158.500 142 160.500 88 160C48 159.500 19 157 22.500 146.500C25 139.500 46 137 82 136"/></svg></div><h3>Nice try</h3><div class="mxq"><button type="button" class="mxa" data-mx="1">Again</button><button type="button" class="mxa mxx" data-mx="0" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div>';
- if(card)w.firstChild.prepend(card);else w.firstChild.remove();const had=document.activeElement&&document.activeElement.classList.contains('mxb');lay.append(w);if(had)w.querySelector('.mxa').focus({preventScroll:true});ring.classList.add('mxw');all('.rf',ring).forEach(e=>{e.inert=true})}
-function reset(){run++;scene=null;P=[];state='';if(!ring)return;ring.classList.remove('mxf','mxk','mxw');all('.rf',ring).forEach(e=>{e.inert=false});all('.mxl',ring).forEach(e=>e.remove())}
+/* ---- the token. Its sides are fetched as soon as somebody reaches for it; without a connection it goes on with a plain one */
+const PIC={},pic=n=>{let i=PIC[n];if(!i){i=PIC[n]=new Image();i.src='/img/'+n+'.webp'}return i},there=i=>i&&i.complete&&i.naturalWidth,fetchAll=()=>['custodians-vp','custodians-f','influence'].forEach(pic);
+const put=(i,w,h=w)=>{if(there(i))G.drawImage(i,-w,-h,w*2,h*2)},plain=(n,r)=>{const i=pic(n);if(there(i)){put(i,r);return}G.fillStyle='#10131f';G.beginPath();G.arc(0,0,r,0,TAU);G.fill();G.strokeStyle=n==='custodians'?'#48b4ee':'#f0a63a';G.lineWidth=r*.05;G.beginPath();G.arc(0,0,r*.8,0,TAU);G.stroke()};
+/* x, y: its middle, r: its radius, both in % of the ring's width; turn: how far it is turned over, in half turns; side: draws the side that shows, for a radius in pixels */
+function token(x,y,r,turn,side){const f=(turn-Math.round(turn))*Math.PI,h=Math.max(.015,Math.cos(f)),s=Math.sin(f),R=r*O.u,T=R*.13*s,n=Math.max(1,Math.ceil(Math.abs(T)/1.1));
+ G.save();G.globalCompositeOperation='source-over';G.translate(O.x+x*O.u,O.y+y*O.u);
+ if(Math.abs(T)>.4)for(let i=n;i>0;i--){G.fillStyle=`rgb(${(i===n?[58,36,12]:i%3?[132,88,34]:[166,114,48]).join()})`;G.beginPath();G.ellipse(0,(i/n-.5)*T,R,R*h,0,0,TAU);G.fill()}
+ G.translate(0,-T/2);G.scale(1,h);side(R);
+ const q=(1-h)*.62+(s<0?-s*.2:0);if(q>.02){G.fillStyle=`rgba(4,5,12,${Math.min(.8,q)})`;G.beginPath();G.arc(0,0,R,0,TAU);G.fill()}
+ /* a band of light runs over it while it turns */
+ const b=f/1.1;if(Math.abs(f)>.02&&Math.abs(b)<1){G.beginPath();G.arc(0,0,R,0,TAU);G.clip();G.globalCompositeOperation='lighter';G.globalAlpha=.34*(1-Math.abs(b))*Math.min(1,Math.abs(f)*5);G.drawImage(dot('255,244,214'),-R*1.6,b*R*1.5-R*.55,R*3.2,R*1.1)}
+ G.restore()}
+const SIX=[30,90,150,210,270,330].map(a=>(a-90)/360*TAU),REST=7.75;
+/* the side with the 6; lit: how brightly each of its six fields shines */
+const sixSide=lit=>R=>{plain('custodians',R);G.strokeStyle='#59c8ff';G.lineWidth=O.u*.28;G.beginPath();G.arc(0,0,R+O.u*.14,0,TAU);G.stroke();const i=pic('custodians');if(!there(i))return;lit.forEach((v,k)=>{if(v<=0)return;G.save();G.beginPath();G.arc(0,0,R*.62,SIX[k]-.5,SIX[k]+.5);G.arc(0,0,R*.4,SIX[k]+.5,SIX[k]-.5,true);G.closePath();G.clip();G.globalCompositeOperation='lighter';G.globalAlpha=Math.min(1,v);put(i,R);put(i,R);G.restore()})};
+const facSide=f=>R=>{plain('custodians-f',R);const b=f.big;put(there(b)?b:f.e.querySelector('img'),R*.76)};
+/* ---- one draw */
+function toss(){const my=++run,had=card&&card.f,F=all('#facs .rf').map(e=>({e})),pool=F.length>1?F.filter(f=>f.e.dataset.f!==last):F,to=any(pool);
+ if(!to)return;last=to.e.dataset.f;to.big=new Image();to.big.src=to.e.querySelector('img').getAttribute('src').replace('/em/','/eml/');PIC.custodians=ring.querySelector('.mxk');fetchAll();state='toss';all('.rf',ring).forEach(e=>{e.inert=false});
+ let lay=ring.querySelector('.mxl');if(!lay){lay=document.createElement('div');lay.className='mxl';lay.setAttribute('aria-live','polite');ring.querySelector('.mec').after(lay)}
+ const old=card,seat=document.activeElement,focus=!!seat&&(seat.classList.contains('mxb')||!!old&&old.w.contains(seat));card=make(to);lay.append(card.w);fit();
+ if(calm()){if(old)old.w.remove();show(focus,true);return}
+ /* where it ends: the card is laid out already, but not shown */
+ const REND=(()=>{const r=ring.getBoundingClientRect(),c=card.pic.getBoundingClientRect(),u=r.width/100;return {r:c.width/2/u,y:(c.top+c.height/2-r.top-r.height*parseFloat(getComputedStyle(ring).getPropertyValue('--cy'))/100)/u}})();
+ open();P=[];const GOLD=dark?['255,205,95','255,160,50','255,242,205']:['232,118,18','205,84,10','246,160,50'],BLUE=dark?['60,160,255','110,210,255','205,240,255']:['70,150,250','24,120,220','70,170,245'],SHINE=dark?'255,160,50':'250,150,40';
+ /* first time: six influence are paid one by one, the token turns over (OVER) and is tossed (TOSS). Again: it is tossed from where it lies */
+ const FLY=170,PAY=i=>330+i*72,OVER=had?0:PAY(5)+FLY+40,TURN=390,TOSS=had?60:OVER+TURN+400;
+ let T0=0,now=0,step=0,t1=0,done=0,a0=0,end=0,span=1,W0=0,W1=0,r0=0,y0=0,r=REST,y=0,turn=0,idx=-1,lit=null;
+ /* the faces on the way: any of the factions, never the same twice in a row. The last one counts. Side 0 is the 6 (or the faction before), side 1 the victory point */
+ const seen=had?[had]:[],face=i=>{if(i>=end)return to;if(!seen[i]){const no=[seen[i-1],i===end-1?to:null],c=F.filter(f=>!no.some(n=>n&&n.e===f.e));seen[i]=any(c.length?c:F)}return seen[i]};
+ const light=f=>{if(lit)lit.e.classList.remove('mxh');lit=f&&ring.contains(f.e)?f:null;if(lit)lit.e.classList.add('mxh')};
+ /* n half turns in ms: fast at first, evenly slower, still brisk when it lands */
+ const spin=(n,ms,slow)=>{a0=turn;end=Math.round(a0+n);span=ms;const v=(end-a0)/ms;W1=v*slow;W0=2*v-W1;t1=now;r0=r;y0=y;seen.length=Math.min(seen.length,Math.round(a0)+1)};
+ scene=t=>{if(!T0){T0=t;ring.classList.remove('mxw');ring.classList.add('mxs');if(old)old.w.remove();if(focus)ring.querySelector('.mxb').focus({preventScroll:true});if(had){r=REND.r;y=REND.y;ring.classList.add('mxg')}}now=t-=T0;const u=O.u;let glow=1,side;
+  if(!t1&&t>=TOSS)spin(had?10:9,1950,.36);
+  if(!t1&&!had){
+   /* it comes up to us and is paid for */
+   const k=lim(t/300,0,1),L=SIX.map((a,i)=>{const p=t-PAY(i)-FLY;return p<0?0:.85+1.2*Math.exp(-p/110)});r=mix(REST,14.3,1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2))*SIX.reduce((m,a,i)=>{const d=t-PAY(i)-FLY;return d>0?m-.035*Math.exp(-d/60):m},1);
+   if(t<OVER+60)SIX.forEach((a,i)=>{const q=ease((t-40-i*28)/170),p=lim((t-PAY(i))/FLY,0,1);if(q<=0||p>=1)return;const e=p*p,R=mix(mix(17,22,q),8,e)*u,z=mix(3.1,1.9,e)*u,X=O.x+Math.cos(a)*R,Y=O.y+Math.sin(a)*R,m=pic('influence');mode();if(p>0)dab(X,Y,z*3.4,BLUE[0],.8);if(!there(m))return;G.save();G.globalCompositeOperation='source-over';G.globalAlpha=q;G.drawImage(m,X-z*.865,Y-z,z*1.73,z*2);G.restore()});
+   for(;step<6&&t>=PAY(step)+FLY;step++)burst(Math.cos(SIX[step])*8,Math.sin(SIX[step])*8,9,.25,1.1,BLUE);
+   const o=lim((t-OVER)/TURN,0,1);mode();dab(O.x,O.y,r*u*mix(1.5,2.1,k),BLUE[0],.75*(1-ease(o)));
+   /* and turns over */
+   turn=ease(o);r*=1+.26*Math.sin(Math.PI*o)+.09*o;glow=ease((o-.4)/.6);if(o>=.5&&step===6){step=7;ring.classList.add('mxg');buzz(12);burst(0,0,50,.35,1.5,GOLD,13)}
+   side=turn<.5?sixSide(L):plain.bind(null,'custodians-vp')}
+  else if(t1){const s=t-t1,k=lim(s/span,0,1),up=ease(s/Math.min(260,span*.4));
+   if(!done){turn=a0+W0*s-(W0-W1)*s*s/(2*span);if(k===1){turn=end;done=t;buzz(18);burst(0,REND.y,70,.45,1.7,GOLD,REND.r*.94)}}
+   if(done)turn=end+.085*Math.sin((t-done)/44)*Math.exp((done-t)/95);
+   r=mix(mix(r0,REND.r*1.13,up),REND.r,ease((k-.84)/.16));y=mix(y0,REND.y,up)-Math.sin(Math.PI*k)*2.4}
+  const i=Math.round(turn);if(!side)side=i===0&&!had?sixSide([1,1,1,1,1,1]):i===1&&!had?plain.bind(null,'custodians-vp'):facSide(face(i));
+  if(i!==idx){idx=i;light(t1&&(had||i>1)?face(i):null)}
+  if(step===7||done){const w=done?(t-done)/700:(t-OVER-TURN/2)/620;if(w>0&&w<1){mode();G.save();G.translate(0,y*u);wave((done?REND.r:14)+28*(1-Math.pow(1-w,2)),GOLD[0],.85*(1-w),u*(1.6*(1-w)+.15));G.restore()}}
+  if(glow>0){mode();dab(O.x,O.y+y*u,r*u*2.1,SHINE,.46*glow)}
+  token(0,y,r,turn,side);
+  /* the card takes over where the token lies; the drawing stays a moment longer, so nothing flickers */
+  if(done&&t-done>330&&state==='toss')show(document.activeElement===ring.querySelector('.mxb'));if(done&&t-done>540)scene=null};
+ /* pressing again does not wait for the end */
+ hurry=()=>{if(now<450||done||t1&&span-(now-t1)<800)return;step=8;ring.classList.add('mxg');spin(3,640,.45);hurry=null}}
+/* ---- the card: the token with the emblem, the name, three buttons */
+function make(f){const link=c=>{const b=f.e.cloneNode(false);b.removeAttribute('style');b.removeAttribute('title');b.className=c;return b},w=document.createElement('div');w.className='mxr mxn';w.innerHTML='<h3></h3><div class="mxq"><button type="button" class="mxa" data-mx="1">Again</button><button type="button" class="mxa mxx" data-mx="0" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div>';
+ const p=link('mxi'),t=new Image(400,400),e=new Image(340,340),go=link('mxa');t.alt=e.alt='';e.className='mxe';t.onerror=()=>t.remove();t.src='/img/custodians-f.webp';e.src=f.e.querySelector('img').getAttribute('src');const big=()=>{e.src=f.big.src};if(there(f.big))big();else f.big.onload=big;p.append(t,e);p.tabIndex=-1;p.setAttribute('aria-hidden','true');go.textContent='Open faction';w.prepend(p);w.lastChild.prepend(go);const h=w.querySelector('h3');h.dataset.n=f.e.title;return {f,w,pic:p,h,go}}
+function fit(){const h=card.h;h.innerHTML=esc(h.dataset.n).replace(/\S*-\S*/g,'<span>$&</span>');for(let z=1;z>.72&&h.offsetHeight>2.6*parseFloat(getComputedStyle(h).fontSize);z-=.07)h.style.setProperty('--z',z.toFixed(2))}
+function show(focus,still){if(!ring.isConnected){reset();return}state='won';hurry=null;card.w.className='mxr'+(still?' still':'');ring.classList.remove('mxs','mxg');ring.classList.add('mxw');all('.rf',ring).forEach(e=>{e.classList.remove('mxh');e.inert=true});if(focus)card.go.focus({preventScroll:true})}
+function reset(){run++;scene=hurry=card=null;P=[];state='';if(!ring)return;ring.classList.remove('mxs','mxw','mxg');all('.rf',ring).forEach(e=>{e.classList.remove('mxh');e.inert=false});all('.mxl',ring).forEach(e=>e.remove())}
 function shut(){const had=ring.contains(document.activeElement);reset();if(had)ring.querySelector('.mxb').focus({preventScroll:true})}
-function press(){const r=document.querySelector('#facs .ring');if(!r||state==='run'&&r===ring)return;if(state&&r===ring)shut();else reset();ring=r;fire()}
-document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('.mxb,[data-mx]');if(b){if(b.dataset.mx==='0')shut();else press()}else if(state==='card'&&ring.contains(t))shut()});
+function press(){const r=document.querySelector('#facs .ring');if(!r)return;if(state==='toss'&&r===ring){if(hurry)hurry();return}if(!state||r!==ring)reset();ring=r;toss()}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('.mxb,[data-mx]');if(b){if(b.dataset.mx==='0')shut();else press()}else if(state==='won'&&ring.contains(t)&&!t.closest('.mxi,.mxa'))shut()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state)shut()});
+for(const x of ['pointerover','focusin'])document.addEventListener(x,e=>{if(e.target.closest&&e.target.closest('.mxb'))fetchAll()},{passive:true});
 /* leaving the start page puts everything back */
 new MutationObserver(()=>{if(state&&!document.body.classList.contains('home'))reset()}).observe(document.body,{attributes:true,attributeFilter:['class']});
 addEventListener('pageshow',e=>{if(e.persisted)reset()});addEventListener('resize',()=>{if(on)place()});
