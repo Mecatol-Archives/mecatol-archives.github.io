@@ -238,7 +238,7 @@ function ringHtml(facs){const by=(a,b)=>rKey(a).localeCompare(rKey(b)),rest=[];l
  facGroups(facs).forEach(([s,l])=>{if(!rest.length&&ring.length+l.length<=36)ring=ring.concat(l);else rest.push([s,l])});ring.sort(by);
  const n=ring.length,o=n<11?n:Math.round(n*(n>33?.615:.6)),few=n<11;
  const at=i=>{const a=i<o,m=a?o:n-o,R=a?(few?35:42.75):27.1,t=2*Math.PI*(a?i:i-o+.5)/m-Math.PI/2;return [(R*Math.cos(t)).toFixed(2),(R*Math.sin(t)).toFixed(2)]};
- return `<div class="ring${n>30?' many':!n?' none':few?' few':''}"><svg class="orb" viewBox="-500 -500 1000 1000" aria-hidden="true">${(few?[350,222]:[427.5,349,271]).map((r,i)=>`<circle r="${r}"${i===1?' class="f"':''}/>`).join('')}<path d="M0-152V-214M0 152V214M131.6-76L185.3-107M131.6 76L185.3 107M-131.6 76L-185.3 107M-131.6-76L-185.3-107"/></svg><i class="glow"></i><img class="mec" src="/img/mecatol.webp" width="440" height="440" alt="Mecatol Rex">${ring.map((f,i)=>rfac(f,at(i))).join('')}</div>`+rest.map(([s,l])=>`<div class="hbf"><h3>${esc(HBN[s]||SRCN[s])}</h3><div class="hbg">${l.slice().sort(by).map(f=>rfac(f)).join('')}</div></div>`).join('')}
+ return `<div class="ring${n>30?' many':!n?' none':few?' few':''}"><svg class="orb" viewBox="-500 -500 1000 1000" aria-hidden="true">${(few?[350,222]:[427.5,349,271]).map((r,i)=>`<circle r="${r}"${i===1?' class="f"':''}/>`).join('')}<path d="M0-152V-214M0 152V214M131.6-76L185.3-107M131.6 76L185.3 107M-131.6 76L-185.3 107M-131.6-76L-185.3-107"/></svg>${n?'<button type="button" class="mxb" aria-label="Mecatol Rex: pick a random faction"></button>':''}<i class="glow"></i><img class="mec" src="/img/mecatol.webp" width="440" height="440" alt="Mecatol Rex">${ring.map((f,i)=>rfac(f,at(i))).join('')}</div>`+rest.map(([s,l])=>`<div class="hbf"><h3>${esc(HBN[s]||SRCN[s])}</h3><div class="hbg">${l.slice().sort(by).map(f=>rfac(f)).join('')}</div></div>`).join('')}
 /* type, picture, name */
 const SYS=[['Faction ability','abilities','Abilities'],['Leader','leaders','Leaders'],['Unit','units','Units'],['Technology','tech','Technologies'],['Breakthrough','break','Breakthroughs'],['Promissory note','pn','Promissory notes'],['Monument','mon','Monuments'],['Relic','relic','Relics'],['Action card','action','Action cards'],['Agenda','agenda','Agendas'],['Objective','obj','Objectives'],['Exploration','expl','Explorations'],['Strategy card','strat','Strategy cards'],['System','sys','Systems'],['Galactic event','event','Events'],['Reference','rules','Rules'],['Codex','codex','Codex'],['Outdated','old','Outdated']];
 const SYT=[['FC','t-fc','Faction cards'],['Ab','t-ab','Abilities'],['Ge','t-ge','Genomes'],['UU','t-uu','Unit upgrades'],['Pa','t-pa','Paradigms'],['AC','t-ac','Action cards'],['Ed','t-ed','Edicts'],'Objective','Exploration','Relic',['SC','t-sc','Strategy cards'],'System','Reference'];
@@ -248,6 +248,80 @@ const SYL=new Set(['action','agenda','relic','pn','event','obj','az','expl','cmp
 const csym=(at,k,n)=>`<button type="button" class="csym" ${at}>${SYL.has(k)?`<img class="dk" src="/img/sym/${k}.webp" width="240" height="147" alt=""><img class="lt" src="/img/sym/${k}-l.webp" width="240" height="147" alt="" loading="lazy">`:`<img src="/img/sym/${k}.webp" width="240" height="147" alt="">`}<b>${esc(n)}</b></button>`,csymT=([t,k,n])=>csym(`data-bt="${esc(t)}"`,k,n);
 function catGrid(a){a=a.concat(SYTOOL.map(([i,k,n])=>csym(`data-press="${i}"`,k,n)));const n=a.length,l=Math.ceil(n/2);return `<div class="cats ${n%5&&n%4===0?'c4':'c5'}${n%7?'':' c7'}" style="--r:${Math.ceil(l/2)}"><div class="cside">${a.slice(0,l).join('')}</div><div class="cside">${a.slice(l).join('')}</div></div>`}
 function browseHtml(vis){const c=new Set();vis.forEach(e=>{if(e.s!=='TF'&&!LRRX(e)&&!e.dup)c.add(/ objective$/.test(e.t)?'Objective':tkey(e))});return catGrid(SYS.filter(x=>c.has(x[0])).map(csymT))}
+/* ---------- pressing Mecatol Rex: a comet runs round the rings and picks one of the factions shown.
+   One time in ten somebody fires the Stellar Converter instead. ---------- */
+(()=>{
+const TAU=Math.PI*2,all=(s,e)=>[...(e||document).querySelectorAll(s)],lim=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=lim(t,0,1);return t*t*(3-2*t)},turn=a=>(a%TAU+TAU)%TAU,rnd=(a,b)=>a+Math.random()*(b-a);
+let ring=null,state='',run=0,last='',quick=null,comet=null,P=[],CV=null,G=null,O=null,on=false,was=0,dark=true,shot=false;
+/* ---- the drawing: a canvas over the ring that moves with the page. O: the centre on it, 1% of the ring's width, and how much wider a small ring is drawn */
+function place(){const r=ring.getBoundingClientRect(),s=getComputedStyle(ring),m=r.width*.2,l=Math.max(0,r.left-m),t=Math.max(-scrollY,r.top-m),w=Math.min(document.documentElement.clientWidth,r.right+m)-l,h=r.bottom+m-t,d=Math.min(devicePixelRatio||1,2);
+ CV.style.cssText=`left:${l+scrollX}px;top:${t+scrollY}px;width:${w}px;height:${h}px`;CV.width=Math.round(w*d);CV.height=Math.round(h*d);O={x:r.left+r.width/2-l,y:r.top+r.height*parseFloat(s.getPropertyValue('--cy'))/100-t,u:r.width/100,k:parseFloat(s.getPropertyValue('--r'))||1,w,h,d}}
+const DOT={},dot=c=>{if(!DOT[c]){const s=DOT[c]=document.createElement('canvas');s.width=s.height=64;const q=s.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);[[0,1],[.25,.55],[.6,.13],[1,0]].forEach(([p,a])=>r.addColorStop(p,`rgba(${c},${a})`));q.fillStyle=r;q.fillRect(0,0,64,64)}return DOT[c]};
+const dab=(x,y,z,c,al)=>{G.globalAlpha=lim(al,0,1);G.drawImage(dot(c),x-z,y-z,z*2,z*2);G.globalAlpha=1},glow=(a,r,s,c,al)=>dab(O.x+Math.cos(a)*r*O.k*O.u,O.y+Math.sin(a)*r*O.k*O.u,s*O.u,c,al);
+const burst=(x,y,n,v0,v1,c)=>{for(let i=0;i<n;i++){const a=TAU*(i+rnd(-.35,.35))/n,v=rnd(v0,v1);P.push({x:O.x+x*O.u,y:O.y+y*O.u,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(460,870),a:0,c:c[i%c.length]})}wake()};
+function frame(t){const dt=lim(t-was,0,40);was=t;if(!ring.isConnected)comet=null,P=[];G.setTransform(O.d,0,0,O.d,0,0);G.globalCompositeOperation='source-over';G.clearRect(0,0,O.w,O.h);G.globalCompositeOperation=dark?'lighter':'source-over';G.lineCap='round';
+ if(comet)comet(t);
+ P=P.filter(p=>{p.a+=dt;if(p.a>p.l)return false;const s=dt/16.7,f=Math.pow(p.f||.93,s),q=1-p.a/p.l;p.vx*=f;p.vy=p.vy*f+(p.g||0)*s;p.x+=p.vx*s;p.y+=p.vy*s;G.strokeStyle=`rgba(${p.c},${Math.min(1,q*1.6)})`;G.lineWidth=(p.w||1.8)*(.35+.65*q);G.beginPath();G.moveTo(p.x,p.y);G.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2);G.stroke();return true});
+ if(comet||P.length)requestAnimationFrame(frame);else{on=false;CV.remove()}}
+function wake(){if(on)return;on=true;was=performance.now();requestAnimationFrame(frame)}
+function open(){if(!CV){CV=document.createElement('canvas');CV.className='mxc';CV.setAttribute('aria-hidden','true');G=CV.getContext('2d')}document.body.appendChild(CV);place();dark=(getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[0,0,0]).slice(0,3).reduce((s,x)=>s+ +x,0)<382}
+const layer=()=>{const d=document.createElement('div');d.className='mxl';d.setAttribute('aria-live','polite');ring.querySelector('.mec').after(d);return d},calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const KEYS='<div class="mxq"><button type="button" class="mxa" data-mx="1">Again</button><button type="button" class="mxa mxx" data-mx="0" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div>';
+/* ---- one round */
+function spin(){const my=++run,F=all('#facs .rf').map(e=>{const s=e.style,i=!!s.getPropertyValue('--x'),x=+s.getPropertyValue('--x'),y=+s.getPropertyValue('--y');return {e,i,x,y,r:Math.hypot(x,y),a:Math.atan2(y,x)}}),R=F.filter(f=>f.i),pool=F.length>1?F.filter(f=>f.e.dataset.f!==last):F,to=pool[Math.random()*pool.length|0];
+ if(!to)return;last=to.e.dataset.f;state='spin';const big=new Image();big.src=to.e.querySelector('img').getAttribute('src').replace('/em/','/eml/');
+ const lay=layer();
+ if(calm()){show(to,big,lay,true);return}
+ open();ring.classList.add('mxs');
+ /* it starts on the other ring, changes to the faction's own and stops there. For a faction below the rings it falls into the planet. */
+ const far=Math.max(...R.map(f=>f.r)),near=Math.min(...R.map(f=>f.r)),r1=to.i?to.r:far,r0=far-r1<4?near:far,fall=(k,a)=>to.i?1:1-ease((k-a)/(1-a)),tail=[];
+ let A=-Math.PI/2,L=TAU*5+(to.i?turn(to.a-A):rnd(0,TAU)),D=5200,E=3.1,T0=0,th=A,end=false,rad=k=>mix(r0,r1,ease((k-.2)/.1))*fall(k,.86);const ang=k=>A+L*(1-Math.pow(1-k,E));
+ const [c1,c2,c3]=dark?['255,176,70','255,150,50','255,240,205']:['240,130,30','245,125,20','222,74,6'];
+ comet=t=>{if(!T0)T0=t;const k=lim((t-T0)/D,0,1),a=ang(k),r=rad(k),d=a-th;th=a;
+  for(let i=1,n=Math.max(1,Math.ceil(Math.abs(d)/.045));i<=n;i++)tail.push([a-d+d*i/n,r]);while(tail.length>lim(Math.abs(d)*355,10,58))tail.shift();
+  tail.forEach(([x,y],i)=>{const q=i/tail.length;glow(x,y,1+3*q*q,c1,.05+.34*q*q)});glow(a,r,8.5,c2,.6);glow(a,r,3.4,c3,1);
+  if(end)return;const s=lim(Math.abs(d)*1.5,.17,.5);
+  R.forEach(f=>{const e=Math.abs(turn(a-f.a+Math.PI)-Math.PI)/s;const h=k<1?(Math.exp(-e*e)*Math.exp(-Math.pow((r-f.r)/6,2))).toFixed(2):f===to?'1':'0';if(f.h!==h)f.e.style.setProperty('--hi',f.h=h)});
+  if(k===1){end=true;quick=null;setTimeout(()=>{if(my===run)show(to,big,lay)},to.i?420:0)}};
+ /* pressing again does not wait for the slow last round */
+ quick=t=>{if(!T0||t-T0<500||T0+D-t<900)return;const k=(t-T0)/D,r=rad(k);let l=to.i?turn(to.a-ang(k)):1.6;if(l<.9)l+=TAU;A=ang(k);L=l;D=850;E=2.2;T0=t;rad=q=>mix(r,r1,ease(q*1.8))*fall(q,.45);quick=null};
+ wake()}
+/* ---- the emblem takes Mecatol's place */
+function show(f,big,lay,still){if(!ring.isConnected){reset();return}const my=run,img=f.e.querySelector('img'),w0=img.offsetWidth,link=c=>{const b=f.e.cloneNode(false);b.removeAttribute('style');b.removeAttribute('title');b.className=c;return b};comet=null;quick=null;state='won';
+ const w=document.createElement('div');w.className='mxr'+(still?' still':'');w.innerHTML='<h3></h3>'+KEYS;
+ const pic=link('mxi'),im=new Image(340,340),go=link('mxa');im.alt='';im.src=big.naturalWidth?big.src:img.getAttribute('src');if(!big.naturalWidth)big.onload=()=>{im.src=big.src};pic.append(im);pic.tabIndex=-1;pic.setAttribute('aria-hidden','true');go.textContent='Open faction';w.prepend(pic);const h=w.querySelector('h3');h.innerHTML=esc(f.e.title).replace(/\S*-\S*/g,'<span>$&</span>');w.lastChild.prepend(go);
+ const had=document.activeElement&&document.activeElement.classList.contains('mxb');lay.append(w);if(had)go.focus({preventScroll:true});
+ for(let z=1;z>.72&&h.offsetHeight>2.6*parseFloat(getComputedStyle(h).fontSize);z-=.07)h.style.setProperty('--z',z.toFixed(2));
+ if(f.i)f.e.classList.add('mxme');ring.classList.remove('mxs');ring.classList.add('mxw');all('.rf',ring).forEach(e=>{e.style.removeProperty('--hi');e.inert=true});if(still)return;
+ const u=O.u;pic.animate([{transform:f.i?`translate(${f.x*O.k}cqw,${f.y*O.k}cqw) scale(${w0/im.offsetWidth||.3})`:'scale(.1)'},{transform:'none'}],{duration:620,easing:'cubic-bezier(.3,1.2,.4,1)'});
+ const c=dark?['255,205,110','255,150,50','255,245,215']:['236,120,20','205,80,10','250,170,60'];burst(f.i?f.x*O.k:0,f.i?f.y*O.k:0,40,.8,u*1.5,c);setTimeout(()=>{if(my===run)burst(0,0,70,u*1.1,u*2.2,c)},480)}
+/* ---- the Stellar Converter: it charges, fires, a shield stops it, and the card says why: "other than Mecatol Rex" */
+function fire(){const my=++run,lay=layer(),card=new Image(500,750),seed=[...Array(14)].map(Math.random);state='spin';card.alt='Stellar Converter: choose 1 planet other than Mecatol Rex';card.src='/img/stellar.webp';
+ /* without the picture (no connection) it is an ordinary round */
+ const end=still=>card.decode().then(()=>{if(my===run)miss(card,lay,still)},()=>{if(my===run){reset();spin()}});
+ ring.classList.add('mxf');if(calm()){end(true);return}
+ open();const A=-2.42,CH=1050,FI=1450,Y='255,205,55',R='255,120,25',B=dark?'90,190,255':'40,130,235',W=dark?'255,250,215':'255,214,90',H=dark?'225,247,255':'20,96,215';let T0=0,hit=0;
+ comet=t=>{if(!T0)T0=t;t-=T0;const u=O.u,ca=Math.cos(A),sa=Math.sin(A),sx=O.x+ca*52*u,sy=O.y+sa*52*u,hx=O.x+ca*14.1*u,hy=O.y+sa*14.1*u,line=(x,y,v,w,c,a,z)=>{G.strokeStyle=`rgba(${c},${a})`;G.lineWidth=z;G.beginPath();G.moveTo(x,y);G.lineTo(v,w);G.stroke()},arc=(r,a,b,c,al,z)=>{G.strokeStyle=`rgba(${c},${al})`;G.lineWidth=z;G.beginPath();G.arc(O.x,O.y,r*u,a,b);G.stroke()};
+  if(t<CH+140){const k=lim(t/CH,0,1);seed.forEach((s,i)=>{const f=(s+t/520)%1,b=s*50+i*.9,d=(1-f)*u*19;line(sx+Math.cos(b)*d,sy+Math.sin(b)*d,sx+Math.cos(b)*d*.72,sy+Math.sin(b)*d*.72,dark?Y:R,f*k*.85,1.2+f*1.3)});dab(sx,sy,u*(3+13*k*k)+rnd(0,2),R,k*.9);dab(sx,sy,u*(1+5.5*k*k)+rnd(0,1.5),W,k)}
+  if(t>CH&&t<CH+FI){const k=(t-CH)/FI,p=Math.min(1,(t-CH)/110),q=k>.84?1-(k-.84)/.16:1,fl=.86+Math.random()*.28;
+   if(!hit&&p===1){hit=1;ring.classList.add('mxk');try{navigator.vibrate&&navigator.vibrate(FI-150)}catch(e){}}
+   (dark?[[9.5,R,.2],[6,R,.34],[3.6,Y,.75],[1.7,'255,255,240',1]]:[[9.5,R,.2],[6,R,.5],[3.8,'255,166,16',1],[1.7,'255,243,178',1]]).forEach(([w,c,a])=>line(sx,sy,mix(sx,hx,p),mix(sy,hy,p),c,a*q,w*u*fl*(.4+.6*q)));dab(sx,sy,u*13*fl,Y,.9*q);
+   if(p===1){for(let i=0;i<4;i++){const w=(.55+i*.27)*(1+Math.random()*.12);arc(15+i*.55,A-w,A+w,i?B:H,(.95-i*.22)*q,u*(.55+i*.95))}arc(15,0,TAU,B,.32*q,u*.5);if(dark){dab(hx,hy,u*15*fl,'255,235,170',.95*q);dab(hx,hy,u*26*fl,B,.34*q)}else{dab(hx,hy,u*17*fl,'255,140,20',q);dab(hx,hy,u*8*fl,'255,240,160',q)}
+    for(let i=0;i<4;i++){const b=A+(Math.random()<.5?-1:1)*rnd(.9,1.75),v=rnd(u*.8,u*3.1);P.push({x:hx+rnd(-3,3),y:hy+rnd(-3,3),vx:Math.cos(b)*v,vy:Math.sin(b)*v,l:rnd(320,820),a:0,c:[Y,R,dark?'255,245,205':'214,80,10',B][Math.random()*4|0],w:rnd(1.1,2.6),f:.95,g:.05})}}}
+  if(t>=CH+FI){if(hit===1){hit=2;ring.classList.remove('mxk');setTimeout(()=>end(),520)}const k=(t-CH-FI)/700;if(k<1)arc(15+k*9,0,TAU,B,.8*(1-k),u*(1.2*(1-k)+.1));else comet=null}};
+ wake()}
+function miss(card,lay,still){if(!ring.isConnected){reset();return}comet=null;state='won';const w=document.createElement('div');w.className='mxr mxz'+(still?' still':'');w.innerHTML='<div class="mxy"><svg viewBox="0 0 280 420" aria-hidden="true"><path pathLength="1" d="M40 157.5C16 153 19 139 62 137C112 134.500 206 133.500 210.500 146C214 158.500 142 160.500 88 160C48 159.500 19 157 22.500 146.500C25 139.500 46 137 82 136"/></svg></div><h3>Nice try</h3>'+KEYS;w.firstChild.prepend(card);
+ const had=document.activeElement&&document.activeElement.classList.contains('mxb');lay.append(w);if(had)w.querySelector('.mxa').focus({preventScroll:true});ring.classList.add('mxw');all('.rf',ring).forEach(e=>{e.inert=true})}
+function reset(){run++;comet=quick=null;P=[];state='';if(!ring)return;ring.classList.remove('mxs','mxw','mxf','mxk');all('.rf',ring).forEach(e=>{e.style.removeProperty('--hi');e.inert=false;e.classList.remove('mxme')});all('.mxl',ring).forEach(e=>e.remove())}
+function shut(){const had=ring.contains(document.activeElement);reset();if(had)ring.querySelector('.mxb').focus({preventScroll:true})}
+function press(){const r=document.querySelector('#facs .ring');if(!r)return;if(state==='spin'&&r===ring){if(quick)quick(performance.now());return}if(state&&r===ring)shut();else reset();ring=r;
+ shot=!shot&&(TFM||fsOn().includes('PoK'))&&Math.random()<.1;if(shot)fire();else spin()}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('.mxb,[data-mx]');if(b){if(b.dataset.mx==='0')shut();else press()}else if(state==='won'&&ring.contains(t)&&!t.closest('.mxi,.mxa'))shut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state)shut()});
+/* leaving the start page puts everything back */
+new MutationObserver(()=>{if(state&&!document.body.classList.contains('home'))reset()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+addEventListener('pageshow',e=>{if(e.persisted)reset()});addEventListener('resize',()=>{if(on)place()});
+})();
 function facGroups(facs){const g={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(g[f.s]=g[f.s]||[]).push(f)});return SRC.filter(s=>g[s]).map(s=>[s,g[s]])}
 const TFKEEP=['Home system','Faction units','Echo'];const TFECHO={ghost:'ab:echo_of_sacrifice',crimson:'ab:echo_of_divergence'};
 function homeTF(){document.body.classList.toggle('tfm',TFM);document.querySelectorAll('#mode [data-m]').forEach(b=>b.dataset.m==='1'===TFM?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(!TFM)return;
