@@ -236,11 +236,11 @@ const rfac=(f,xy)=>`<button type="button" class="rf" data-f="${esc(f.fk)}" title
 /* two rings, the outer one first, clockwise from the top. A set that no longer fits (homebrew) stands below. */
 function ringHtml(facs){const by=(a,b)=>rKey(a).localeCompare(rKey(b)),rest=[];let ring=[];
  facGroups(facs).forEach(([s,l])=>{if(!rest.length&&ring.length+l.length<=36)ring=ring.concat(l);else rest.push([s,l])});ring.sort(by);
- const n=ring.length,o=n<11?n:Math.round(n*.6),few=n<11;
+ const n=ring.length,o=n<11?n:Math.round(n*(n>33?.615:.6)),few=n<11;
  const at=i=>{const a=i<o,m=a?o:n-o,R=a?(few?35:42.75):27.1,t=2*Math.PI*(a?i:i-o+.5)/m-Math.PI/2;return [(R*Math.cos(t)).toFixed(2),(R*Math.sin(t)).toFixed(2)]};
- return `<div class="ring${n>30?' many':!n?' none':few?' few':''}"><svg class="orb" viewBox="-500 -500 1000 1000" aria-hidden="true">${(few?[350,222]:[427.5,349,271]).map((r,i)=>`<circle r="${r}"${i===1?' class="f"':''}/>`).join('')}<path d="M0-152V-214M0 152V214M131.6-76L185.3-107M131.6 76L185.3 107M-131.6 76L-185.3 107M-131.6-76L-185.3-107"/></svg><i class="glow"></i><img class="mec" src="/img/mecatol.webp" width="440" height="440" alt="Mecatol Rex">${ring.map((f,i)=>rfac(f,at(i))).join('')}</div>`+rest.map(([s,l])=>`<div class="hbf"><h3>${esc(HBN[s]||SRCN[s])}</h3><div class="hbg">${l.slice().sort(by).map(f=>rfac(f)).join('')}</div></div>`).join('')}
+ return `<div class="ring${n>30?' many':!n?' none':few?' few':''}"><svg class="orb" viewBox="-500 -500 1000 1000" aria-hidden="true">${(few?[350,222]:[427.5,349,271]).map((r,i)=>`<circle r="${r}"${i===1?' class="f"':''}/>`).join('')}<path d="M0-152V-214M0 152V214M131.6-76L185.3-107M131.6 76L185.3 107M-131.6 76L-185.3 107M-131.6-76L-185.3-107"/></svg>${n?'<button type="button" class="mxb" aria-label="Mecatol Rex: pick a random faction"></button>':''}<i class="glow"></i><img class="mec" src="/img/mecatol.webp" width="440" height="440" alt="Mecatol Rex">${ring.map((f,i)=>rfac(f,at(i))).join('')}</div>`+rest.map(([s,l])=>`<div class="hbf"><h3>${esc(HBN[s]||SRCN[s])}</h3><div class="hbg">${l.slice().sort(by).map(f=>rfac(f)).join('')}</div></div>`).join('')}
 /* type, picture, name */
-const SYS=[['Faction ability','abilities','Abilities'],['Leader','leaders','Leaders'],['Unit','units','Units'],['Monument','mon','Monuments'],['Technology','tech','Technologies'],['Breakthrough','break','Breakthroughs'],['Promissory note','pn','Promissory notes'],['Relic','relic','Relics'],['Action card','action','Action cards'],['Agenda','agenda','Agendas'],['Objective','obj','Objectives'],['Exploration','expl','Explorations'],['Strategy card','strat','Strategy cards'],['System','sys','Systems'],['Galactic event','event','Events'],['Reference','rules','Rules'],['Codex','codex','Codex'],['Outdated','old','Outdated']];
+const SYS=[['Faction ability','abilities','Abilities'],['Leader','leaders','Leaders'],['Unit','units','Units'],['Technology','tech','Technologies'],['Breakthrough','break','Breakthroughs'],['Promissory note','pn','Promissory notes'],['Monument','mon','Monuments'],['Relic','relic','Relics'],['Action card','action','Action cards'],['Agenda','agenda','Agendas'],['Objective','obj','Objectives'],['Exploration','expl','Explorations'],['Strategy card','strat','Strategy cards'],['System','sys','Systems'],['Galactic event','event','Events'],['Reference','rules','Rules'],['Codex','codex','Codex'],['Outdated','old','Outdated']];
 const SYT=[['FC','t-fc','Faction cards'],['Ab','t-ab','Abilities'],['Ge','t-ge','Genomes'],['UU','t-uu','Unit upgrades'],['Pa','t-pa','Paradigms'],['AC','t-ac','Action cards'],['Ed','t-ed','Edicts'],'Objective','Exploration','Relic',['SC','t-sc','Strategy cards'],'System','Reference'];
 const SYTOOL=[['cmpo','cmp','Compare'],['tmo','tier','Tier maker'],['idxb','az','A–Z index']];
 /* white symbols have a second picture for light pages */
@@ -248,6 +248,59 @@ const SYL=new Set(['action','agenda','relic','pn','event','obj','az','expl','cmp
 const csym=(at,k,n)=>`<button type="button" class="csym" ${at}>${SYL.has(k)?`<img class="dk" src="/img/sym/${k}.webp" width="240" height="147" alt=""><img class="lt" src="/img/sym/${k}-l.webp" width="240" height="147" alt="" loading="lazy">`:`<img src="/img/sym/${k}.webp" width="240" height="147" alt="">`}<b>${esc(n)}</b></button>`,csymT=([t,k,n])=>csym(`data-bt="${esc(t)}"`,k,n);
 function catGrid(a){a=a.concat(SYTOOL.map(([i,k,n])=>csym(`data-press="${i}"`,k,n)));const n=a.length,l=Math.ceil(n/2);return `<div class="cats ${n%5&&n%4===0?'c4':'c5'}${n%7?'':' c7'}" style="--r:${Math.ceil(l/2)}"><div class="cside">${a.slice(0,l).join('')}</div><div class="cside">${a.slice(l).join('')}</div></div>`}
 function browseHtml(vis){const c=new Set();vis.forEach(e=>{if(e.s!=='TF'&&!LRRX(e)&&!e.dup)c.add(/ objective$/.test(e.t)?'Objective':tkey(e))});return catGrid(SYS.filter(x=>c.has(x[0])).map(csymT))}
+/* ---------- pressing Mecatol Rex: a comet runs round the rings and picks one of the factions shown ---------- */
+(()=>{
+const TAU=Math.PI*2,all=(s,e)=>[...(e||document).querySelectorAll(s)],lim=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=lim(t,0,1);return t*t*(3-2*t)},turn=a=>(a%TAU+TAU)%TAU,rnd=(a,b)=>a+Math.random()*(b-a);
+let ring=null,state='',run=0,last='',quick=null,comet=null,P=[],CV=null,G=null,O=null,on=false,was=0,dark=true;
+/* ---- the drawing: a canvas over the ring that moves with the page. O: the centre on it, 1% of the ring's width, and how much wider a small ring is drawn */
+function place(){const r=ring.getBoundingClientRect(),s=getComputedStyle(ring),m=r.width*.2,l=Math.max(0,r.left-m),t=Math.max(-scrollY,r.top-m),w=Math.min(document.documentElement.clientWidth,r.right+m)-l,h=r.bottom+m-t,d=Math.min(devicePixelRatio||1,2);
+ CV.style.cssText=`left:${l+scrollX}px;top:${t+scrollY}px;width:${w}px;height:${h}px`;CV.width=Math.round(w*d);CV.height=Math.round(h*d);O={x:r.left+r.width/2-l,y:r.top+r.height*parseFloat(s.getPropertyValue('--cy'))/100-t,u:r.width/100,k:parseFloat(s.getPropertyValue('--r'))||1,w,h,d}}
+const DOT={},dot=c=>{if(!DOT[c]){const s=DOT[c]=document.createElement('canvas');s.width=s.height=64;const q=s.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);[[0,1],[.25,.55],[.6,.13],[1,0]].forEach(([p,a])=>r.addColorStop(p,`rgba(${c},${a})`));q.fillStyle=r;q.fillRect(0,0,64,64)}return DOT[c]};
+const glow=(a,r,s,c,al)=>{const x=O.x+Math.cos(a)*r*O.k*O.u,y=O.y+Math.sin(a)*r*O.k*O.u,z=s*O.u;G.globalAlpha=lim(al,0,1);G.drawImage(dot(c),x-z,y-z,z*2,z*2);G.globalAlpha=1};
+const burst=(x,y,n,v0,v1,c)=>{for(let i=0;i<n;i++){const a=TAU*(i+rnd(-.35,.35))/n,v=rnd(v0,v1);P.push({x:O.x+x*O.u,y:O.y+y*O.u,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(460,870),a:0,c:c[i%c.length]})}wake()};
+function frame(t){const dt=lim(t-was,0,40);was=t;if(!ring.isConnected)comet=null,P=[];G.setTransform(O.d,0,0,O.d,0,0);G.globalCompositeOperation='source-over';G.clearRect(0,0,O.w,O.h);G.globalCompositeOperation=dark?'lighter':'source-over';G.lineCap='round';
+ if(comet)comet(t);
+ P=P.filter(p=>{p.a+=dt;if(p.a>p.l)return false;const s=dt/16.7,f=Math.pow(.93,s),q=1-p.a/p.l;p.vx*=f;p.vy*=f;p.x+=p.vx*s;p.y+=p.vy*s;G.strokeStyle=`rgba(${p.c},${Math.min(1,q*1.6)})`;G.lineWidth=1.8*(.35+.65*q);G.beginPath();G.moveTo(p.x,p.y);G.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2);G.stroke();return true});
+ if(comet||P.length)requestAnimationFrame(frame);else{on=false;CV.remove()}}
+function wake(){if(on)return;on=true;was=performance.now();requestAnimationFrame(frame)}
+function open(){if(!CV){CV=document.createElement('canvas');CV.className='mxc';CV.setAttribute('aria-hidden','true');G=CV.getContext('2d')}document.body.appendChild(CV);place();dark=(getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[0,0,0]).slice(0,3).reduce((s,x)=>s+ +x,0)<382}
+/* ---- one round */
+function spin(){const my=++run,F=all('#facs .rf').map(e=>{const s=e.style,i=!!s.getPropertyValue('--x'),x=+s.getPropertyValue('--x'),y=+s.getPropertyValue('--y');return {e,i,x,y,r:Math.hypot(x,y),a:Math.atan2(y,x)}}),R=F.filter(f=>f.i),pool=F.length>1?F.filter(f=>f.e.dataset.f!==last):F,to=pool[Math.random()*pool.length|0];
+ if(!to)return;last=to.e.dataset.f;state='spin';const big=new Image();big.src=to.e.querySelector('img').getAttribute('src').replace('/em/','/eml/');
+ const lay=document.createElement('div');lay.className='mxl';lay.setAttribute('aria-live','polite');ring.querySelector('.mec').after(lay);
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){show(to,big,lay,true);return}
+ open();ring.classList.add('mxs');
+ /* it starts on the other ring, changes to the faction's own and stops there. For a faction below the rings it falls into the planet. */
+ const far=Math.max(...R.map(f=>f.r)),near=Math.min(...R.map(f=>f.r)),r1=to.i?to.r:far,r0=far-r1<4?near:far,fall=(k,a)=>to.i?1:1-ease((k-a)/(1-a)),tail=[];
+ let A=-Math.PI/2,L=TAU*5+(to.i?turn(to.a-A):rnd(0,TAU)),D=5200,E=3.1,T0=0,th=A,end=false,rad=k=>mix(r0,r1,ease((k-.2)/.1))*fall(k,.86);const ang=k=>A+L*(1-Math.pow(1-k,E));
+ const [c1,c2,c3]=dark?['255,176,70','255,150,50','255,240,205']:['240,130,30','245,125,20','222,74,6'];
+ comet=t=>{if(!T0)T0=t;const k=lim((t-T0)/D,0,1),a=ang(k),r=rad(k),d=a-th;th=a;
+  for(let i=1,n=Math.max(1,Math.ceil(Math.abs(d)/.045));i<=n;i++)tail.push([a-d+d*i/n,r]);while(tail.length>lim(Math.abs(d)*355,10,58))tail.shift();
+  tail.forEach(([x,y],i)=>{const q=i/tail.length;glow(x,y,1+3*q*q,c1,.05+.34*q*q)});glow(a,r,8.5,c2,.6);glow(a,r,3.4,c3,1);
+  if(end)return;const s=lim(Math.abs(d)*1.5,.17,.5);
+  R.forEach(f=>{const e=Math.abs(turn(a-f.a+Math.PI)-Math.PI)/s;const h=k<1?(Math.exp(-e*e)*Math.exp(-Math.pow((r-f.r)/6,2))).toFixed(2):f===to?'1':'0';if(f.h!==h)f.e.style.setProperty('--hi',f.h=h)});
+  if(k===1){end=true;quick=null;setTimeout(()=>{if(my===run)show(to,big,lay)},to.i?420:0)}};
+ /* pressing again does not wait for the slow last round */
+ quick=t=>{if(!T0||t-T0<500||T0+D-t<900)return;const k=(t-T0)/D,r=rad(k);let l=to.i?turn(to.a-ang(k)):1.6;if(l<.9)l+=TAU;A=ang(k);L=l;D=850;E=2.2;T0=t;rad=q=>mix(r,r1,ease(q*1.8))*fall(q,.45);quick=null};
+ wake()}
+/* ---- the emblem takes Mecatol's place */
+function show(f,big,lay,still){if(!ring.isConnected){reset();return}const my=run,img=f.e.querySelector('img'),w0=img.offsetWidth,link=c=>{const b=f.e.cloneNode(false);b.removeAttribute('style');b.removeAttribute('title');b.className=c;return b};comet=null;quick=null;state='won';
+ const w=document.createElement('div');w.className='mxr'+(still?' still':'');w.innerHTML='<h3></h3><div class="mxq"><button type="button" class="mxa" data-mx="1">Again</button><button type="button" class="mxa mxx" data-mx="0" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div>';
+ const pic=link('mxi'),im=new Image(340,340),go=link('mxa');im.alt='';im.src=big.naturalWidth?big.src:img.getAttribute('src');if(!big.naturalWidth)big.onload=()=>{im.src=big.src};pic.append(im);pic.tabIndex=-1;pic.setAttribute('aria-hidden','true');go.textContent='Open faction';w.prepend(pic);const h=w.querySelector('h3');h.innerHTML=esc(f.e.title).replace(/\S*-\S*/g,'<span>$&</span>');w.lastChild.prepend(go);
+ const had=document.activeElement&&document.activeElement.classList.contains('mxb');lay.append(w);if(had)go.focus({preventScroll:true});
+ for(let z=1;z>.72&&h.offsetHeight>2.6*parseFloat(getComputedStyle(h).fontSize);z-=.07)h.style.setProperty('--z',z.toFixed(2));
+ if(f.i)f.e.classList.add('mxme');ring.classList.remove('mxs');ring.classList.add('mxw');all('.rf',ring).forEach(e=>{e.style.removeProperty('--hi');e.inert=true});if(still)return;
+ const u=O.u;pic.animate([{transform:f.i?`translate(${f.x*O.k}cqw,${f.y*O.k}cqw) scale(${w0/im.offsetWidth||.3})`:'scale(.1)'},{transform:'none'}],{duration:620,easing:'cubic-bezier(.3,1.2,.4,1)'});
+ const c=dark?['255,205,110','255,150,50','255,245,215']:['236,120,20','205,80,10','250,170,60'];burst(f.i?f.x*O.k:0,f.i?f.y*O.k:0,40,.8,u*1.5,c);setTimeout(()=>{if(my===run)burst(0,0,70,u*1.1,u*2.2,c)},480)}
+function reset(){run++;comet=quick=null;P=[];state='';if(!ring)return;ring.classList.remove('mxs','mxw');all('.rf',ring).forEach(e=>{e.style.removeProperty('--hi');e.inert=false;e.classList.remove('mxme')});all('.mxl',ring).forEach(e=>e.remove())}
+function shut(){const had=ring.contains(document.activeElement);reset();if(had)ring.querySelector('.mxb').focus({preventScroll:true})}
+function press(){const r=document.querySelector('#facs .ring');if(!r)return;if(state==='spin'&&r===ring){if(quick)quick(performance.now());return}if(state&&r===ring)shut();else reset();ring=r;spin()}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const b=t.closest('.mxb,[data-mx]');if(b){if(b.dataset.mx==='0')shut();else press()}else if(state==='won'&&ring.contains(t)&&!t.closest('.mxi,.mxa'))shut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state)shut()});
+/* leaving the start page puts everything back */
+new MutationObserver(()=>{if(state&&!document.body.classList.contains('home'))reset()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+addEventListener('pageshow',e=>{if(e.persisted)reset()});addEventListener('resize',()=>{if(on)place()});
+})();
 function facGroups(facs){const g={};facs.slice().sort((a,b)=>a.n.replace(/^The /,'').localeCompare(b.n.replace(/^The /,''))).forEach(f=>{(g[f.s]=g[f.s]||[]).push(f)});return SRC.filter(s=>g[s]).map(s=>[s,g[s]])}
 const TFKEEP=['Home system','Faction units','Echo'];const TFECHO={ghost:'ab:echo_of_sacrifice',crimson:'ab:echo_of_divergence'};
 function homeTF(){document.body.classList.toggle('tfm',TFM);document.querySelectorAll('#mode [data-m]').forEach(b=>b.dataset.m==='1'===TFM?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(!TFM)return;
@@ -661,7 +714,7 @@ function draw(terms){TERMS=terms;tierShut();
   SEEN.clear();
   if(st.cmp&&(st.f||st.q||st.t||st.only||st.tfb||st.ts.length))st.cmp='';
   const browsing=!st.q&&!st.t&&!st.ts.length&&!st.f&&!st.only&&!st.tfb&&!st.lm&&!st.cmp&&!st.tier;
-  $('#home').hidden=!browsing;document.body.classList.toggle('home',browsing);document.body.classList.toggle('onfac',onFac());setBarH();
+  $('#home').hidden=!browsing;document.body.classList.toggle('home',browsing);document.body.classList.toggle('onfac',onFac());setBarH();if(browsing)setTimeout(()=>window.maFit&&maFit());
   if(browsing){const ex=effSrc()||srcsVis(),hbok=e=>st.hb||!e.hb;const facs=visFacs().filter(f=>TFM||ex.includes(f.s));
     const key=ex.join(',')+'|'+st.hb+'|'+TFM;if(HOMEK!==key){HOMEK=key;$('#browse').innerHTML=browseHtml(ALL.filter(e=>hbok(e)&&(ex.includes(e.s)||e.s==='TF'||e.t==='Reference')));drawFtabs(facs);homeTF();
       $('#nosets').hidden=TFM||fsOn().length>0}}
@@ -1095,8 +1148,13 @@ function adopt(){
     sync();done();if(y!=null)scrollTo(0,y);else if(MA.lost&&MA['in'])toMain()}).catch(done);
   let yt;addEventListener('scroll',()=>{clearTimeout(yt);yt=setTimeout(()=>{try{history.replaceState({...history.state,y:Math.round(scrollY)},'')}catch(e){}},250)},{passive:true})})();
 }
+/* some phones and apps enlarge all text: names that stand close together keep their size (--tz) */
+(()=>{const f=()=>{const p=document.createElement('span');p.textContent='Breakthroughs Technologies';p.style.cssText='position:fixed;left:0;top:0;visibility:hidden;white-space:nowrap;letter-spacing:0;font:600 20px/1 "Source Sans 3",system-ui,sans-serif';document.body.appendChild(p);const k=Math.max(1,p.getBoundingClientRect().width/244.24),S=document.documentElement.style;p.remove();S.setProperty('--tz',k.toFixed(3));
+ /* whatever the reason: two symbol names next to each other never touch */
+ const b=[...document.querySelectorAll('.csym b')].map(e=>e.getBoundingClientRect());let m=1;for(let i=1;i<b.length;i++){const p=b[i-1],q=b[i];if(q.width&&Math.abs(q.top-p.top)<6&&q.left-p.right<3)m=Math.min(m,(q.left+q.right-p.left-p.right-6)/(p.width+q.width))}if(m<1)S.setProperty('--tz',(k/m).toFixed(3))};
+window.maFit=f;f();addEventListener('load',f);addEventListener('resize',f);if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',f)})();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(r=>{r.update();let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}had=true})}).catch(()=>{})}catch(e){};
-(()=>{let q=0;const al=()=>{q=0;document.querySelectorAll('.tnm2').forEach(b=>{const r=b.closest('.trw'),tn=b.closest('.tn');b.classList.remove('abs');b.style.top=b.style.left='';if(!r||!tn)return;const p=r.querySelectorAll('.tp .tpi')[1],x=r.querySelector('.tx');if(!p||!x)return;const rr=r.getBoundingClientRect(),pr=p.getBoundingClientRect(),xr=x.getBoundingClientRect();if(pr.height<20||(xr.top<pr.bottom-2&&xr.left<tn.getBoundingClientRect().right-2))return;b.classList.add('abs');b.style.top=(pr.top-rr.top+4)+'px';b.style.left=(tn.getBoundingClientRect().left-rr.left+parseFloat(getComputedStyle(tn).paddingLeft))+'px'})};const sc=()=>{if(!q)q=requestAnimationFrame(al)};addEventListener('resize',sc);document.addEventListener('load',e=>{if(e.target.tagName==='IMG')sc()},true);new MutationObserver(sc).observe(document.body,{childList:true,subtree:true})})();
+(()=>{let q=0;const al=()=>{q=0;document.querySelectorAll('.tnm2').forEach(b=>{const r=b.closest('.trw'),tn=b.closest('.tn');b.classList.remove('abs');b.style.top=b.style.left='';if(!r||!tn)return;const p=r.querySelectorAll('.tp .tpi')[1],x=r.querySelector('.tx');if(!p||!x)return;const rr=r.getBoundingClientRect(),pr=p.getBoundingClientRect(),xr=x.getBoundingClientRect();if(pr.height<20||[...r.querySelectorAll('.tp .tpi img')].slice(0,2).some(i=>!i.naturalWidth)||(xr.top<pr.bottom-2&&xr.left<tn.getBoundingClientRect().right-2))return;b.classList.add('abs');b.style.top=(pr.top-rr.top+4)+'px';b.style.left=(tn.getBoundingClientRect().left-rr.left+parseFloat(getComputedStyle(tn).paddingLeft))+'px'})};const sc=()=>{if(!q)q=requestAnimationFrame(al)};addEventListener('resize',sc);document.addEventListener('load',e=>{if(e.target.tagName==='IMG')sc()},true);new MutationObserver(sc).observe(document.body,{childList:true,subtree:true})})();
 (()=>{const mq=matchMedia('(min-width:761px)');let q=0;const ap=()=>{q=0;const d=mq.matches;document.documentElement.classList.toggle('lorev',d);if(d)document.querySelectorAll('#res details.tlore:not([open]),#res details.lo:not([open])').forEach(x=>{x.open=true})};const sc=()=>{if(!q)q=requestAnimationFrame(ap)};new MutationObserver(sc).observe(document.body,{childList:true,subtree:true});mq.addEventListener('change',()=>{if(!mq.matches)document.querySelectorAll('#res details.tlore,#res details.lo').forEach(x=>{x.open=false});document.querySelectorAll('#res .tlb').forEach(b=>b.setAttribute('aria-expanded','false'));sc()});sc()})();
 (()=>{let tip=null,cur=null;const hide=()=>{if(tip){tip.remove();tip=null;cur=null}};
 document.addEventListener('mouseover',e=>{if(!matchMedia('(hover:hover)').matches)return;const r=e.target.closest&&e.target.closest('#sheet .srow[data-tip]');if(!r){if(tip&&!(e.target.closest&&e.target.closest('.hbtip')))hide();return}if(r===cur)return;hide();cur=r;
