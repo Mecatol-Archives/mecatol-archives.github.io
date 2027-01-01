@@ -133,7 +133,7 @@ def script(build=False):
     s=rx(s,"function peek(id){const e=BY[id];if(!onFac()||!e)return false;","function peek(id,h,u){const e=BY[id];if(!onFac()||!e&&!h)return false;")
     s=rx(s,"const i=d.dataset.id;closePv();go(i)}","const i=d.dataset.id,u=d.dataset.u;closePv();if(DATA)go(i);else leaveTo(u)}")
     s=rx(s,"d.dataset.id=id;d.querySelector('.pvc').innerHTML=card(e,[]);","d.dataset.id=id;d.dataset.u=u||'';d.querySelector('.pvc').innerHTML=h||card(e,[]);")
-    s=rx(s,"function show(el){const e=BY[el.dataset.go||el.dataset.ti];if(!e)return;\n    pop.innerHTML=card(e,[]);","function show(el,h){const e=BY[el.dataset.go||el.dataset.ti];if(!h&&!DATA){if(el.href)frag(el.href).then(x=>{if(x&&cur===el)show(el,x)});return}if(!h&&!e)return;\n    pop.innerHTML=h||card(e,[]);")
+    s=rx(s,"function show(el){const e=BY[el.dataset.go||el.dataset.ti||el.dataset.bz];if(!e)return;\n    pop.innerHTML=card(e,[]);","function show(el,h){const e=BY[el.dataset.go||el.dataset.ti||el.dataset.bz];if(!h&&!DATA){if(el.href)frag(el.href).then(x=>{if(x&&cur===el)show(el,x)});else if(el.dataset.bz)need().then(()=>{if(cur===el)show(el)}).catch(()=>{});return}if(!h&&!e)return;\n    pop.innerHTML=h||card(e,[]);")
     a=s.index("  const show=i=>{tabs.forEach(t=>t.els.forEach(x=>x.classList.add('tabhide')))");z=s.index("if(b)show(+b.dataset.i)});\n}",a)+len("if(b)show(+b.dataset.i)});\n}")
     s=s[:a]+'  wireTabs(tabs,bar,btt,bx)}'+s[z:]
     s=rx(s,"function sync(){$('#q').value=st.q;","function sync(){$('#q').value=st.only?'':st.q;")
@@ -164,6 +164,7 @@ def shell():
     b=rx(b,'<main>\n<div id="load">Loading card data…</div>\n','<main>\n<script>MA.top()</script>\n')
     b=rx(b,'<button type="button" id="cmpo" class="cmpo">Compare factions</button>','<a data-l id="cmpo" class="cmpo" href="/compare/">Compare factions</a>')
     b=rx(b,'<button id="tmo" type="button" title="Rank factions and cards in tiers">Tier maker</button>','<a data-l id="tmo" href="/tier-maker/" title="Rank factions and cards in tiers">Tier maker</a>')
+    b=rx(b,'<button id="bto" type="button" title="Work out the chances of a battle">Battle calculator</button>','<a data-l id="bto" href="/battle/" title="Work out the chances of a battle">Battle calculator</a>')
     b=rx(b,'<button id="pvf" type="button" hidden></button><button id="nxf" type="button" hidden></button></div>','<a data-l id="pvf" hidden></a><a data-l id="nxf" hidden></a></div>\n<script>MA.back()</script>')
     b=rx(b,'</main>','<script>MA.end()</script>\n</main>')
     return b.strip()
@@ -252,6 +253,7 @@ def finish(PAGES,cards,frame):
         elif r.get('home'): d="Twilight's Fall reference for Twilight Imperium 4: every ability, genome, paradigm, unit upgrade, edict and action card, with card pictures." if tf else re.search(r'<meta name="description" content="([^"]*)"',src)[1].replace('&#39;',"'")
         elif st.get('cmp'): d=f'Put two or three Twilight Imperium 4 factions side by side: abilities, leaders, units, technologies and starting fleets{tf}.'
         elif st.get('tier'): d=f'Rank Twilight Imperium 4 factions, leaders, technologies, relics and other cards{tf}: drag the pictures into tiers and save the list as a picture.'
+        elif st.get('bat'): d='Twilight Imperium 4 battle calculator: enter the units of both sides for a space or ground combat and see the chances, with every official technology, action card, leader, relic and faction ability that counts.'
         elif u=='/my-table/': d="See the agents, commanders and heroes of every faction in your game side by side. Made for the Yssaril Tribes, the Mahact Gene-Sorcerers and the Myko-Mentori."
         elif u.endswith('/a-z/'): d=f'Every card, faction and rule of Twilight Imperium 4{tf} from A to Z.'
         else: d=f"{name} in Twilight's Fall (Twilight Imperium 4)" if tf else f'{name} in Twilight Imperium 4';d+=f": {re.sub(r'results?|entries',lambda m:'entry' if o['count'].startswith('1 ') else 'entries',o['count'])} with pictures, full text and rulings."

@@ -23,6 +23,7 @@ function catUrl(x){const sub=(T,k)=>{const d=k&&(SUBS[T]||[]).find(y=>y[0]===k);
   return CAT[x.t]?BASE()+CAT[x.t]+'/'+sub(x.t,x.sub):''}
 function urlNow(){
   if(st.cmp){const s=cmpSel();return BASE()+'compare/'+(s.length?'?f='+s.join(','):'')}
+  if(st.bat)return '/battle/';
   if(st.tier){const l=tierList();return BASE()+'tier-maker/'+(l===tierLists()[0]?'':'?of='+l[0])}
   if(st.only)return BY[st.only]&&cardUrl(BY[st.only])||BASE();
   if(st.q)return BASE()+'?q='+encodeURIComponent(st.q).replace(/%20/g,'+')+(CAT[st.rt0]?'&in='+CAT[st.rt0]:'');
@@ -31,6 +32,7 @@ function urlNow(){
 const SITE='Mecatol Archives',bare=n=>n.replace(/\s*Ω+/g,'').replace(/^The /,'');
 function titleNow(){const tf=TFM?" – Twilight's Fall":'';
   if(st.cmp){const n=cmpSel().map(k=>bare(FN[k]||k));return (n.length?'Compare '+n.join(', '):'Compare factions')+tf+' – '+SITE}
+  if(st.bat)return 'Battle calculator – '+SITE;
   if(st.tier){const l=tierList();return 'Tier maker'+(l===tierLists()[0]?'':': '+l[1])+tf+' – '+SITE}
   if(st.only){const e=BY[st.only];return e?`${e.n.replace(/\s*Ω+/g,'')} (${[IDXL(e).toLowerCase(),e.f&&FN[e.f]?bare(FN[e.f]):'',e.hb&&!(FBY[e.f]&&FBY[e.f].hb)?HBN[e.s].replace(' factions',''):''].filter(Boolean).join(', ')})${tf} – ${SITE}`:SITE}
   if(st.q)return `“${st.q}”${tf} – ${SITE}`;
@@ -49,6 +51,7 @@ function routeOf(p){const a=p.split('/').filter(x=>x&&x!=='index.html'),tf=a[0]=
   else if(x==='a-z')st={t:'Reference',sub:'Idx'};
   else if(x==='compare')st={cmp:'_'};
   else if(x==='tier-maker')st={tier:'factions'};
+  else if(x==='battle'&&!tf)st={bat:'1'};
   else if(x==='my-table')st={t:'Leader',sub:'Table'};
   else{const c=tf&&Object.keys(TFCAT).find(k=>TFCAT[k]===x),t=!c&&Object.keys(CAT).find(k=>CAT[k]===x);if(c)st={s:'TF',tfb:true,tfc:c,...sub('TF_'+c,y)};else if(t){st={t,...sub(t,y)};if(t==='Monument')hb=['Mon']}}
   return st&&{tf,st,hb:hb.filter(Boolean)}}
@@ -60,7 +63,7 @@ function hrefOf(a){let v;
   if((v=attr(a,'f'))!=null)return facUrl(v);
   if((v=attr(a,'bt'))!=null)return catUrl({t:v});
   if((v=attr(a,'tfc'))!=null)return catUrl({tfc:v});
-  if((v=attr(a,'press'))!=null)return {cmpo:BASE()+'compare/',tmo:BASE()+'tier-maker/',idxb:BASE()+'a-z/'}[v]||'';
+  if((v=attr(a,'press'))!=null)return {cmpo:BASE()+'compare/',tmo:BASE()+'tier-maker/',bto:'/battle/',idxb:BASE()+'a-z/'}[v]||'';
   if((v=attr(a,'lsub'))!=null)return '/my-table/?me='+attr(a,'ltme');
   if((v=attr(a,'sub'))!=null)return catUrl({t:st.t,tfc:st.tfc,sub:v});
   if(/class="cmpb"/.test(a))return BASE()+'compare/?f='+attr(a,'k');
@@ -82,7 +85,7 @@ function chrome(){const b=BASE();$('h1.logo a').href=b;$('#idxb').href=b+'a-z/';
 const say=(t,m)=>{const c=$('#count');c.textContent=t;c.classList.toggle('msg',!!m)};
 function need(){if(NEED)return NEED;const t=setTimeout(()=>{if(!DATA)say('Loading card data…',1)},400),was=$('#count').textContent;
   return NEED=fetch('/data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{clearTimeout(t);ingest(d);TFSL=null;DATA=true;say(was)}).catch(e=>{clearTimeout(t);NEED=null;say('Could not load the card data. Check your connection and try again.',1);throw e})}
-const ND='#fs,#clr,[data-ofs],[data-hbs],.hbi-off,[data-ts],[data-sx],[data-sxm],#more,.cmpdb,.cmpi,[data-tme],[data-top],[data-tclr],[data-allsets]';
+const ND='#fs,#clr,[data-ofs],[data-hbs],.hbi-off,[data-ts],[data-sx],[data-sxm],#more,.cmpdb,.cmpi,[data-tme],[data-top],[data-tclr],[data-allsets],[data-bz]';
 const warm=ev=>{const t=ev.target;if(!DATA&&t.closest&&t.closest('#q,#hbb,#sets,'+ND))need().catch(()=>{})};
 for(const t of ['pointerdown','focusin'])addEventListener(t,warm,{passive:true,capture:true});
 /* a card for a pop-up while the data is not loaded: taken from the card's own page */
@@ -132,6 +135,7 @@ function adopt(){
     document.querySelectorAll('#res>[data-tb]').forEach(x=>{const k=x.dataset.tb.split(' ');k.forEach(i=>tabs[i].els.push(x));if(k.length>1&&k.includes(bi))bx.push(x)});
     const s=history.state&&history.state.tab;wireTabs(tabs,bar,bi==null?null:tabs[bi],bx,tabs[s]?+s:0)}
   if(onFac()&&(st.hb||fsFil())){document.querySelectorAll('#res .fnav,#res .cmpb').forEach(x=>x.remove());facNav()}
+  if(st.bat&&!PG.build){$('#res').innerHTML=batHtml();btRun();setTimeout(()=>need().catch(()=>{}),2500)}
   drawBack();fitNames()}
 (function(){
   FULL=ALL=SEED.items;FN=SEED.factions;FCOL=SEED.fcol;ALL.forEach(e=>{BY[e.id]=e;FBY[e.fk]=e});
