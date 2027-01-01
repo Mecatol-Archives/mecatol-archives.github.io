@@ -12,7 +12,7 @@ const SRCN={Base:'Base game',PoK:'Prophecy of Kings',TE:"Thunder's Edge",TF:"Twi
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let FCOL={},ALL=[],FN={},BY={},shown=60,list=[],FULL=[];let HBON=null;
-const st={q:'',t:'',s:'',f:'',hb:false,nohl:false,only:'',xs:'',sx:[],ts:[],tfb:false,sub:'',rt:'',lm:false,us:'',tfc:'',tfk:'',rt0:'',cmp:'',tier:''};const resetSt=()=>{st.q=st.t=st.s=st.f=st.only=st.xs=st.cmp=st.tier=st.sub=st.rt=st.rt0=st.us=st.tfc=st.tfk='';st.sx=[];st.ts=[];st.tfb=false};const isAway=()=>!!(st.q||st.t||st.ts.length||st.f||st.only||st.tfb||st.cmp||st.tier);const toMain=o=>{const y=$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0);if(!o||scrollY>y)window.scrollTo({top:y})};const STOPW=new Set(['of','the','a','an','and','or','to','in','on','at','for','by','is','it','as','be','with','from','into','your','you','that','this','each','any','all','can','may','not','its','up']);function hl(t){return []}
+const st={q:'',t:'',s:'',f:'',hb:false,nohl:false,only:'',xs:'',sx:[],ts:[],tfb:false,sub:'',rt:'',lm:false,us:'',tfc:'',tfk:'',rt0:'',cmp:'',tier:'',bat:''};const resetSt=()=>{st.q=st.t=st.s=st.f=st.only=st.xs=st.cmp=st.tier=st.bat=st.sub=st.rt=st.rt0=st.us=st.tfc=st.tfk='';st.sx=[];st.ts=[];st.tfb=false};const isAway=()=>!!(st.q||st.t||st.ts.length||st.f||st.only||st.tfb||st.cmp||st.tier||st.bat);const toMain=o=>{const y=$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0);if(!o||scrollY>y)window.scrollTo({top:y})};const STOPW=new Set(['of','the','a','an','and','or','to','in','on','at','for','by','is','it','as','be','with','from','into','your','you','that','this','each','any','all','can','may','not','its','up']);function hl(t){return []}
 try{localStorage.removeItem('ti4s')}catch(e){}
 const BC={};
 const PU=id=>'/p/'+id+'.webp',pic=id=>Promise.resolve(PU(id));
@@ -150,6 +150,7 @@ function facTok(w){if(FALIAS[w])return FALIAS[w];if(!FWORDS){FWORDS=[];for(const
  if(w.length<2)return '';const c=FWORDS.filter(([k,ws])=>ws.some(x=>x.startsWith(w))).filter(([k])=>st.hb||!(ALL.find(x=>x.t==='Faction'&&x.fk===k)||{}).hb);if(!c.length)return '';c.sort((a,b)=>a[2]-b[2]||a[0].length-b[0].length);return c[0][0]}
 function shortcut(q){const ws=q.toLowerCase().trim().split(/\s+/).filter(Boolean);if(ws.length!==2)return null;{const fa=facTok(ws[0]),fb=facTok(ws[1]);const KO=['argent','xxcha','mentak'];if(fa&&fb&&fa!==fb){const k=[fa,fb].find(x=>x.startsWith('keleres')),o=[fa,fb].find(x=>KO.includes(x));if(k&&o)return {f:o,p:e=>e.t==='System'&&e.f2==='keleres'}}const k2=[[ws[0],ws[1]],[ws[1],ws[0]]].find(([a,b])=>(facTok(a)||'').startsWith('keleres')&&/^(home|homes|system|systems|hs|tile|tiles)$/.test(b));if(k2)return {f:'keleres',p:e=>e.t==='System'&&(e.f2==='keleres'||e.f==='keleres')}}for(const [a,b] of [[ws[0],ws[1]],[ws[1],ws[0]]]){const pr=UAL.find(([re])=>re.test(b));if(!pr)continue;const f=facTok(a);if(f)return {f,p:pr[1]}}return null}
 function run(){
+  if(st.bat){if(TFM||st.f||st.q||st.t||st.only||st.tfb||st.ts.length||st.cmp||st.tier)st.bat='';else{list=[];RTC={};GCNT={};GROUP=false;draw([]);return}}
   if(st.tier){if(st.f||st.q||st.t||st.only||st.tfb||st.ts.length||st.cmp)st.tier='';else{list=[];RTC={};GCNT={};GROUP=false;draw([]);return}}
   const wantAct=/(^|\s)action:(\s|$)/i.test(st.q);
   const q0=wantAct?st.q.replace(/(^|\s)action:(?=\s|$)/ig,' '):st.q;
@@ -246,11 +247,13 @@ function ringHtml(facs){const by=(a,b)=>rKey(a).localeCompare(rKey(b)),rest=[];l
 /* type, picture, name */
 const SYS=[['Faction ability','abilities','Abilities'],['Leader','leaders','Leaders'],['Unit','units','Units'],['Technology','tech','Technologies'],['Breakthrough','break','Breakthroughs'],['Promissory note','pn','Promissory notes'],['Monument','mon','Monuments'],['Relic','relic','Relics'],['Action card','action','Action cards'],['Agenda','agenda','Agendas'],['Objective','obj','Objectives'],['Exploration','expl','Explorations'],['Strategy card','strat','Strategy cards'],['System','sys','Systems'],['Galactic event','event','Events'],['Reference','rules','Rules'],['Codex','codex','Codex'],['Outdated','old','Outdated']];
 const SYT=[['FC','t-fc','Faction cards'],['Ab','t-ab','Abilities'],['Ge','t-ge','Genomes'],['UU','t-uu','Unit upgrades'],['Pa','t-pa','Paradigms'],['AC','t-ac','Action cards'],['Ed','t-ed','Edicts'],'Objective','Exploration','Relic',['SC','t-sc','Strategy cards'],'System','Reference'];
-const SYTOOL=[['cmpo','cmp','Compare'],['tmo','tier','Tier maker'],['idxb','az','A–Z index']];
+const SYTOOL=[['bto','battle','Battle'],['cmpo','cmp','Compare'],['tmo','tier','Tier maker'],['idxb','az','A–Z index']];
 /* white symbols have a second picture for light pages */
 const SYL=new Set(['action','agenda','relic','pn','event','obj','az','expl','cmp','codex','mon','t-ab','t-ge','t-pa','t-uu','t-ac']);
 const csym=(at,k,n)=>`<button type="button" class="csym" ${at}>${SYL.has(k)?`<img class="dk" src="/img/sym/${k}.webp" width="240" height="147" alt=""><img class="lt" src="/img/sym/${k}-l.webp" width="240" height="147" alt="" loading="lazy">`:`<img src="/img/sym/${k}.webp" width="240" height="147" alt="">`}<b>${esc(n)}</b></button>`,csymT=([t,k,n])=>csym(`data-bt="${esc(t)}"`,k,n);
-function catGrid(a){a=a.concat(SYTOOL.map(([i,k,n])=>csym(`data-press="${i}"`,k,n)));const n=a.length,l=Math.ceil(n/2);return `<div class="cats ${n%5&&n%4===0?'c4':'c5'}${n%7?'':' c7'}" style="--r:${Math.ceil(l/2)}"><div class="cside">${a.slice(0,l).join('')}</div><div class="cside">${a.slice(l).join('')}</div></div>`}
+/* The symbols stand in two halves beside the circle; on phones they follow each other, five in a row. One or two that would be left over squeeze into the last rows (n6), and an odd half ends with a row of three (o3). */
+function catGrid(a){a=a.concat(SYTOOL.filter(x=>!TFM||x[0]!=='bto').map(([i,k,n])=>csym(`data-press="${i}"`,k,n)));const n=a.length,c4=n%5&&n%4===0,six=!c4&&n>20&&n%5<3?n%5*6:0;if(six)a=a.map((h,i)=>i<n-six?h:h.replace('class="csym"','class="csym n6"'));
+ const o=n>20,l=o?n>>1:Math.ceil(n/2),side=b=>`<div class="cside${o&&b.length%2?' o3':''}">${b.join('')}</div>`;return `<div class="cats ${c4?'c4':'c5'}${n%7?'':' c7'}" style="--r:${o?Math.max(l>>1,n-l>>1):Math.ceil(l/2)}">${side(a.slice(0,l))}${side(a.slice(l))}</div>`}
 function browseHtml(vis){const c=new Set();vis.forEach(e=>{if(e.s!=='TF'&&!LRRX(e)&&!e.dup)c.add(/ objective$/.test(e.t)?'Objective':tkey(e))});return catGrid(SYS.filter(x=>c.has(x[0])).map(csymT))}
 /* ---------- the custodians token lies on Mecatol Rex. Pressing it pays the 6 influence, turns the token over (1 victory point) and tosses it: it lands on one of the factions shown ---------- */
 (()=>{
@@ -578,6 +581,552 @@ SUBS.TFB=[['FC','Faction cards',e=>e.t==='Faction card'],['SC','Strategy cards',
 SUBS.TF_Ab=[['Propulsion','Propulsion',e=>tfg(e)[0]===2],['Biotic','Biotic',e=>tfg(e)[0]===3],['Cybernetic','Cybernetic',e=>tfg(e)[0]===4],['Warfare','Warfare',e=>tfg(e)[0]===5],['Gen','Faction techs',e=>tfg(e)[0]===6],['Echo','Echoes',e=>tfg(e)[0]===7]];
 SUBS.TF_UU=[['Fs','Flagships',e=>/^Flagship/.test(e.u||'')],['Me','Mechs',e=>/^Mech/.test(e.u||'')],['Oth','Other units',e=>!/^(Flagship|Mech)/.test(e.u||'')]];
 SUBS.TF_AC=SUBS['Action card'];
+/* ---------- battle calculator: the engine. It plays the same fight many times, step by step by the rules, and counts how it ends.
+ cfg  = {m:0 space | 1 ground, e:{battlefield}, s:[attacker, defender]}
+ side = {f:faction, u:{ff:3}, up:{ff:1}, dm:{dn:1} damaged, gv:{gf:1} galvanized, o:{dh:2} cards and abilities} ---------- */
+const BTL=(()=>{
+const T=['ff','dd','cr','cv','dn','fs','ws','me','gf','pd','sd'],[FF,DD,CR,CV,DN,FS,WS,ME,GF,PD]=T.map((_,i)=>i),CAV=11;
+const COST=[.5,1,2,3,4,8,12,2,.5,2.5,0,5],POOL=[99,8,8,4,5,1,2,4,99,6,3];
+/* c combat, n dice, s Sustain Damage, i immune to Direct Hit, a Anti-Fighter Barrage, b Bombardment, p Space Cannon, h Planetary Shield, k capacity, g fights as a ground force */
+const BASE={ff:[{c:9},{c:8}],dd:[{c:9,a:[9,2]},{c:8,a:[6,3]}],cr:[{c:7},{c:6,k:1}],cv:[{c:9,k:4},{c:9,k:6}],dn:[{c:5,s:1,b:[5,1],k:1},{c:5,s:1,b:[5,1],i:1,k:1}],ws:[{c:3,n:3,s:1,b:[3,3],k:6}],fs:[{c:11,s:1}],gf:[{c:8},{c:7}],me:[{c:6,s:1}],pd:[{p:[6,1],h:1},{p:[5,1],h:1}],sd:[{}]};
+const F=(c,n,x)=>[{c,n,s:1,k:3,...x}],FAC={
+ arborec:{fs:F(7,2,{k:5}),me:[{c:6,s:1,h:1}]},
+ argent:{fs:F(7,2),dd:[{c:8,a:[9,2],k:1},{c:7,a:[6,3],k:1,k9:1}]},
+ bastion:{fs:F(9,1)},
+ cabal:{fs:F(5,2,{b:[5,1]})},
+ crimson:{fs:F(5,2),dd:[{c:8,a:[9,2]},{c:7,a:[6,3]}]},
+ deepwrought:{fs:F(7,2,{k:6})},
+ empyrean:{fs:F(5,2)},
+ firmament:{fs:F(5,2)},obsidian:{fs:F(5,3)},
+ ghost:{fs:F(5,1)},
+ hacan:{fs:F(7,2)},
+ jolnar:{fs:F(6,2)},
+ keleres:{fs:F(7,2,{k:6})},
+ l1z1x:{fs:F(5,2,{k:5}),dn:[{c:5,s:1,b:[5,1],k:2},{c:4,s:1,b:[4,1],i:1,k:2}],me:[{c:6,s:1,b:[8,1]}]},
+ letnev:{fs:F(5,2,{b:[5,3]})},
+ mahact:{fs:F(5,2)},
+ mentak:{fs:F(7,2)},
+ muaat:{fs:F(5,2)},
+ naalu:{fs:F(9,2,{k:6}),ff:[{c:8},{c:7}]},
+ naaz:{fs:F(9,2,{k:4}),me:[{c:6,n:2,s:1}]},
+ nekro:{fs:F(9,2)},
+ nomad:{fs:[{c:7,n:2,s:1,a:[8,3],k:3},{c:5,n:2,s:1,a:[5,3],k:6}]},
+ ralnel:{fs:F(8,2,{k:4}),dd:[{c:9,a:[9,2]},{c:8,a:[6,3]}]},
+ saar:{fs:F(5,2,{a:[6,4]})},
+ sardakk:{fs:F(6,2),dn:[{c:5,s:1,b:[4,2],k:1},{c:5,s:1,b:[4,2],i:1,k:1,ex:1}]},
+ sol:{fs:F(5,2,{k:12}),cv:[{c:9,k:6},{c:9,s:1,k:8}],gf:[{c:7},{c:6}]},
+ titans:{fs:F(7,2),cr:[{c:7,k:1},{c:6,s:1,k:2}],pd:[{c:7,s:1,h:1,p:[6,1],g:1},{c:6,s:1,h:1,p:[5,1],g:1}]},
+ winnu:{fs:F(7,1)},
+ xxcha:{fs:F(7,2,{p:[5,3]}),me:[{c:6,s:1,p:[8,1]}]},
+ yin:{fs:F(9,2)},
+ yssaril:{fs:F(5,2)},
+ neutral:{fs:F(7,2),dn:[{c:5,s:1,b:[5,1],k:1}],cv:[{c:9,k:6}],cr:[{c:6,k:1}],dd:[{c:8,a:[6,3]}],ff:[{c:8}],gf:[{c:8}],pd:[{p:[6,1],h:1}]}};
+/* the numbers of one unit: upgraded or not, of this faction; Nekro can carry a copied unit (x: {dn:'l1z1x'}) */
+function stat(f,t,up,x){const c=x&&x[t],l=c&&FAC[c]&&FAC[c][t]||FAC[f]&&FAC[f][t]||BASE[t];return l[up||c?1:0]||l[0]}
+const pr=v=>v<=1?1:v>10?0:(11-v)/10;
+
+/* everything about one side that stays the same from fight to fight */
+function plan(cfg,i){
+ const C=cfg.s[i]||{},B=cfg.s[1-i]||{},f=C.f||'',E=cfg.e||{},gr=cfg.m===1,o=f==='neutral'?{}:C.o||{},bo=B.f==='neutral'?{}:B.o||{},U=C.u||{},up=C.up||{},gv=C.gv||{},dm=C.dm||{},X=f==='nekro'&&o.xu||{};
+ const sit=!gr&&E.af&&!up.ff&&!X.ff,n=t=>t==='ff'&&sit?0:Math.max(0,U[t]|0),st=t=>stat(f,t,up[t],X),aw=!!E.aw,A={i,f,gr,o,n,st,x:{},neu:f==='neutral'};
+ /* what the flagship does; Nekro's can also do what others do (o.z). A copied Memoria II replaces it */
+ if(f)A.x[f]=1;if(f==='nekro'){if(X.fs)A.x={nomad:1};(o.z||[]).forEach(k=>A.x[k]=1);for(const [k,q] of [['tg','hacan'],['dy','empyrean'],['br','crimson'],['pu','firmament'],['eg','bastion']])if(o[k])A.x[q]=1}
+ const fsn=n('fs')>0&&!!f;
+ A.mod=(f==='jolnar'?-1:0)+(f==='sardakk'?1:0)+(o.ri?2:0)+(f==='winnu'?o.im|0:0)+(o.ah?1:0)+(o.as?1:0)+(!gr&&i===1&&E.nb?(E.cp?3:1):0)+(gr&&o.tk?1:0)-(gr&&bo.tk&&f==='sardakk'?1:0);
+ A.ua=o.as?1:0;
+ const K=A.K=[],kid=A.kid=[],gal=Object.values(gv).some(v=>v>0)||o.db>0||f==='bastion';
+ const add=(t,g,s,x)=>K.push({t,g,c:s.c,n:(s.n||1)+(g?1:0),s:!!s.s&&!(t===WS&&E.pw),i:!!s.i,a:s.a?[s.a[0],s.a[1]+(g?1:0)]:null,k9:!!s.k9,ex:!!s.ex,jf:0,nf:0,m:0,co:COST[t],k:s.k|0,rep:false,wd:false,eid:false,late:false,ship:t<=WS,cav:false,...x})-1;
+ const put=(t,s,x)=>{const a=add(t,0,s,x);kid[t]=[a,gal?add(t,1,s,x):a]};
+ if(!gr){
+  /* only what is there or can still join: fighters (Brother Milor), ships taken from the other side (Ipswitch), the Keleres flagship */
+  const may=t=>n(T[t])>0||(t===FF&&!sit&&o.mi>0)||(o.he>0&&!(t===FF&&sit)&&((B.u||{})[T[t]]>0||t===FF&&bo.mi>0))||(o.ku&&(t===FS||t===CR||t===DD)),x=A.x;
+   /* [0.0.1]: its hits and those of the dreadnoughts go to non-fighter ships while it is there (roll() checks that) */
+  for(const t of [FF,DD,CR,CV,DN,WS])if(may(t))put(t,st(T[t]),{nf:t===DN&&x.l1z1x?1:0});
+  if(f&&may(FS))put(FS,st('fs'),{m:(x.mahact&&(f!=='mahact'||o.mt!==0)?2:0)+(x.bastion?o.eg|0:0),jf:x.jolnar?1:0,nf:x.l1z1x?1:0,rep:!!x.letnev,wd:!!x.winnu});
+  if(f==='naaz'&&!aw&&(o.vt||n('me')))put(ME,o.vt?{c:4,n:4,s:1}:{c:8,n:2},{ship:true,rep:!!o.vt,co:o.vt?9:2,eid:!!o.vt,late:!o.vt});
+  if(x.nekro&&fsn){if(n('me'))put(ME,st('me'),{ship:true,late:true,m:o.xy&&!aw?2:0});if(n('gf'))put(GF,st('gf'),{ship:true,late:true})}
+  if(o.cav)A.cav=add(CAV,0,FAC.nomad.fs[o.cav===2?1:0],{ship:true,cav:true});
+ }else{
+  const vt=f==='naaz'&&o.vt;put(GF,st('gf'),{});put(ME,vt?{c:4,n:4,s:1}:st('me'),{m:f==='nekro'&&o.xy&&!aw?2:0,rep:!!vt&&!aw,eid:!!vt&&!aw,co:vt?9:2});
+  if(st('pd').g)put(PD,st('pd'),{});if(i===0&&A.x.naalu&&fsn&&n('ff'))put(FF,st('ff'),{});
+ }
+ K.forEach(k=>k.need0=k.c-A.mod-k.m-(k.t===FF&&o.px?1:0));
+ const N=A.N=K.length;A.u0=new Int16Array(N);A.d0=new Int16Array(N);
+ const fill=(t,m)=>{if(!kid[t]||m<1)return;const g=gal?Math.min(m,gv[T[t]]|0):0,[a,b]=kid[t];let d=K[a].s?Math.min(m,dm[T[t]]|0):0;const da=Math.min(d,m-g);A.u0[a]+=m-g-da;A.d0[a]+=da;d-=da;if(g){A.u0[b]+=g-d;A.d0[b]+=d}};
+ A.pd=n('pd');A.pg=Math.min(A.pd,gv.pd|0);A.mg=gv.me|0;A.ps=st('pd');A.sd=n('sd');const mech=f==='naaz'&&o.vt?1:n('me');
+ if(!gr){for(let t=0;t<=WS;t++)fill(t,n(T[t]));fill(ME,mech);fill(GF,n('gf'))}
+ else{fill(GF,n('gf')+(i===1&&o.md?A.pd+A.sd:0));fill(ME,mech);fill(PD,A.pd);fill(FF,n('ff'))}
+ A.tit=gr&&!!kid[PD];
+ /* orders: which unit is lost first, which is the best target, which uses Sustain Damage first */
+ const val=k=>k.n*pr(k.need0)*(k.jf?1.3:1),worth=(k,w)=>(w?val(k)*100+k.co:k.co*100+val(k))+k.g*.4,NO=[0,1,2,3,4,6,5,1,0,2,9,9],all=()=>K.map((_,k)=>k),sail=k=>k.t===FF&&gr?-1e6:0;
+ A.ord=all().sort((a,b)=>A.neu?NO[K[a].t]-NO[K[b].t]:sail(K[a])+worth(K[a],o.lp)-sail(K[b])-worth(K[b],o.lp));
+ A.best=all().sort((a,b)=>worth(K[b])-worth(K[a]));
+ A.sus=all().filter(k=>K[k].s).sort((a,b)=>K[b].rep-K[a].rep||K[b].i-K[a].i||K[a].co-K[b].co);
+ /* Z-Grav Eidolons and the ground forces beside The Alastor join at the start of the space combat: before that they are no ships */
+ A.late=all().filter(k=>K[k].late).sort((a,b)=>worth(K[a])-worth(K[b]));
+ /* what needs room in the ships: fighters I and ground forces in the space area */
+ A.ff1=!up.ff&&!X.ff;A.load=gr?0:(A.ff1?n('ff'):0)+A.late.reduce((s,k)=>s+A.u0[k]+A.d0[k],0)+(f==='nomad'&&!aw?n('me'):0);
+ A.room=A.load>0&&A.load<=['dd','cr','cv','dn','fs','ws'].reduce((s,t)=>s+(t==='fs'&&!f?0:n(t))*(st(t).k|0),0);
+ return A}
+
+function make(cfg,seed){
+ const gr=cfg.m===1,E=cfg.e||{},P=[plan(cfg,0),plan(cfg,1)],scar=!!E.sc,MB=E.ww?2:1;
+ const ST=P.map(A=>({u:new Int16Array(A.N),d:new Int16Array(A.N),w:new Int16Array(A.N),l:new Int16Array(A.N),dead:new Int16Array(A.N),lost:new Int16Array(A.N),lu:new Int16Array(A.N),ld2:new Int16Array(A.N),tot:0,ff:0,nd:0,nl:0,wd:false,ld:false,h:0,hn:0,af:0,rm:0,xd:0,rr:0,r1:0,cavt:CV,mvu:false,rh:0,rn:0,ex:0,near:0,nearN:0,edge:0,edgeN:0,qm:0,mv:0,he:0,esc:null,ec:0,gt:-1,gd:0,gdu:0,
+  dh:0,sh:0,mb:0,rs:0,ct:0,er:0,su:0,te:0,tu:0,mi:0,db:0,lk:0,vh:0,la:0,sa:0,wf:0,ft:0,hi:0,mj:0,sf:0,wl:0,sw:0,tg:0,dy:0,dr:0,al:0,th:0,ret:0,ms:0}));
+ const USE=['dh','sh','mb','rs','ct','er','su','te','tu','mi','db','lk','vh','la','sa','wf','ft','hi','mj','sf','wl','sw','tg','dy','dr','al','th','ret','ms'];
+ const SET=P.map(A=>USE.filter(k=>A.o[k]).map(k=>[k,A.o[k]|0]));
+ P.forEach((A,i)=>{const B=P[1-i];A.B=B;A.S=ST[i];ST[i].esc=new Int16Array(12);A.trig=!!(B.o.ts||A.x.yin||A.o.ct||A.o.mi||A.o.db||A.o.lk||A.o.vh||A.f==='bastion'||B.o.he);A.stop=!!(A.o.sh||A.o.te||A.o.mj||A.o.pr||A.f==='nomad');A.hi=!!(A.o.hi||B.o.hi||A.x.hacan);A.anyS=A.sus.length>0||!!A.o.ms});
+ /* random numbers 1 to 10 */
+ let a=(seed||1)|0,b=0x9e3779b9|0,c=0x243f6a88|0,d=1;const r10=()=>{const t=(a+b|0)+d|0;d=d+1|0;a=b^b>>>9;b=c+(c<<3)|0;c=c<<21|c>>>11;c=c+t|0;return ((t>>>0)/429496729.6|0)+1};for(let i=0;i<20;i++)r10();
+ let R10=r10;
+ const NEED=new Int16Array(32),DICE=new Int16Array(32);let inC=false,k9=0,nearU=0,edgeU=0,left=-1;
+ const alive=(i,k)=>ST[i].u[k]+ST[i].d[k],total=i=>ST[i].tot,nonF=i=>ST[i].tot-ST[i].ff;
+ const num=(i,t)=>{const q=P[i].kid[t];if(!q)return 0;const S=ST[i];return S.u[q[0]]+S.d[q[0]]+(q[1]!==q[0]?S.u[q[1]]+S.d[q[1]]:0)};
+ const fsOn=i=>num(i,FS)>0,fsHere=i=>gr?P[i].n('fs')>0:fsOn(i);
+ function kinds(i){let m=0;for(let t=0;t<=GF;t++)if(num(i,t))m++;const A=P[i];if(A.cav!=null&&alive(i,A.cav)&&!num(i,ST[i].cavt))m++;return m}
+ const plus=(i,t,m)=>{const q=P[i].kid[t];if(q){const S=ST[i];S.u[q[0]]+=m;S.tot+=m;if(t===FF)S.ff+=m}};
+ const gone=(S,t,m)=>{S.tot-=m;if(t===FF)S.ff-=m};
+ function kill(i,k){const S=ST[i];if(S.d[k]>0){S.d[k]--;if(S.w[k]>0)S.w[k]--}else if(S.u[k]>0){S.u[k]--;if(S.l[k]>S.u[k])S.l[k]=S.u[k]}else return false;gone(S,P[i].K[k].t,1);S.dead[k]++;S.nd++;return true}
+ const gals=i=>{const K=P[i].K;let m=0;for(let k=0;k<K.length;k++)if(K[k].g)m+=alive(i,k);return m};
+ /* an entropic scar, or an active breach here and at Quietus, which may be in another system: this side's units have no unit abilities */
+ const mute=i=>scar||!!(P[1-i].x.crimson&&P[1-i].o.br&&(gr||!P[1-i].n('fs')||fsOn(1-i)));
+ /* no Sustain Damage: also Fourth Moon and Moll Terminus */
+ function noSus(i,src){const B=P[1-i];if(mute(i))return true;if(!gr)return !!B.x.mentak&&fsOn(1-i);return B.f==='mentak'&&!E.aw&&src!=='bomb'&&num(1-i,ME)>0}
+
+ /* ---- hits: cancel, sustain, destroy ---- */
+ const off=(S,m)=>{const q=Math.min(m,S.hn);S.hn-=q;S.h-=Math.min(m-q,S.h)};
+ function cancel(i,src){const S=ST[i],A=P[i];if(!S.h&&!S.hn)return;
+  if(src==='sc'){if(S.mj){S.mj=0;off(S,E.ww?99:1)}}
+  else if(src==='bomb'){if(A.o.pr)off(S,gals(i))}
+  else if(S.sh>0&&(!gr||E.ww)){const t=S.h+S.hn;if(t>1||S.tot<3){S.sh--;off(S,2)}}
+  if(S.te>0&&S.h+S.hn>0){S.te--;off(S,1)}
+  /* Quantum Manipulators in the space area */
+  if(!gr&&inC&&S.qm>0&&!mute(i)){const q=Math.min(S.qm,S.h+S.hn);S.qm-=q;off(S,q)}}
+ const canS=(i,k)=>P[i].K[k].s&&ST[i].u[k]-ST[i].l[k]>0;
+ function sustain(i,src){const S=ST[i],A=P[i],K=A.K,H=S.h+S.hn,ua=src==='sc'||src==='bomb'||src==='afb';if(H<1||!A.anyS||noSus(i,src))return false;let k=-1,mv=false;
+  if(S.ms&&!S.mvu&&!gr)for(const j of A.ord)if(K[j].t!==FF&&!K[j].s&&S.u[j]-S.l[j]>0){k=j;mv=true;break}
+  if(k<0){
+   if(A.o.sp){/* only when the hits reach a unit that can sustain */let free=0;for(const j of A.ord){if(ua&&K[j].eid)continue;if(canS(i,j)){if(H>free+S.d[j])k=j;break}free+=S.u[j]+S.d[j]}}
+   else for(const j of A.sus)if(S.u[j]-S.l[j]>0&&!(ua&&K[j].eid)){k=j;break}}
+  if(k<0)return false;
+  const q=K[k],O=ST[1-i];if(S.hn>0)S.hn--;else S.h--;if(A.o.ne){if(S.hn>0)S.hn--;else if(S.h>0)S.h--}
+  if(mv)S.mvu=true;S.u[k]--;S.d[k]++;S.w[k]++;S.wd=true;
+  if(inC){if(!gr){if(S.rs){S.rs=0;O.h+=2}}else if(A.f==='sardakk'&&q.t===ME&&!E.aw)O.h++}
+  if(O.dh>0&&!q.i&&!(S.gt===DN&&q.t===DN)&&(q.ship||q.eid||(E.ww&&q.t===ME))){O.dh--;kill(i,k);flush();return true}
+  /* Dynamo, here or in an adjacent system: 2 influence repair a unit that just used Sustain Damage */
+  if(S.dy>0&&A.x.empyrean&&(gr||!A.n('fs')||fsOn(i))){S.dy--;S.d[k]--;S.w[k]--;S.u[k]++;S.l[k]++;S.ld=true}
+  return true}
+ function destroy(i,src){const S=ST[i],A=P[i],K=A.K;let h=S.h,hn=S.hn;if(!h&&!hn)return;S.h=S.hn=0;const ua=src==='sc'||src==='bomb'||src==='afb';if(src==='bomb'&&E.ca){h*=3;hn*=3}
+  if(hn){for(const k of A.ord){if(K[k].t===FF||ua&&K[k].eid)continue;while(hn&&kill(i,k))hn--;if(!hn)break}h+=hn}
+  for(const k of A.ord){if(!h)break;if(ua&&K[k].eid)continue;while(h&&kill(i,k))h--}}
+ function settle(src){const S=ST[0],O=ST[1];if(S.h+S.hn+O.h+O.hn>0){
+   S.mvu=O.mvu=false;if(P[0].stop)cancel(0,src);if(P[1].stop)cancel(1,src);
+   for(let go=true;go;){go=false;if(sustain(0,src))go=true;if(sustain(1,src))go=true}
+   destroy(0,src);destroy(1,src);if(S.ld){S.l.fill(0);S.ld=false}if(O.ld){O.l.fill(0);O.ld=false}}
+  if(S.nd+O.nd)flush()}
+ /* one hit that the other player puts on a unit of their choice */
+ function aimed(i,src){const S=ST[i],A=P[i],K=A.K,O=ST[1-i],no=noSus(i,src);let k=-1;
+  if(O.dh>0&&!no&&!gr)for(const j of A.best)if(canS(i,j)&&!K[j].i&&!(S.gt===DN&&K[j].t===DN)){k=j;break}
+  if(k<0)for(const j of A.best)if(alive(i,j)&&(no||!K[j].s||S.d[j]>0)&&(K[j].t!==FF||gr)){k=j;break}
+  if(k<0&&!no)for(const j of A.best)if(canS(i,j)){k=j;break}
+  if(k<0)for(const j of A.best)if(alive(i,j)){k=j;break}
+  if(k<0)return;
+  S.h=1;if(A.stop)cancel(i,src);if(!S.h)return;S.h=0;const q=K[k];
+  if(!no&&!S.d[k]&&(canS(i,k)||(S.ms&&!gr&&q.t!==FF&&S.u[k]>0))){S.u[k]--;S.d[k]++;S.w[k]++;S.wd=true;
+   if(!gr&&S.rs){S.rs=0;O.h+=2}if(gr&&A.f==='sardakk'&&q.t===ME&&!E.aw)O.h++;
+   if(O.dh>0&&!q.i&&!(S.gt===DN&&q.t===DN)&&(q.ship||q.eid||(E.ww&&q.t===ME))){O.dh--;kill(i,k)}}
+  else kill(i,k);flush();if(O.h)settle('start')}
+
+ /* ---- what happens when units are destroyed ---- */
+ function flush(){for(let z=0;z<40&&ST[0].nd+ST[1].nd>0;z++)for(let i=0;i<2;i++){const S=ST[i];if(!S.nd)continue;const A=P[i],B=P[1-i],O=ST[1-i],K=A.K,N=A.N;
+   if(!A.trig){S.dead.fill(0);S.nd=0;continue}
+   const D=Int16Array.from(S.dead);S.dead.fill(0);S.nd=0;const ty=k=>K[k].cav?S.cavt:K[k].t;
+   /* Van Hauge takes every ship with it */
+   if(!gr&&A.x.yin)for(const q of A.kid[FS]||[])if(D[q])for(let s=0;s<2;s++)for(let k=0;k<P[s].N;k++)while(kill(s,k));
+   if(!gr&&inC&&O.he>0)for(let k=0;k<N;k++)for(let v=D[k];v>0;v--){const t=ty(k);if(t>WS||!B.kid[t]||t===WS&&!(B.n('ws')||(cfg.s[1-i].up||{}).ws)||num(1-i,t)>=POOL[t]||t!==FF&&nonF(1-i)>=O.he)continue;plus(1-i,t,1)}
+   if(!gr&&inC&&S.vh>0){let t=-1;for(let k=0;k<N;k++)if(D[k]&&ty(k)<=WS&&num(1-i,ty(k))&&(t<0||COST[ty(k)]>COST[t]))t=ty(k);
+    if(t>=0){const g=B.kid[t];if(kill(1-i,g[0])||kill(1-i,g[1]))S.vh--}}
+   if(!gr&&inC&&S.ct){let v=99,m=99;for(let k=0;k<N;k++){if(D[k])v=Math.min(v,K[k].c);if(alive(i,k))m=Math.min(m,K[k].c)}/* not kept for too long: as soon as the lost ship hits half as often as the best one left */if(2*pr(v)>=pr(m)){S.ct=0;for(let y=0;y<2;y++)if(R10()>=v)for(const k of B.ord)if(kill(1-i,k))break}}
+   if(inC&&B.o.ts&&O.gt<0&&!O.gdu){const t=[FF,DD,CR,CV,DN,GF][B.o.ts-1];if(t===undefined)O.gdu=1;else{O.gt=t;const q=B.kid[t];O.gd=q?Math.max(0,B.K[q[0]].c-stat(A.f,T[t],1).c):0}}
+   if(inC&&S.mi>0&&A.kid[gr?GF:FF]){S.mi--;plus(i,gr?GF:FF,2)}
+   if(S.db>0){let bk=-1,bv=0;for(let k=0;k<N;k++)if(!K[k].g&&!K[k].cav&&alive(i,k)){const v=pr(K[k].need0)+(K[k].jf?.4:0);if(v>bv){bv=v;bk=k}}if(bk>=0&&galv(i,bk))S.db--}
+   if(S.lk){let v=99;for(let k=0;k<N;k++)if(K[k].g&&D[k])v=Math.min(v,K[k].c);
+    if(v<99){S.lk=0;for(let k=0;k<B.N;k++){const u=O.u[k],q=O.d[k];for(let y=q+u;y>0;y--)if(R10()>=v){if(y>u)O.d[k]--;else O.u[k]--;gone(O,B.K[k].t,1);O.dead[k]++;O.nd++}if(O.w[k]>O.d[k])O.w[k]=O.d[k]}}}
+   if(A.f==='bastion'&&!E.aw&&A.kid[ME]&&A.kid[GF]){let m=3*D[A.kid[ME][1]];while(m-->0&&galv(i,A.kid[GF][0]));}
+  }}
+ function galv(i,k){const S=ST[i],g=P[i].kid[P[i].K[k].t];if(!g||g[0]!==k||g[1]===k)return false;if(S.u[k]>0){S.u[k]--;S.u[g[1]]++}else if(S.d[k]>0){S.d[k]--;S.d[g[1]]++;if(S.w[k]>S.d[k]){S.w[k]--;S.w[g[1]]++}}else return false;return true}
+
+ /* ---- rolls for unit abilities: G = [[value, dice, units, kills infantry on a 9]] ---- */
+ function ability(i,G,mod,src,own){const S=ST[i],O=ST[1-i],o=P[i].o;let bi=-1;for(let g=0;g<G.length;g++)if(G[g][2]>0&&(bi<0||G[g][0]<G[bi][0]))bi=g;k9=0;if(bi<0)return 0;
+  let xd=own?0:(src!=='afb'&&o.ps?1:0)+(o.tr?1:0);if(!own&&S.sw&&(src!=='afb'||O.ff||S.wl)){S.sw=0;xd++}
+  const go=rr=>{let h=0;nearU=edgeU=k9=0;for(let g=0;g<G.length;g++){const v=G[g][0]-mod;for(let q=G[g][2]*G[g][1]+(g===bi?xd:0);q>0;q--){let r=R10();if(r<v&&rr)r=R10();if(r>=v)h++;if(r===v-1)nearU++;if(r===v)edgeU++;if(G[g][3]&&r+mod>=9)k9++}}return h};
+  let h=go(o.ao&&!own);if(own)return h;if(O.sf){let ex=0;for(let g=0;g<G.length;g++){const p=pr(G[g][0]-mod);ex+=(G[g][2]*G[g][1]+(g===bi?xd:0))*(o.ao?1-(1-p)*(1-p):p)}if(h>ex){O.sf=0;h=go(false)}}
+  if(src!=='afb'){if(S.hi&&nearU){S.hi=0;h++}else if(O.hi&&edgeU&&h){O.hi=0;h--}}
+  return h}
+
+ /* ---- the combat roll of one side. rr: abilities that reroll its misses, crown: The Crown of Thalnos ---- */
+ function need(i,k,rd,fs){const A=P[i],q=A.K[k],S=ST[i];let v=q.need0-S.rm;if(S.gt===q.t)v-=S.gd;if(q.t===FF&&rd===1&&A.o.fp&&!gr)v-=2;if(fs&&A.x.sardakk&&q.t!==FS)v--;if(gr&&A.f==='jolnar'&&q.t===GF&&!E.aw&&num(i,ME))v--;return v}
+ function dice(i,k){const q=P[i].K[k];let n=q.n;if(q.wd)n=nonF(1-i)+q.g;if(q.t===ME&&P[i].x.naaz&&fsHere(i))n++;return n}
+ function roll(i,rd,rr,crown){const A=P[i],K=A.K,S=ST[i],u=S.u,dd=S.d,N=A.N,fs=!gr&&fsOn(i),X=!gr&&A.o.gr?kinds(i):0;let bk=-1,bv=-1,gk=-1,gv=0,h=0,hn=0,ex=0,near=0,nearN=0,edge=0,edgeN=0;
+  for(let k=0;k<N;k++){const m=u[k]+dd[k];if(!m)continue;const v=NEED[k]=need(i,k,rd,fs),n=DICE[k]=dice(i,k),p=pr(v),j=K[k].jf?.4:0;ex+=m*n*((rr?1-Math.pow(1-p,rr+1):p)+j);
+   if(S.xd&&p+j>bv){bv=p+j;bk=k}if(X){const g=n*(pr(v-X)-p);if(g>gv){gv=g;gk=k}}}
+  if(S.xd&&gk>=0&&pr(NEED[gk]-X)>=bv)bk=gk;
+  for(let k=0;k<N;k++){const m=u[k]+dd[k];if(!m)continue;const q=K[k];
+   if(k!==bk&&k!==gk&&!rr&&!crown&&!q.jf&&!A.hi){const v=NEED[k];let t=0;for(let z=m*DICE[k];z>0;z--)if(R10()>=v)t++;if(q.nf&&fs)hn+=t;else h+=t;continue}
+   for(let j=0;j<m;j++){const v=NEED[k]-(j===0&&k===gk?X:0),n=DICE[k]+(j===0&&k===bk?S.xd:0);let uh=0,ms=0,nr=0,ed=0;
+    for(let z=0;z<n;z++){let r=R10();for(let y=rr;y>0&&r<v;y--)r=R10();if(r>=v){uh++;if(r===v)ed++}else{ms++;if(r===v-1)nr++}if(q.jf&&r>=9)uh+=2}
+    if(crown&&ms&&(uh>0||1-Math.pow(1-pr(v-1),ms)>(q.s&&j<u[k]?.79:.59))){nr=0;for(let z=0;z<ms;z++){const r=R10();if(r>=v-1)uh++;if(q.jf&&r>=9)uh+=2}if(!uh){S.lost[k]++;S.nl++}}
+    if(q.nf&&fs){hn+=uh;nearN+=nr;edgeN+=ed}else{h+=uh;near+=nr;edge+=ed}}}
+  /* Wrath of Kenara: a trade good turns a near miss into a hit */
+  if(fs&&A.x.hacan&&S.tg>0){let m=Math.min(S.tg,near);S.tg-=m;h+=m;near-=m;m=Math.min(S.tg,nearN);S.tg-=m;hn+=m;nearN-=m}
+  S.rh=h;S.rn=hn;S.ex=ex;S.near=near;S.nearN=nearN;S.edge=edge;S.edgeN=edgeN}
+
+ /* ---- start of a combat round ---- */
+ function emergency(i){const S=ST[i],A=P[i];let d=0,u=0;for(const k of A.sus){d+=S.d[k];u+=S.u[k]}if(d&&(!u||d>2)){S.er=0;for(const k of A.sus)if(S.d[k]){S.u[k]+=S.d[k];S.d[k]=0;S.w[k]=0}}}
+ const fresh=S=>{if(S.wd){S.w.fill(0);S.wd=false}};
+ function startRound(i,rd){const S=ST[i],A=P[i],K=A.K;if(rd>1)fresh(S);S.rm=S.xd=S.rr=S.r1=0;
+  for(const k of A.sus){if(!K[k].rep)break;if(S.d[k]){S.u[k]+=S.d[k];S.d[k]=0}}
+  if(S.er)emergency(i);if(S.mb>0){S.mb--;S.rm=MB}if(S.su){S.su=0;S.rm++}
+  if(gr){if(S.sa){S.xd=S.sa;S.sa=0}if(S.ft)S.r1=1;
+   if(S.dr>0&&!E.aw&&num(i,ME)<POOL[ME]){const q=A.kid[GF],k=S.u[q[0]]?q[0]:q[1];if(S.u[k]>0){S.u[k]--;gone(S,GF,1);plus(i,ME,1);S.dr--}}}
+  else{if(S.la){S.xd=S.la;S.la=0}if(S.wf)S.r1=2;if(A.f==='letnev'&&S.tg>1){S.tg-=2;S.rr=1}}}
+ /* round 1 starts together with the combat, so before the barrage: what is damaged in the barrage stays damaged until round 2 */
+ const round1=()=>{if(ST[0].tot&&ST[1].tot){startRound(0,1);startRound(1,1)}};
+ /* Proxima Targeting VI: the same roll against both sides */
+ function proxima(i){const m=P[i].ua-(P[1].o.bu?4:0);for(const s of [1-i,i]){ST[s].h+=ability(i,[[8,3,1]],m,'bomb',s===i);settle('bomb');if(!ST[0].tot||!ST[1].tot)return false}return true}
+
+ /* ---- one round of combat. Returns true if it goes on ---- */
+ function round(rd){const S0=ST[0],S1=ST[1];if(rd>1){startRound(0,rd);startRound(1,rd)}
+  if(gr&&!scar){if(P[0].o.pr===2&&!proxima(0))return false;if(P[1].o.pr===2&&!proxima(1))return false}
+  const go1=!gr&&S1.ret>0&&rd>=S1.ret,go0=!gr&&!go1&&S0.ret>0&&rd>=S0.ret;
+  if(go0||go1){const i=go1?1:0;if(P[i].o.oj){const S=ST[i];let m=2;for(const k of P[i].best)while(m&&P[i].K[k].t!==FF&&P[i].K[k].ship&&!P[i].K[k].cav&&alive(i,k)){if(S.u[k]>0)S.u[k]--;else{S.d[k]--;if(S.w[k]>S.d[k])S.w[k]=S.d[k]}gone(S,P[i].K[k].t,1);S.esc[P[i].K[k].t]++;S.ec++;m--}if(!S.tot){left=i;return false}}}
+  for(let q=0;q<9;q++){const first=q===0;
+   roll(0,rd,S0.rr+(first&&S0.r1?1:0),S0.th);roll(1,rd,S1.rr+(first&&S1.r1?1:0),S1.th);
+   for(let i=0;i<2;i++){const S=ST[i];if(first&&S.r1){if(S.r1===2){const O=ST[1-i];S.wf=0;if(O.rh+O.rn>O.ex)roll(1-i,rd,0,0)}else S.ft=0}}
+   for(let i=0;i<2;i++){const S=ST[i],O=ST[1-i];if(!S.hi)continue;if(S.near||S.nearN){S.hi=0;if(S.near){S.near--;S.rh++}else{S.nearN--;S.rn++}}else if(O.edge||O.edgeN){S.hi=0;if(O.edge){O.edge--;O.rh--}else{O.edgeN--;O.rn--}}}
+   for(let i=0;i<2;i++){const S=ST[i];if(!S.nl)continue;for(let k=0;k<P[i].N;k++)while(S.lost[k]>0){S.lost[k]--;kill(i,k)}S.nl=0}
+   if(S0.nd+S1.nd)flush();
+   if(S0.tu||S1.tu){const net=S1.rh+S1.rn-S0.rh-S0.rn-S1.ex+S0.ex;if(S0.tu>0&&net>.49){S0.tu--;continue}if(S1.tu>0&&net<-.49){S1.tu--;continue}}
+   break}
+  const t0=S0.rh+S0.rn,t1=S1.rh+S1.rn,x0=gr&&P[0].o.x8?2:1,x1=gr&&P[1].o.x8?2:1;
+  S1.h+=S0.rh*x0+(gr&&P[0].o.vw&&t1?1:0);S1.hn+=S0.rn;S0.h+=S1.rh*x1+(gr&&P[1].o.vw&&t0?1:0);S0.hn+=S1.rn;
+  settle('combat');
+  for(let i=0;i<2;i++)if(P[i].o.du||ST[i].gdu){const S=ST[i];for(const k of P[i].best)if(S.d[k]-S.w[k]>0){S.d[k]--;S.u[k]++;break}}
+  if(!S0.tot||!S1.tot){if((go0||go1)&&ST[go1?1:0].ec&&!ST[go1?1:0].tot)left=go1?1:0;return last()}
+  if(go0||go1){const i=go1?1:0;if(P[i].x.ralnel&&fsOn(i)){for(const k of P[1-i].best)if(!P[1-i].K[k].s&&alive(1-i,k)){kill(1-i,k);break}flush()}left=i;return false}
+  after(0);after(1);return S0.tot>0&&S1.tot>0}
+ /* Harrow may still be used in the round in which the last of the attacker's ground forces fell */
+ function last(){if(gr&&P[0].f==='l1z1x'&&ST[1].tot)bombard(true);return ST[0].tot>0&&ST[1].tot>0}
+ /* ---- end of the round, the attacker first ---- */
+ function after(i){const A=P[i],B=P[1-i],S=ST[i],O=ST[1-i],o=A.o;
+  if(!gr){
+   if(o.xs&&A.kid[DN])for(const q of A.kid[DN])while(A.K[q].ex&&alive(i,q)&&(nonF(1-i)>=2||O.tot&&O.tot<=2&&S.tot>1)){kill(i,q);let m=2;for(const k of B.best)while(m&&kill(1-i,k))m--;flush()}
+   if(o.de&&O.tot&&S.tot>1&&(num(i,DD)||num(i,CR))){const t=num(i,DD)?DD:CR,no=noSus(1-i,'after');let v=0;for(let k=0;k<B.N;k++)if(alive(1-i,k)&&(no||!B.K[k].s||O.d[k]>0))v=Math.max(v,B.K[k].co);
+    if(v>COST[t]||v&&O.tot===1){kill(i,A.kid[t][0])||kill(i,A.kid[t][1]);flush();if(O.tot)aimed(1-i,'after')}}
+   if(A.x.firmament&&o.pu&&A.kid[FS])for(const q of A.kid[FS])if(S.d[q]){S.u[q]+=S.d[q];S.d[q]=0;S.w[q]=0}
+  }else{
+   if(i===0&&A.f==='l1z1x'&&O.tot)bombard(true);
+   if(A.f==='ralnel'&&!E.aw&&S.al>0&&num(i,ME)){const m=Math.min(2*num(i,ME),S.al);S.al-=m;plus(i,GF,m)}}
+  if(S.er&&S.tot&&O.tot)emergency(i)}
+
+ /* ---- start of a combat: the players take turns, the attacker begins ---- */
+ const START={
+  z:{ok:i=>P[i].f==='naaz'||fsOn(i),go:i=>{const S=ST[i];for(const k of P[i].late){const u=S.lu[k],d=S.ld2[k];S.u[k]+=u;S.d[k]+=d;S.tot+=u+d;S.lu[k]=S.ld2[k]=0}}},
+  /* the start of round 1 is the start of the combat: Kuuasi's ships arrive before the barrage */
+  ku:{ok:()=>true,go:i=>overwing(i)},
+  he:{ok:()=>true,go:i=>{ST[i].he=P[i].o.he}},
+  cav:{ok:i=>nonF(i)>0,go:i=>{const A=P[i],S=ST[i];let bk=-1,bv=99;for(let k=0;k<A.N;k++){const q=A.K[k];if(q.t===FF||q.t>WS||!S.u[k])continue;const v=q.n*pr(q.need0)+(q.s?.5:0)+(q.a?.2:0);if(v<bv-1e-9){bv=v;bk=k}}if(bk<0)return;S.u[bk]--;S.cavt=A.K[bk].t;S.u[A.cav]++}},
+  ac:{ok:i=>nonF(i)>2&&nonF(1-i)>0,go:i=>{const B=P[1-i];for(const k of B.ord)if(B.K[k].t!==FF&&kill(1-i,k))break;flush()}},
+  ab:{ok:i=>num(i,CR)+num(i,DD)>0,go:i=>{const A=P[i],l=[];for(const t of [CR,DD])for(const k of new Set(A.kid[t]||[]))for(let z=alive(i,k);z>0;z--)l.push(A.K[k].c);l.sort((a,b)=>a-b);let h=0;for(const v of l.slice(0,2))if(R10()>=v)h++;ST[1-i].h+=h;settle('start')}},
+  ds:{ok:()=>true,go:i=>aimed(1-i,'start')},
+  ic:{ok:i=>num(i,CR)+num(i,DD)>0&&ST[i].tot>1,go:i=>{const q=P[i].kid[num(i,DD)?DD:CR];kill(i,q[0])||kill(i,q[1]);flush();ST[1-i].hn++;settle('start')}},
+  /* ground */
+  id:{ok:i=>num(1-i,GF)>0,go:i=>swap(i,P[i].o.id===2&&!E.aw?ME:GF)},
+  gm:{ok:i=>num(1-i,GF)>0&&ST[1-i].tot>1,go:i=>swap(i,GF)},
+  cg:{ok:()=>true,go:i=>plus(i,GF,1)},
+  md:{ok:()=>true,go:i=>aimed(1-i,'start')}};
+ function swap(i,t){const S=ST[1-i],q=P[1-i].kid[GF],k=S.u[q[1]]?q[1]:q[0];/* a galvanized one if there is one */if(S.u[k]>0){S.u[k]--;gone(S,GF,1);plus(i,t,1)}}
+ const QUE=P.map((A,i)=>{const o=A.o,l=[],two=P[1-i].o.ac;if(gr){if(A.f==='yin'&&o.id)l.push('id');if(o.gm&&A.f!=='yin'&&P[1-i].f!=='yin')l.push('gm');if(i===1&&o.cg)l.push('cg');if(i===1&&o.md&&A.pd+A.sd>0)l.push('md');return l}
+  if(o.ac&&two)l.push('ac');if(A.late.length)l.push('z');if(o.ku)l.push('ku');if(o.he)l.push('he');if(o.ac&&!two)l.push('ac');if(A.f==='mentak'&&o.ab!==0)l.push('ab');if(o.ds)l.push('ds');if(o.ic)l.push('ic');if(o.cav)l.push('cav');return l});
+ function overwing(i){const A=P[i],v=t=>A.K[A.kid[t][0]].need0;if(!num(i,FS))plus(i,FS,1);plus(i,v(CR)<=v(DD)?CR:DD,2)}
+ function begin(){if(!QUE[0].length&&!QUE[1].length)return;const L=[QUE[0].slice(),QUE[1].slice()];for(let i=0,idle=0;idle<2;i=1-i){if(!ST[0].tot||!ST[1].tot)return;const z=L[i].findIndex(x=>START[x].ok(i));if(z<0){idle++;continue}idle=0;START[L[i].splice(z,1)[0]].go(i)}}
+
+ /* ---- space cannon ---- */
+ /* dice of a unit ability for each unit of a kind: a galvanized one rolls 1 more */
+ const each=(i,t,G,v,n)=>{const q=P[i].kid[t];if(q)for(const k of new Set(q))G.push([v,n+(P[i].K[k].g?1:0),alive(i,k)])};
+ function cannon(i){const A=P[i],o=A.o,f=A.f,G=[],out=!gr;
+  if(!mute(i)){const t=A.tit?num(1,PD):A.pd;if(A.ps.p&&t&&!(gr&&P[0].o.di)){const g=Math.min(A.pg,t);G.push([A.ps.p[0],A.ps.p[1],t-g],[A.ps.p[0],A.ps.p[1]+1,g])}
+   if(f==='xxcha'){if(out){each(i,FS,G,5,3);if(o.ad&&!fsOn(i))G.push([5,3,1])}
+    if(!E.aw){if(out){const m=A.n('me'),g=Math.min(m,A.mg);G.push([8,1,m-g],[8,2,g])}else each(i,ME,G,8,1)}}
+   if(f==='ralnel'&&out&&o.li){const d=num(i,DD);G.push([A.ps.p[0],1,A.up2?d:Math.min(d,o.li)])}}
+  if(!scar){if(out&&i===1&&o.eb)G.push([5,3,1]);if(o.lr)G.push([5,2,out?o.lr|0:1]);if(f==='titans'&&o.ul)G.push([5,3,1]);if(f==='keleres'&&o.cu)G.push([5,1,1])}
+  return G}
+ function offense(i){const B=P[1-i],S=ST[1-i];if(!S.tot||i===1&&(B.o.so||B.o.my)||B.x.argent&&fsOn(1-i))return;const G=cannon(i);if(!G.length)return;
+  const h=ability(i,G,P[i].ua-(B.o.am?1:0),'sc');if(!h)return;if(P[i].o.gl)S.hn+=h;else S.h+=h;settle('sc');
+  /* what no longer fits in the ships is removed: fighters first */
+  if(B.room){let c=0,x=B.ff1?S.ff:0;for(let k=0;k<B.N;k++)c+=alive(1-i,k)*B.K[k].k;for(const k of B.late)x+=S.lu[k]+S.ld2[k];x+=S.qm-c;
+   if(x>0){if(B.ff1&&S.ff)for(const q of B.kid[FF])while(x>0&&S.u[q]>0){S.u[q]--;gone(S,FF,1);x--}
+    for(const k of B.late)while(x>0&&S.lu[k]+S.ld2[k]>0){if(S.ld2[k]>0)S.ld2[k]--;else S.lu[k]--;x--}
+    while(x>0&&S.qm>0){S.qm--;x--}}}}
+ function barrage(){let any=false;const H=[0,0],k=[0,0];for(let i=0;i<2;i++){const A=P[i],G=[];if(A.afb&&!mute(i))for(const q of A.afb)if(alive(i,q))G.push([A.K[q].a[0],A.K[q].a[1],alive(i,q),A.K[q].k9]);if(A.o.ma&&!scar)G.push([6,3,1]);if(G.length){H[i]=ability(i,G,A.ua,'afb');k[i]=k9;if(H[i]||k9)any=true}}
+  if(!any)return;
+  for(let i=0;i<2;i++){const S=ST[i],O=ST[1-i],B=P[1-i],h=H[i];for(let z=k[i];z>0&&num(1-i,GF);z--)kill(1-i,B.kid[GF][0])||kill(1-i,B.kid[GF][1]);if(!h)continue;
+   if(P[i].f==='argent')for(let x=h-O.ff;x>0;x--)for(const q of B.best)if(B.K[q].s&&O.u[q]>0){O.u[q]--;O.d[q]++;break}
+   if(S.wl){S.wl=0;O.h+=h}else{O.af=Math.min(h,O.ff);if(O.af&&B.stop){O.h=O.af;cancel(1-i,'afb');O.af=O.h;O.h=0}}}
+  for(let i=0;i<2;i++){const S=ST[i];if(S.af){for(const q of P[i].kid[FF])while(S.af>0&&kill(i,q))S.af--;S.af=0}}
+  settle('afb')}
+
+ /* ---- bombardment by the attacker's ships ---- */
+ const GUN=(()=>{const A=P[0],C=cfg.s[0]||{},G=[];if(gr)for(const t of ['dd','cr','cv','dn','fs','ws']){const m=A.n(t);if(!m||t==='fs'&&!A.f)continue;const v=A.st(t).b||(A.o.bl?[6,1]:0);if(v){const g=Math.min(m,(C.gv||{})[t]|0);G.push([v[0],v[1],m-g],[v[0],v[1]+1,g])}}return G})();
+ function shielded(){const D=P[1],A=P[0];if(A.n('ws')||A.x.letnev&&A.n('fs')||A.o.r2||mute(1))return false;if(D.ps.h&&!A.o.di&&(D.tit?num(1,PD):D.pd))return true;return D.f==='arborec'&&!E.aw&&num(1,ME)>0}
+ function bombard(harrow){const A=P[0],o=A.o;if(E.cw||mute(0)||!ST[1].tot||shielded())return;const G=GUN.slice();
+  if(A.f==='l1z1x'&&!E.aw){if(o.an)G.push([8,1,o.an|0]);if(!harrow)each(0,ME,G,8,1)}if(!G.length)return;
+  const h=ability(0,G,A.ua-(P[1].o.bu?4:0),'bomb')*(o.x8?2:1);if(h){ST[1].h+=h;settle('bomb')}}
+
+ P.forEach((A,i)=>{A.afb=A.K.some(q=>q.a)?A.K.map((_,k)=>k).filter(k=>A.K[k].a):null;A.up2=!!((cfg.s[i]||{}).up||{}).dd});
+ /* R: n fights, w wins, x nobody left, r got away, rd rounds, l units left on average, lw after a win, lr after a retreat */
+ const L=()=>[new Float64Array(12),new Float64Array(12)],R={n:0,w:[0,0],x:0,r:[0,0],rd:0,l:L(),lw:L(),lr:L()},reset=()=>{R.n=R.x=R.rd=0;R.w=[0,0];R.r=[0,0];R.l=L();R.lw=L();R.lr=L()};
+ const note=(l,i)=>{const K=P[i].K;for(let k=0;k<K.length;k++){const m=alive(i,k);if(m)l[K[k].cav?ST[i].cavt:K[k].t]+=m}if(ST[i].ec)for(let t=0;t<12;t++)l[t]+=ST[i].esc[t]};
+ function one(){left=-1;inC=false;
+  for(let i=0;i<2;i++){const S=ST[i],A=P[i];let t=0,f=0;for(let k=0;k<A.N;k++){let u=A.u0[k],d=A.d0[k];if(A.K[k].late){S.lu[k]=u;S.ld2[k]=d;u=d=0}S.u[k]=u;S.d[k]=d;t+=u+d;if(A.K[k].t===FF)f+=u+d}S.tot=t;S.ff=f;S.h=S.hn=S.he=0;if(S.ec){S.esc.fill(0);S.ec=0}S.gt=-1;S.gdu=0;S.cavt=CV;if(S.wd){S.w.fill(0);S.wd=false}for(const x of SET[i])S[x[0]]=x[1];if(A.f==='nomad'&&!gr&&!E.aw)S.qm=A.n('me')}
+  const S=ST[0],O=ST[1];
+  if(!gr){offense(0);offense(1);if(S.tot&&O.tot){inC=true;fresh(S);fresh(O);begin();round1();if(S.tot&&O.tot)barrage()}}
+  else{bombard(false);if(S.tot&&!P[0].o.l4&&!P[0].o.nc){const G=cannon(1);if(G.length){const h=ability(1,G,P[1].ua-(P[0].o.am?1:0),'sc');if(h){S.h+=h;settle('sc')}}}if(S.tot&&O.tot){inC=true;fresh(S);fresh(O);begin();round1()}}
+  let rd=0;while(S.tot&&O.tot){rd++;if(!round(rd)||rd>40&&!S.ex&&!O.ex||rd>300)break}
+  R.n++;R.rd+=rd;note(R.l[0],0);note(R.l[1],1);
+  if(left>=0){R.r[left]++;note(R.lr[left],left);return}
+  /* fighters that landed beside Matriarch cannot take a planet; if nobody can win, the attacker has to leave */
+  const a=S.tot>0&&!(gr&&S.tot===S.ff);if(O.tot){R.w[1]++;note(R.lw[1],1)}else if(a){R.w[0]++;note(R.lw[0],0)}else R.x++}
+ return {P,R,ST,blocked:gr&&!E.cw&&!mute(0)&&GUN.some(g=>g[2]>0)&&(()=>{one();R.n=0;ST[1].u.set(P[1].u0);ST[1].d.set(P[1].d0);const b=shielded();reset();return b})(),dice:f=>{R10=f||r10},run(n){for(let z=0;z<n;z++)one();return R},
+  /* what every unit needs to hit in the first round, for the page */
+  show(){for(let i=0;i<2;i++){const S=ST[i],A=P[i];S.u.set(A.u0);S.d.set(A.d0);S.tot=A.u0.reduce((s,v)=>s+v,0)+A.d0.reduce((s,v)=>s+v,0);S.ff=num(i,FF);S.rm=(A.o.mb?MB:0)+(A.o.su?1:0);S.xd=0}return P.map((A,i)=>{const r={};for(const t in A.kid){const k=A.kid[t][0];r[T[t]]=[need(i,k,1,!gr&&fsOn(i)),dice(i,k)]}return r})}}}
+return {T,make,plan,stat,BASE,FAC,COST,POOL,pr}})();
+/* ---------- battle calculator: the page. Units on both sides, everything official that can change the fight, and the chances at the top. ---------- */
+const BTN={ff:'Fighter',dd:'Destroyer',cr:'Cruiser',cv:'Carrier',dn:'Dreadnought',ws:'War sun',fs:'Flagship',gf:'Infantry',me:'Mech',pd:'PDS',sd:'Space dock'},
+ BTS={ff:[40,23],dd:[48,22],cr:[54,25],cv:[52,25],dn:[58,27],fs:[60,29],ws:[36,46],me:[30,36],gf:[27,35],pd:[33,41],sd:[36,36]},
+ BTII=['ff','dd','cr','cv','dn','gf','pd'];
+/* Everything that can be switched on: key, name, what it does here, its card, and when it is offered:
+ m only in space (0) or on the ground (1) · w only for the attacker (0) or the defender (1), or [in space, on the ground] · f only these factions · nf not these · ne not against these · t Nekro can copy it, c only together with that copied unit · x how often it can be tapped · s a number up to s · ww on the ground only with Wild, Wild Galaxy */
+const BTO=[['fac','Faction pieces','abilities',[
+  ['tg','Munitions Reserves','trade goods: 2 each round to reroll misses','ab:munitions',{f:['letnev'],m:0,s:20}],
+  ['ne','Non-Euclidean Shielding','sustaining cancels 2 hits','te:nes',{f:['letnev'],t:1}],
+  ['gr','Gravleash Maneuvers','one ship gets +1 for each of your ship types','bt:letnevbt',{f:['letnev'],m:0}],
+  ['l4','L4 Disruptors','no Space Cannon against your units','te:l4',{f:['letnev'],t:1,m:1,w:0}],
+  ['dr','Dunlain Reaper','infantry that become mechs, one each round','un:letnev_mech',{f:['letnev'],m:1,x:4}],
+  ['vw','Valkyrie Particle Weave','1 more hit whenever the enemy hits','te:vpw',{f:['sardakk'],t:1,m:1}],
+  ['xs','Exotrireme II','after a round, one destroys itself and 2 ships','te:exo2',{f:['sardakk'],t:1,c:'u_dn_sardakk',m:0}],
+  ['su','Supercharge','+1 in round 1','te:sc',{f:['naaz'],t:1}],
+  ['vt','Eidolon Maximum','4 mechs in one: 4 dice that hit on 4','un:naaz_voltron',{f:['naaz']}],
+  ['ds','Dimensional Splicer','1 hit at the start, needs a wormhole here','te:ds',{f:['ghost'],t:1,m:0}],
+  ['he','Ipswitch, Loose Cannon','you get the ships they lose, up to this fleet limit','ld:mentakhero',{f:['mentak'],m:0,s:16}],
+  ['de','Devotion','after a round, a cruiser or destroyer for 1 hit','ab:devotion',{f:['yin'],m:0}],
+  ['ic','Impulse Core','at the start, a cruiser or destroyer for 1 hit','te:ic',{f:['yin'],t:1,m:0}],
+  ['id','Indoctrination','1 enemy infantry becomes yours, tap twice for a mech','ab:indoctrination',{f:['yin'],m:1,x:2}],
+  ['im','Imperator','+1 for each Support for the Throne they have','bt:winnubt',{f:['winnu'],s:7}],
+  ['tg','Wrath of Kenara','trade goods: 1 turns a near miss into a hit','un:hacan_flagship',{f:['hacan'],m:0,s:20}],
+  ['eg','The Egeiro','non-home systems where you control a planet','un:bastion_flagship',{f:['bastion'],m:0,s:25}],
+  ['pr','Proxima Targeting VI','fewer Bombardment hits, tap twice to also roll each round','te:proxima',{f:['bastion'],t:1,m:1,x:2}],
+  ['lk','Lyra Keen','when a galvanized unit dies: a die against each enemy unit','ld:bastionhero',{f:['bastion']}],
+  ['mx','Arvicon Rex without +2','their command token is in your fleet pool','un:mahact_flagship',{f:['mahact'],m:0}],
+  ['br','Quietus','active breach here and at the flagship: the enemy has no unit abilities','un:crimson_flagship',{f:['crimson']}],
+  ['dy','Dynamo','here or in an adjacent system: repairs for 2 influence each','un:empyrean_flagship',{f:['empyrean'],s:10}],
+  ['as','Assail','against the puppeted player: +1 to all your rolls','pl:assail',{f:['obsidian']}],
+  ['pu',"Heaven's Eye",'against a puppeted player: repaired after every round','un:firmament_flagship',{f:['firmament'],m:0}],
+  ['ku','Kuuasi Aun Jalatai','brings the flagship and 2 cruisers or destroyers','ld:keleresherokuuasi',{f:['keleres'],m:0}],
+  ['cu','Custodia Vigilia','at Mecatol Rex: Space Cannon 5','pt:custodiavigilia',{f:['keleres'],w:1}],
+  ['ul','Ul the Progenitor','at Elysium: Space Cannon 5 with 3 dice','ld:titanshero',{f:['titans'],w:[null,1]}],
+  ['ad','Loncara Ssodu','the flagship fires from an adjacent system','un:xxcha_flagship',{f:['xxcha'],m:0}],
+  ['li','Linkships','structures with Space Cannon that they carry','un:ralnel_destroyer',{f:['ralnel'],m:0,s:6}],
+  ['al','Alarum','infantry that can join: 2 for each Alarum after a round','un:ralnel_mech',{f:['ralnel'],m:1,s:12}],
+  ['an','Annihilator','mechs that stay in space and bombard','un:l1z1x_mech',{f:['l1z1x'],m:1,w:0,x:4}],
+  ['xy','Mordred','an X or Y token on their technologies: mechs +2','un:nekro_mech',{f:['nekro']}],
+  ['ts','Technological Singularity','gained after the first enemy unit dies','ab:technological_singularity',{f:['nekro'],l:['Nothing','Fighter II','Destroyer II','Cruiser II','Carrier II','Dreadnought II','Infantry II','Duranium Armor']}]]],
+ ['nek','Copied by Nekro','break',[
+  ...[['ff','naalu','Hybrid Crystal Fighter II','te:hcf2'],['dd','argent','Strike Wing Alpha II','te:swa2'],['dd','ralnel','Linkship II','te:linkship2'],['dd','crimson','Exile II','te:exile2'],['cr','titans','Saturn Engine II','te:se2'],['cv','sol','Advanced Carrier II','te:ac2'],['dn','l1z1x','Super Dreadnought II','te:sdn2'],['dn','sardakk','Exotrireme II','te:exo2'],['fs','nomad','Memoria II','te:m2'],['gf','sol','Spec Ops II','te:so2'],['pd','titans','Hel-Titan II','te:ht2']].map(([t,f,n,c])=>['u_'+t+'_'+f,n,'instead of your '+BTN[t].replace(/^[A-Z](?!D)/,l=>l.toLowerCase()),c,{f:['nekro'],...(t==='gf'?{}:t==='pd'?{w:[null,1]}:{w:[null,0]})}]),
+  ...[['mentak','Fourth Moon','enemy ships cannot sustain',0],['sardakk',"C'morran N'orr",'your other ships +1',0],['winnu','Salai Sai Corian','a die for each enemy non-fighter ship',0],['l1z1x','[0.0.1]','hits go to non-fighter ships',0],['jolnar','J.N.S. Hylarim','a 9 or 10 gives 2 more hits',0],['yin','Van Hauge','its destruction destroys all ships',0],['argent','Quetzecoatl','no Space Cannon against your ships',0],['letnev','Arc Secundus','repaired every round, no Planetary Shield',null],['naaz','Visz El Vir','mechs roll 1 more die',null],['mahact','Arvicon Rex','+2 for the flagship',0],['ralnel','Last Dispatch','destroys a ship when it retreats',0],['naalu','Matriarch','fighters can land',1]].map(([f,n,h,m])=>['z_'+f,n,h,'un:'+f+'_flagship',{f:['nekro'],w:[null,0],...(m===null?{}:{m})}]),
+  ['tg','Wrath of Kenara','trade goods: 1 turns a near miss into a hit','un:hacan_flagship',{f:['nekro'],m:0,s:20}],
+  ['dy','Dynamo','here or in an adjacent system: repairs for 2 influence each','un:empyrean_flagship',{f:['nekro'],s:10}],
+  ['br','Quietus','active breach here and at the flagship: the enemy has no unit abilities','un:crimson_flagship',{f:['nekro']}],
+  ['pu',"Heaven's Eye",'against a puppeted player: repaired after every round','un:firmament_flagship',{f:['nekro'],m:0}],
+  ['eg','The Egeiro','non-home systems where you control a planet','un:bastion_flagship',{f:['nekro'],m:0,s:25}]]],
+ ['tech','Technologies','tech',[
+  ['du','Duranium Armor','repairs 1 damaged unit each round','te:da'],
+  ['ac','Assault Cannon','with 3 non-fighter ships: the enemy loses one','te:asc',{m:0}],
+  ['ps','Plasma Scoring',['1 more Space Cannon die','1 more Bombardment or Space Cannon die'],'te:ps'],
+  ['am','Antimass Deflectors','−1 to Space Cannon against you','te:amd',{w:[null,0]}],
+  ['gl','Graviton Laser System','Space Cannon hits go to non-fighter ships','te:gls',{m:0}],
+  ['x8','X-89 Bacterial Weapon','doubles ground combat and Bombardment hits','te:x89c4',{m:1}],
+  ['md','Magen Defense Grid','1 hit at the start, 1 infantry for each structure','te:md',{m:1,w:1}]]],
+ ['card','Action cards','action',[
+  ['dh','Direct Hit','destroys a ship that sustained','ac:dh1',{m:0,ww:1,x:4}],
+  ['sh','Shields Holding','cancels 2 hits','ac:sh1',{m:0,ww:1,x:4}],
+  ['mb','Morale Boost','+1 for a round','ac:mb1',{x:4}],
+  ['er','Emergency Repairs','repairs all your units once','ac:emergency'],
+  ['fp','Fighter Prototype','fighters +2 in round 1','ac:f_prototype',{m:0}],
+  ['rs','Reflective Shielding','2 hits when your ship sustains','ac:reflective',{m:0}],
+  ['ct','Courageous to the End','2 dice when your ship is destroyed','ac:courageous',{m:0}],
+  ['wl','Waylay','Anti-Fighter Barrage hits all ships','ac:waylay',{m:0}],
+  ['ft','Fire Team','rerolls your misses in round 1','ac:fire_team',{m:1}],
+  ['sf','Scramble Frequency',['they reroll Space Cannon or Barrage','they reroll Space Cannon or Bombardment'],'ac:scramble'],
+  ['mj','Maneuvering Jets','cancels 1 Space Cannon hit','ac:mjets1',{w:[null,0]}],
+  ['so','Solar Flare','no Space Cannon against your ships','ac:solar_flare',{m:0,w:0}],
+  ['eb','Experimental Battlestation','Space Cannon 5 with 3 dice','ac:experimental',{m:0,w:1}],
+  ['bl','Blitz','your non-fighter ships get Bombardment 6','ac:blitz',{m:1,w:0}],
+  ['di','Disable','their PDS lose both abilities','ac:disable',{m:1,w:0}],
+  ['bu','Bunker','−4 to Bombardment','ac:bunker',{m:1,w:1}]]],
+ ['lead','Agents and commanders','leaders',[
+  ['te','Tellurian','cancels 1 hit','ld:titansagent',{x:3}],
+  ['tu','The Thundarian','a bad round is rolled again','ld:nomadagentthundarian',{x:3}],
+  ['mi','Brother Milor',['2 fighters when a ship is destroyed','2 infantry when a unit is destroyed'],'ld:yinagent',{x:3}],
+  ['db','Dame Briar','galvanizes a unit when another is destroyed','ld:bastionagent',{x:3}],
+  ['la','Viscount Unlenn','1 more die for a ship in round 1','ld:letnevagent',{m:0,x:3}],
+  ['vh','Vos Hollow','they lose a ship of the same type as you','ld:obsidianagent',{m:0,x:3}],
+  ['sa','Evelyn DeLouis','1 more die for a ground force in round 1','ld:solagent',{m:1,x:3}],
+  ['my','Myru Vos','no Space Cannon against your ships','ld:firmamentagent',{m:0,w:0}],
+  ['ri','Rickar Rickani','+2 at Mecatol Rex, at home or at a legendary planet','ld:winnucommander'],
+  ['tr','Trrakan Aun Zulok','1 more die for unit abilities','ld:argentcommander'],
+  ['ao','Agnlan Oln','rerolls missed dice of unit abilities','ld:jolnarcommander'],
+  ['r2','2RAM','bombards through Planetary Shield','ld:l1z1xcommander',{m:1,w:0}],
+  ['cg','Claire Gibson','1 more infantry at the start','ld:solcommander',{m:1,w:1}],
+  ['ah','Aroz Hollow','+1 in The Fracture','ld:obsidiancommander'],
+  ['oj','Watchful Ojz','2 ships leave at once when you retreat','ld:ralnelcommander',{m:0}]]],
+ ['note','Promissory notes','pn',[
+  ['wf','War Funding','rerolls your misses and a good enemy roll','pn:war_funding',{m:0,nf:['letnev']}],
+  ['cav','The Cavalry','a ship fights as Memoria I, tap twice for Memoria II','pn:cavalry',{m:0,x:2,nf:['nomad'],ne:['nomad']}],
+  ['sw','Strike Wing Ambuscade','1 more die for one unit ability roll','pn:ambuscade',{nf:['argent']}],
+  ['tk','Tekklar Legion',"+1, and −1 for an enemy N'orr",'pn:tekklar',{m:1,nf:['sardakk']}],
+  ['gm','Greyfire Mutagen','1 enemy infantry becomes yours','pn:greyfire',{m:1,nf:['yin'],ne:['yin']}]]],
+ ['rel','Relics','relic',[
+  ['th','The Crown of Thalnos','rerolls misses with +1, units that miss again die','re:thalnos'],
+  ['hi','Heart of Ixth','+1 or −1 on one die','re:heartofixth'],
+  ['ma','Metali Void Armaments','Anti-Fighter Barrage 6 with 3 dice','re:metalivoidarmaments',{m:0}],
+  ['ms','Metali Void Shielding','each time, one ship without it can sustain','re:metalivoidshielding',{m:0}],
+  ['lr','Lightrail Ordnance',['space docks in range: Space Cannon 5, 2 dice each','the space dock here: Space Cannon 5 with 2 dice'],'re:lightrailordnance',{w:[null,1],x:[4,1]}]]],
+ ['law','Battlefield and laws','sys',[
+  ['nb','Nebula','defender +1','rl:anomalies',{g:1,m:0}],
+  ['cn','Nebula with Cosmic Phenomenae','defender +3','ge:cosmic_phenomenae',{g:1,m:0}],
+  ['af','Asteroid field with Cosmic Phenomenae','Fighter I stay out of the fight','ge:cosmic_phenomenae',{g:1,m:0}],
+  ['sc','Entropic scar','no unit abilities','rl:entropic-scars',{g:1}],
+  ['pw','Publicize Weapon Schematics','war suns cannot sustain','ag:schematics',{g:1,m:0}],
+  ['aw','Articles of War','mechs can only sustain','ag:articles_war',{g:1}],
+  ['cw','Conventions of War','cultural planet: no Bombardment','ag:conventions',{g:1,m:1}],
+  ['ca','Conventions of War Abandoned','a Bombardment hit destroys 3 units','ge:cowabunga',{g:1,m:1}],
+  ['ww','Wild, Wild Galaxy','stronger action cards','ge:wild_wild_galaxy',{g:1}],
+  ['px','Prophecy of Ixth','fighters +1','ag:prophecy',{m:0}]]],
+ ['tac','Tactics','strat',[
+  ['ret','Retreats','after this round, 0 is never','rl:space-combat',{m:0,s:9}],
+  ['sp','Sustains late','only when a hit would reach that unit',''],
+  ['lp','Loses the weakest first','instead of the cheapest','']]]];
+/* what a faction always brings along: in space, on the ground */
+const BTA={arborec:['','Letani Behemoth'],argent:['Raid Formation, Quetzecoatl',''],bastion:['','A3 Valiance'],jolnar:['Fragile, J.N.S. Hylarim','Fragile, Shield Paling'],l1z1x:['[0.0.1]','Harrow, Annihilator'],letnev:['Arc Secundus','Arc Secundus'],mahact:['Arvicon Rex',''],mentak:['Ambush, Fourth Moon','Moll Terminus'],naalu:['','Matriarch'],naaz:['Visz El Vir, Z-Grav Eidolon','Visz El Vir'],nekro:['The Alastor',''],nomad:['Quantum Manipulator',''],ralnel:['Last Dispatch',''],sardakk:["Unrelenting, C'morran N'orr",'Unrelenting, Valkyrie Exoskeleton'],titans:['','Hel-Titan'],winnu:['Salai Sai Corian',''],xxcha:['Loncara Ssodu, Indomitus','Indomitus'],yin:['Van Hauge',''],neutral:['Units are lost in the order of their card','Units are lost in the order of their card']};
+const btSide=()=>({f:'',u:{},up:{},dm:{},gv:{},o:{}}),btNew=()=>({m:0,e:{},s:[btSide(),btSide()]});
+let BT=null,BTJ=0,BTR=null,BTPK=-1;const BTOP=new Set();
+function btGet(){if(BT)return BT;BT=btNew();try{const v=JSON.parse(localStorage.getItem('mecatol-battle')||'null');if(v&&Array.isArray(v.s)&&v.s.length===2){BT.m=v.m?1:0;const nums=o=>{const r={};for(const k in o||{})if(Number.isFinite(+o[k])&&+o[k]>0)r[k]=Math.min(99,Math.floor(+o[k]));return r};BT.e=nums(v.e);BT.s=v.s.map((s,i)=>({f:typeof s.f==='string'&&(s.f===''||BTL.FAC[s.f])&&!(s.f==='neutral'&&!i)?s.f:'',u:nums(s.u),up:nums(s.up),dm:nums(s.dm),gv:nums(s.gv),o:nums(s.o)}))}}catch(e){}return BT}
+function btSave(){try{localStorage.setItem('mecatol-battle',JSON.stringify(BT))}catch(e){}}
+const btName=f=>f==='neutral'?'Neutral':f==='obsidian'?'Obsidian':f?rName(f):'';
+/* which units a side can have here */
+function btHas(i,t){const S=BT.s[i],f=S.f,z=k=>S.f==='nekro'&&S.o['z_'+k],bl=!i&&S.o.bl;if(t==='fs'&&!f)return false;
+ if(!BT.m)return t==='me'?['naaz','nomad','xxcha','nekro'].includes(f):t==='gf'?f==='nekro':t!=='sd';
+ if(t==='gf'||t==='me')return true;if(i)return t==='pd'||t==='sd';
+ return t==='dn'||t==='ws'||(t==='ff'?f==='naalu'||z('naalu'):t==='fs'?bl||['cabal','letnev','naalu','naaz'].includes(f)||['letnev','naaz','naalu'].some(z):['dd','cr','cv'].includes(t)&&!!bl)}
+const btIs=(x,i)=>{const F=x[4]||{},S=BT.s[i],w=Array.isArray(F.w)?F.w[BT.m]:F.w;return !(F.m!=null&&F.m!==BT.m&&!(F.ww&&BT.e.ww))&&(w==null||w===i)&&S.f!=='neutral'&&(!F.f||F.f.includes(S.f)||F.t&&S.f==='nekro'&&(!F.c||S.o[F.c]))&&!(F.nf&&F.nf.includes(S.f))&&!(F.ne&&F.ne.includes(BT.s[1-i].f))};
+const btLaw=x=>{const F=x[4]||{};return F.g&&!(F.m!=null&&F.m!==BT.m)};
+const btMax=x=>{const v=(x[4]||{}).x;return Array.isArray(v)?v[BT.m]:v||1};
+/* what the page says, in the words of the engine */
+function btCfg(){const e={};for(const x of BTO.find(g=>g[0]==='law')[3])if(btLaw(x)&&BT.e[x[0]]){if(x[0]==='cn')e.nb=e.cp=1;else e[x[0]]=1}
+ return {m:BT.m,e,s:BT.s.map((S,i)=>{const r={f:S.f,u:{},up:{},dm:{},gv:{},o:{}},neu=S.f==='neutral';for(const t in BTN)if(btHas(i,t)&&S.u[t]){r.u[t]=S.u[t];if(!neu)for(const k of ['up','dm','gv'])if(S[k][t])r[k][t]=S[k][t]}
+  for(const g of BTO)for(const x of g[3]){const k=x[0],v=S.o[k];if(!v||(x[4]||{}).g||!btIs(x,i))continue;if(k==='mx')r.o.mt=0;else if(k[1]==='_'){const [a,b,c]=k.split('_');if(a==='u')(r.o.xu=r.o.xu||{})[b]=c;else (r.o.z=r.o.z||[]).push(b)}else r.o[k]=v}
+  if(!btHas(i,'pd'))delete r.u.pd;return r})}}
+const btAny=c=>c.s.every((s,i)=>{const u=s.u,n=t=>u[t]||0;return BT.m?(n('gf')+n('me')>0||s.f==='naaz'&&s.o.vt||(i?n('pd')>0:n('ff')>0&&n('fs')>0)):Object.keys(u).some(t=>!['pd','sd','me','gf'].includes(t))||s.f==='naaz'&&s.o.vt||i&&n('pd')>0});
+/* ---- drawing ---- */
+const BTC=['a','d'],BTX=['attacker','defender'];
+const btPic=(t,i)=>`<img src="/img/u/${t}-${'rb'[i]}.webp" width="${BTS[t][0]}" height="${BTS[t][1]}" alt="">`;
+const btFacs=()=>FULL.filter(e=>e.t==='Faction'&&!e.hb&&e.s!=='TF').map(e=>[e.fk,rName(e.fk),e.n]).concat([['obsidian','Obsidian','The Obsidian']]).map(f=>f[0]==='firmament'?['firmament','Firmament','The Firmament']:f).sort((a,b)=>a[1].localeCompare(b[1]));
+const btEm=(f,i)=>f==='neutral'||!f?btPic('dn',i):`<img src="/img/em/${f==='firmament'?'firmament-f':f}.webp" width="136" height="136" alt="">`;
+function btCell(i,t){if(!t||!btHas(i,t))return `<div class="bt-c ${BTC[i]}"></div>`;const S=BT.s[i],vt=t==='me'&&S.f==='naaz'&&S.o.vt,n=vt?1:S.u[t]||0,w=BTN[t].toLowerCase()+' for the '+BTX[i];
+ return `<div class="bt-c ${BTC[i]}${n?' on':''}" data-bc="${i},${t}"><button type="button" class="bt-s" data-bx="${i},${t},-1" aria-label="One less ${w}"${vt?' disabled':''}>−</button><span class="bt-p"><button type="button" class="bt-b" data-bx="${i},${t},1" tabindex="-1" aria-hidden="true"${vt?' disabled':''}>${btPic(t,i)}</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-bi="${i},${t}" aria-label="Number of ${w}" value="${n}"${vt?' disabled':''}></span><button type="button" class="bt-s" data-bx="${i},${t},1" aria-label="One more ${w}"${vt?' disabled':''}>+</button></div>`}
+const btUp=(i,t)=>{if(!t||!btHas(i,t))return '';const S=BT.s[i],ok=S.f!=='neutral'&&(BTII.includes(t)||t==='fs'&&S.f==='nomad')&&!(S.f==='nekro'&&Object.keys(S.o).some(k=>k.startsWith('u_'+t+'_')&&S.o[k]));return `<span class="bt-v ${BTC[i]}"><i data-bv="${i},${t}"></i>${ok?`<button type="button" class="bt-u ${BTC[i]}" data-bu="${i},${t}" aria-pressed="${!!S.up[t]}" aria-label="${BTN[t]} II for the ${BTX[i]}">II</button>`:'<span class="bt-u0"></span>'}</span>`};
+const btRow=(a,b)=>`<div class="bt-r${a===b?'':' two'}">${btCell(0,a)}<div class="bt-n">${a===b?`<b>${a==='pd'&&!BT.m?'PDS in range':BTN[a]}</b>`:`<b>${a?BTN[a]:''}</b><b>${b?BTN[b].replace(' ','<br>'):''}</b>`}${btUp(0,a)||'<span></span>'}${btUp(1,b)||'<span></span>'}</div>${btCell(1,b)}</div>`;
+function btRows(){if(!BT.m)return ['ff','dd','cr','cv','dn','ws','fs','me','gf','pd'].filter(t=>btHas(0,t)||btHas(1,t)).map(t=>btRow(t,t)).join('');
+ const L=['ff','dn','ws','fs','cv','cr','dd'].filter(t=>btHas(0,t)),R=['pd','sd'];return btRow('gf','gf')+btRow('me','me')+Array.from({length:Math.max(L.length,R.length)},(_,k)=>btRow(L[k],R[k])).join('')}
+function btHead(i){const f=BT.s[i].f;return `<button type="button" class="bt-f ${BTC[i]}${f&&f!=='neutral'?'':' no'}" data-bf="${i}" aria-expanded="${BTPK===i}" aria-label="${f?btName(f)+', ':''}${BTX[i]}: choose a faction">${btEm(f,i)}<b${btName(f).length>10?' class="lg"':''}>${f?esc(btName(f)):'Faction'}</b><small>${i?'Defender':'Attacker'}</small></button>`}
+function btPick(){if(BTPK<0)return '';const i=BTPK,c=BT.s[i].f;return `<div class="bt-k ${BTC[i]}"><p>${i?'Who defends?':'Who attacks?'}</p><div class="hbg">${btFacs().map(([k,n,t])=>`<button type="button" class="rf${k===c?' on':''}" data-bp="${k}" title="${esc(t)}">${btEm(k,i)}<span>${esc(n)}</span></button>`).join('')}${i?`<button type="button" class="rf${c==='neutral'?' on':''}" data-bp="neutral">${btPic('dn',1)}<span>Neutral</span></button>`:''}<button type="button" class="rf${c?'':' on'}" data-bp="">${btPic('fs',i)}<span>No faction</span></button></div></div>`}
+/* a switch for one side: empty, a tick or how often */
+function btSw(x,i){const F=x[4]||{},k=x[0],S=BT.s[i];if(F.g||!btIs(x,i))return '<span class="bt-z"></span>';const v=S.o[k]||0,l=esc(x[1])+' for the '+BTX[i];
+ if(F.l)return `<select class="bt-l ${BTC[i]}${v?' on':''}" data-bq="${i},${k}" aria-label="${l}">${F.l.map((n,j)=>`<option value="${j}"${j===v?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
+ if(F.s)return `<span class="bt-q ${BTC[i]}${v?' on':''}"><button type="button" class="bt-s" data-bo="${i},${k},-1" aria-label="Less: ${l}">−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-bi="${i},${k},o" aria-label="${l}" value="${v}"><button type="button" class="bt-s" data-bo="${i},${k},1" aria-label="More: ${l}">+</button></span>`;
+ return `<button type="button" class="bt-w ${BTC[i]}" data-bo="${i},${k}" aria-pressed="${!!v}" aria-label="${l}${v>1?', '+v+' times':''}">${v?btMax(x)>1?v:'✓':''}</button>`}
+const btHint=x=>Array.isArray(x[2])?x[2][BT.m]:x[2];
+const btText=x=>{const h=`<b>${esc(x[1])}</b><small>${esc(x[0]==='mb'&&BT.e.ww?'+2 for a round':x[0]==='mj'&&BT.e.ww?'cancels all Space Cannon hits':btHint(x))}</small>`;return x[3]?`<button type="button" class="bt-t" data-bz="${x[3]}">${h}</button>`:`<span class="bt-t">${h}</span>`};
+function btOpt(x){const F=x[4]||{};if(F.g)return btLaw(x)?`<div class="bt-x g">${btText(x)}<button type="button" class="bt-w e" data-be="${x[0]}" aria-pressed="${!!BT.e[x[0]]}" aria-label="${esc(x[1])}">${BT.e[x[0]]?'✓':''}</button></div>`:'';
+ return btIs(x,0)||btIs(x,1)?`<div class="bt-x">${btSw(x,0)}${btText(x)}${btSw(x,1)}</div>`:''}
+/* units that start the fight damaged, or with a galvanize token */
+function btMarks(){const out=[];for(const [k,w] of [['dm','damaged'],['gv','galvanized']])for(const t of ['ff','dd','cr','cv','dn','ws','fs','gf','me','pd']){const ok=i=>btHas(i,t)&&BT.s[i].u[t]>0&&BT.s[i].f!=='neutral'&&(k==='gv'||BTL.stat(BT.s[i].f,t,BT.s[i].up[t],btCfg().s[i].o.xu).s);if(!ok(0)&&!ok(1))continue;
+  const c=i=>ok(i)?`<span class="bt-q ${BTC[i]}${BT.s[i][k][t]?' on':''}"><button type="button" class="bt-s" data-bm="${i},${t},${k},-1" aria-label="Less">−</button><output>${Math.min(BT.s[i][k][t]||0,BT.s[i].u[t])}</output><button type="button" class="bt-s" data-bm="${i},${t},${k},1" aria-label="More">+</button></span>`:'<span class="bt-z"></span>';
+  out.push(`<div class="bt-x">${c(0)}<span class="bt-t"><b>${BTN[t]}</b><small>${w}</small></span>${c(1)}</div>`)}return out.join('')}
+const BTNO='<p class="bt-a">Add units first.</p>',btMOn=()=>[0,1].map(i=>{const S=BT.s[i];return ['dm','gv'].reduce((a,k)=>a+Object.keys(S[k]).reduce((b,t)=>b+(btHas(i,t)?Math.min(S[k][t],S.u[t]||0):0),0),0)});
+const btOn=(rows)=>[0,1].map(i=>rows.filter(x=>!(x[4]||{}).g&&BT.s[i].o[x[0]]&&btIs(x,i)).length);
+function btGroup(id,name,pic,body,on,g){const wide=typeof matchMedia==='function'&&matchMedia('(min-width:1000px)').matches,open=wide?!BTOP.has('-'+id):BTOP.has(id);return `<details class="bt-g" data-bg="${id}"${open?' open':''}><summary><img class="dk" src="/img/sym/${pic}.webp" width="240" height="147" alt="">${SYL.has(pic)?`<img class="lt" src="/img/sym/${pic}-l.webp" width="240" height="147" alt="">`:''}<b>${esc(name)}</b><span class="bt-i">${btBadge(on,g)}</span></summary>${body}</details>`}
+const btBadge=(on,g)=>on.map((n,i)=>n?`<i class="${BTC[i]}">${n}</i>`:'').join('')+(g?`<i class="e">${g}</i>`:'');
+function btGroups(){let h='';for(const [id,n,pic,rows] of BTO){const r=rows.map(btOpt).join('');let b=r,nm=n;
+  if(id==='fac'){const a=[0,1].map(i=>(BTA[BT.s[i].f]||[])[BT.m]||'');if(a[0]||a[1])b=`<p class="bt-a"><span>${a[0]?'Always counted: '+esc(a[0]):''}</span><span>${a[1]?'Always counted: '+esc(a[1]):''}</span></p>`+b;nm=[...new Set([0,1].filter(i=>BT.s[i].f&&BT.s[i].f!=='neutral').map(i=>btName(BT.s[i].f)))].join(' and ')}
+  if(b)h+=btGroup(id,nm,pic,b,btOn(rows),rows.filter(x=>btLaw(x)&&BT.e[x[0]]).length);if(id==='tac')h+=btGroup('mark','Damaged or galvanized units','units',btMarks()||BTNO,btMOn())}
+ return h+`<details class="bt-g" data-bg="how"${BTOP.has('how')?' open':''}><summary><b>How it is counted</b></summary><div class="bt-h"><p>The fight is played 40,000 times by the rules, so a number can be off by about half a percent.</p><p>Every side plays its cards at the first moment that makes sense: bonuses in round 1, Direct Hit on the first ship that sustains, Shields Holding against 2 or more hits. Damage goes to units that can sustain first, then the cheapest unit is lost.</p><p>Units that join or leave because of a card, like Ghost Squad or Reveal Prototype, are simply entered above. Homebrew and Twilight's Fall are not part of it.</p></div></details>`}
+function batHtml(){btGet();return `<div class="btl"><div class="bt-hd"><h2>Battle calculator</h2><div class="bt-m" role="group" aria-label="Kind of combat"><button type="button" data-bk="0" aria-pressed="${!BT.m}">Space</button><button type="button" data-bk="1" aria-pressed="${!!BT.m}">Ground</button></div></div>
+<div class="bt-2"><div class="bt-1"><div class="bt-in"><div class="bt-top">${btHead(0)}<div class="bt-o" aria-live="polite">${btResult()}</div>${btHead(1)}</div><div id="btpick">${btPick()}</div><div id="btrows">${btRows()}</div><p id="btnote" hidden></p><div class="bt-y"><button type="button" class="cmpo" data-bw="swap">Swap sides</button><button type="button" class="cmpo" data-bw="clear">Clear</button></div><div id="btleft">${btLeft()}</div></div></div><div class="bt-3" id="btopts">${btGroups()}</div></div></div>`}
+/* ---- result ---- */
+const btPc=v=>{const a=v.map(x=>x*100),r=a.map(Math.floor);let m=100-r.reduce((s,x)=>s+x,0);a.map((x,i)=>[x-r[i],i]).sort((p,q)=>q[0]-p[0]).slice(0,Math.max(0,m)).forEach(([,i])=>r[i]++);return r.map((x,i)=>v[i]>0&&x===0?'<1':v[i]<1&&x===100?'>99':String(x))};
+function btResult(){const R=BTR;if(!R)return `<p class="bt-e">Add units on both sides</p><div class="bt-bar"></div>`;const v=[R.w[0],R.r[0],R.x,R.r[1],R.w[1]].map(x=>x/R.n),p=btPc(v);
+ const mid=[v[1]>0?`<span class="a">${p[1]}% gets away</span>`:'',v[2]>0?`<span>${p[2]}% ${BT.m?'nobody left':'nobody left'}</span>`:'',v[3]>0?`<span class="d">${p[3]}% gets away</span>`:''].join('');
+ return `<div class="bt-nr"><b class="a">${p[0]}<i>%</i></b><div>${mid}</div><b class="d">${p[4]}<i>%</i></b></div><div class="bt-bar">${['a','a r','x','d r','d'].map((c,i)=>v[i]>0?`<i class="${c}" style="flex-grow:${v[i].toFixed(4)}"></i>`:'').join('')}</div>`}
+/* what is left on average after a win */
+function btLeft(){const R=BTR;if(!R)return '';const T=BTL.T,f=x=>x>=9.95?String(Math.round(x)):x.toFixed(1).replace(/\.0$/,''),side=i=>{const n=R.w[i];if(n<R.n*.002)return '';return T.map((t,k)=>{const v=R.lw[i][k]/n;return v>=.05?`<span title="${BTN[t]}">${btPic(t,i)}<b>${f(v)}</b></span>`:''}).join('')},a=side(0),d=side(1);
+ return a||d?`<h3>Left after a win, on average</h3><div class="bt-lf"><div class="a">${a}</div><div class="d">${d}</div></div><p>${(n=>n<1.05?'The fight lasts about 1 round.':`The fight lasts about ${f(n)} rounds.`)(R.rd/R.n)}</p>`:''}
+/* why the ships do not bombard */
+function btNote(g){const n=$('#btnote');if(!n)return;const t=g&&g.blocked?'Planetary Shield stops the Bombardment.':'';n.textContent=t;n.hidden=!t}
+function btDraw(){const o=document.querySelector('.bt-o'),l=$('#btleft');if(o)o.innerHTML=btResult();if(l)l.innerHTML=btLeft()}
+/* what every unit needs to hit in round 1, with all bonuses */
+function btNeeds(c,g){const s=g?g.show():[{},{}];document.querySelectorAll('.btl [data-bv]').forEach(e=>{const [i,t]=e.dataset.bv.split(','),u=c.s[i].u[t]||(t==='me'&&c.s[i].o.vt);let h='';if(u){const q=s[i][t],o=c.s[i].o,en=c.s[1-i].o,P=BTL.stat(c.s[i].f,t,c.s[i].up[t],o.xu),w=(v,n)=>v>10?'–':Math.max(1,v)+'+'+(n>1?`<u>×${n}</u>`:''),as=o.as?1:0;
+  if(q&&t!=='sd')h=w(q[0],q[1]);else if(P.p&&(t==='pd'||!BT.m))h=w(P.p[0]-as+(en.am?1:0),P.p[1]);else if(BT.m&&!i&&(P.b||o.bl)&&t!=='gf'){const g=P.b||[6,1];h=w(g[0]-as+(en.bu?4:0),g[1])}}e.innerHTML=h})}
+/* plays the fights in short pieces, so that the page never stops answering */
+function btRun(){const id=++BTJ,c=btCfg();if(!btAny(c)){BTR=null;btDraw();btNeeds(c,null);btNote();return}
+ const g=BTL.make(c,7),t0=performance.now();btNeeds(c,g);btNote(g);let next=0;
+ const step=()=>{if(id!==BTJ||!document.querySelector('.btl'))return;const t=performance.now();do g.run(100);while(performance.now()-t<14&&g.R.n<40000);const d=performance.now()-t0;if(g.R.n>=40000||d>2500){BTR=g.R;btDraw();return}if(g.R.n>=next){next=Math.max(1500,g.R.n*5);BTR=g.R;btDraw()}setTimeout(step)};step()}
+/* ---- changes ---- */
+const btHold=()=>{const d=document.activeElement;return d&&d.dataset?['bi','bo','bx','bu','be','bq','bm','bf'].map(k=>d.dataset[k]!=null?`[data-${k}="${d.dataset[k]}"]`:'').find(Boolean):''};
+function btRe(what){const h=btHold();btSave();if(what.includes('r'))$('#btrows').innerHTML=btRows();if(what.includes('p'))$('#btpick').innerHTML=btPick();if(what.includes('h'))document.querySelectorAll('.bt-f').forEach((b,i)=>b.outerHTML=btHead(i));if(what.includes('o'))$('#btopts').innerHTML=btGroups();
+ if(h){const e=document.querySelector('.btl '+h);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}btRun()}
+function btSet(i,t,v){const S=BT.s[i],had=S.u[t]||0;v=Math.max(0,Math.min(99,v));if(v)S.u[t]=v;else delete S.u[t];const c=document.querySelector(`.btl [data-bc="${i},${t}"]`);if(c){c.classList.toggle('on',v>0);const n=c.querySelector('input');if(n!==document.activeElement||+n.value!==v)n.value=v}btMarkRe();btSave();btRun();return had!==v}
+/* the rows for damaged units follow the units */
+function btMarkRe(){const g=document.querySelector('.btl [data-bg="mark"]');if(!g)return;const m=document.createElement('div');m.innerHTML=btMarks()||BTNO;while(g.children.length>1)g.lastElementChild.remove();g.append(...m.children);g.querySelector('.bt-i').innerHTML=btBadge(btMOn())}
+function btBadges(id){const g=document.querySelector(`.btl [data-bg="${id}"] .bt-i`),G=BTO.find(x=>x[0]===id);if(g&&G)g.innerHTML=btBadge(btOn(G[3]),G[3].filter(x=>btLaw(x)&&BT.e[x[0]]).length)}
+const btFind=(k,i)=>{for(const g of BTO)for(const x of g[3])if(x[0]===k&&(i==null||btIs(x,i)))return [g,x];return []};
+function btOption(i,k,v){const [g,x]=btFind(k,i),S=BT.s[i];if(!x)return;if(v)S.o[k]=v;else delete S.o[k];
+ if(k[1]==='_'&&v){const p=k.split('_');if(p[0]==='u')for(const q of Object.keys(S.o))if(q!==k&&q.startsWith('u_'+p[1]+'_'))delete S.o[q]}
+ if(k==='bl'||k==='vt'||k[1]==='_'||k==='ww'){btRe('ro');return}
+ document.querySelectorAll(`.btl [data-bg="${g[0]}"] .bt-x`).forEach(r=>{const e=r.querySelector(`[data-bo^="${i},${k}"]`);if(e){const h=btHold(),had=r.contains(document.activeElement)&&document.activeElement.tagName!=='INPUT';if(!r.contains(document.activeElement)||had){r.outerHTML=btOpt(x);if(had&&h){const n=document.querySelector('.btl '+h);if(n)n.focus({preventScroll:true})}}}});btBadges(g[0]);btSave();btRun()}
+document.addEventListener('click',ev=>{if(!ev.target.closest)return;if(ev.target.closest('#bto')){if(st.bat)return;push();resetSt();st.bat='1';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)});return}
+ const q=s=>ev.target.closest('.btl '+s);if(!q('*'))return;let b;
+ if(b=q('[data-bx]')){if(BTH.skip){BTH.skip=false;return}const [i,t,d]=b.dataset.bx.split(',');btSet(+i,t,(BT.s[i].u[t]||0)+ +d);return}
+ if(b=q('[data-bu]')){const [i,t]=b.dataset.bu.split(','),S=BT.s[i];if(S.up[t])delete S.up[t];else S.up[t]=1;b.setAttribute('aria-pressed',String(!!S.up[t]));btMarkRe();btSave();btRun();return}
+ if(b=q('[data-bo]')){const [i,k,d]=b.dataset.bo.split(','),[,x]=btFind(k,+i);if(!x)return;const v=BT.s[i].o[k]||0;if(d)btOption(+i,k,Math.max(0,Math.min(x[4].s,v+ +d)));else btOption(+i,k,v>=btMax(x)?0:v+1);return}
+ if(b=q('[data-be]')){const k=b.dataset.be;if(BT.e[k])delete BT.e[k];else BT.e[k]=1;if(k==='cn')delete BT.e.nb;if(k==='nb')delete BT.e.cn;btRe('o');return}
+ if(b=q('[data-bm]')){const [i,t,k,d]=b.dataset.bm.split(','),S=BT.s[i],v=Math.max(0,Math.min(S.u[t]||0,(S[k][t]||0)+ +d));if(v)S[k][t]=v;else delete S[k][t];const h=btHold();btMarkRe();if(h){const e=document.querySelector('.btl '+h);if(e)e.focus({preventScroll:true})}btSave();btRun();return}
+ if(b=q('[data-bk]')){const m=+b.dataset.bk;if(m!==BT.m){BT.m=m;BTPK=-1;document.querySelectorAll('.bt-m button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.bk===m)));btRe('rpho')}return}
+ if(b=q('[data-bf]')){const i=+b.dataset.bf;BTPK=BTPK===i?-1:i;btRe('ph');return}
+ if(b=q('[data-bp]')){BT.s[BTPK].f=b.dataset.bp;BTPK=-1;btRe('rpho');return}
+ if(b=q('[data-bw]')){if(b.dataset.bw==='swap'){BT.s.reverse();if(BT.s[0].f==='neutral')BT.s[0].f=''}else{const f=BT.s.map(s=>s.f);BT={...btNew(),m:BT.m};BT.s.forEach((s,i)=>s.f=f[i])}BTPK=-1;btRe('rpho');return}
+ if(b=q('[data-bz]')){const e=BY[b.dataset.bz];if(!e)return;const p=tierOwn(e);if(p)pic(p).then(u=>{if(u){$('#lb img').src=u;$('#lb').hidden=false;ovSync()}});else go(e.id)}});
+/* holding + or − goes on counting */
+const BTH={t:0,skip:false},btStop=()=>{clearTimeout(BTH.t);BTH.t=0};
+document.addEventListener('pointerdown',ev=>{const b=ev.target.closest&&ev.target.closest('.btl [data-bx]');if(!b||b.disabled||ev.button)return;BTH.skip=false;btStop();const [i,t,d]=b.dataset.bx.split(',');let w=170;const tick=()=>{BTH.skip=true;btSet(+i,t,(BT.s[i].u[t]||0)+ +d);w=Math.max(60,w*.88);BTH.t=setTimeout(tick,w)};BTH.t=setTimeout(tick,430)},{passive:true});
+for(const e of ['pointerup','pointercancel','pointerleave','scroll'])addEventListener(e,btStop,{passive:true,capture:e==='scroll'});
+document.addEventListener('contextmenu',ev=>{if(ev.target.closest&&ev.target.closest('.btl [data-bx]'))ev.preventDefault()});
+document.addEventListener('input',ev=>{const d=ev.target.dataset&&ev.target.dataset.bi;if(!d)return;const [i,t,o]=d.split(','),v=parseInt(ev.target.value.replace(/\D/g,''),10)||0;if(o){const [,x]=btFind(t,+i);if(x)btOption(+i,t,Math.min(x[4].s,v))}else btSet(+i,t,v)});
+document.addEventListener('focusin',ev=>{if(ev.target.dataset&&ev.target.dataset.bi)ev.target.select()});
+document.addEventListener('focusout',ev=>{const d=ev.target.dataset&&ev.target.dataset.bi;if(!d)return;const [i,t,o]=d.split(',');ev.target.value=(o?BT.s[i].o[t]:BT.s[i].u[t])||0});
+document.addEventListener('change',ev=>{const d=ev.target.dataset&&ev.target.dataset.bq;if(!d)return;const [i,k]=d.split(',');btOption(+i,k,+ev.target.value)});
+document.addEventListener('toggle',ev=>{const g=ev.target.dataset&&ev.target.dataset.bg;if(!g)return;const wide=matchMedia('(min-width:1000px)').matches&&g!=='how';if(wide){if(ev.target.open)BTOP.delete('-'+g);else BTOP.add('-'+g)}else if(ev.target.open)BTOP.add(g);else BTOP.delete(g)},true);
 /* ---------- tier maker: pictures are dragged from the pool into tiers. Every list is kept in this browser. ---------- */
 const TIERU=re=>e=>re.test(e.u||''),TIERS=[ /* address, name, group, picture shape (e emblem, a emblem with a longer name, l wide, p upright, s system), which cards */
  ['factions','Factions','Faction pieces','e',e=>e.t==='Faction'],
@@ -753,7 +1302,7 @@ let HOMEK='';
 function draw(terms){TERMS=terms;tierShut();
   SEEN.clear();
   if(st.cmp&&(st.f||st.q||st.t||st.only||st.tfb||st.ts.length))st.cmp='';
-  const browsing=!st.q&&!st.t&&!st.ts.length&&!st.f&&!st.only&&!st.tfb&&!st.lm&&!st.cmp&&!st.tier;
+  const browsing=!st.q&&!st.t&&!st.ts.length&&!st.f&&!st.only&&!st.tfb&&!st.lm&&!st.cmp&&!st.tier&&!st.bat;
   $('#home').hidden=!browsing;document.body.classList.toggle('home',browsing);document.body.classList.toggle('onfac',onFac());setBarH();if(browsing)setTimeout(()=>window.maFit&&maFit());
   if(browsing){const ex=effSrc()||srcsVis(),hbok=e=>st.hb||!e.hb;const facs=visFacs().filter(f=>TFM||ex.includes(f.s));
     const key=ex.join(',')+'|'+st.hb+'|'+TFM;if(HOMEK!==key){HOMEK=key;$('#browse').innerHTML=browseHtml(ALL.filter(e=>hbok(e)&&(ex.includes(e.s)||e.s==='TF'||e.t==='Reference')));drawFtabs(facs);homeTF();
@@ -764,15 +1313,16 @@ function draw(terms){TERMS=terms;tierShut();
   {const nd=document.getElementById('r-rf:neutral');if(nd&&st.t==='Reference'&&!st.q){const sc=nd.closest('.cgp');if(sc)sc.classList.add('nonly')}}
   if(st.cmp&&!browsing){$('#res').innerHTML=cmpHtml();$('#subf').hidden=true;setTimeout(()=>{const n=cmpSel().length;$('#count').textContent=n?`Comparing ${n} faction${n>1?'s':''}`:'Compare factions'})}
   if(st.tier){$('#res').innerHTML=tierHtml();$('#subf').hidden=true}
-  $('#more').hidden=browsing||(cpt&&!st.lm)||shown>=list.length||!!st.cmp||(!!st.q&&!st.only);
+  if(st.bat){$('#res').innerHTML=batHtml();$('#subf').hidden=true;btRun()}
+  $('#more').hidden=browsing||(cpt&&!st.lm)||shown>=list.length||!!st.cmp||!!st.bat||(!!st.q&&!st.only);
   $('#more').textContent=`Show more (${Math.max(0,list.length-shown)} left)`;
   if(st.f&&!st.q&&!st.t&&!st.s&&!st.only)factionTabs();
   if(st.f&&!st.q&&!st.t&&!st.s&&!st.only)facNav();
   drawSx();drawSub();if(st.t==='Reference'&&!st.q&&!st.sub)$('#subf').hidden=true;drawRtabs();if(SHEET)drawSheet();
   fitNames();
   hydrate();
-  $('#clr').hidden=!fsFil();$('#count').className=browsing||onFac()||st.only||st.cmp||st.sub==='Idx'&&!st.q?'q':'';drawBack();if(st.t!=='System')st.sx=[];
-  $('#count').textContent=st.tier?tierCount():browsing?`${ALL.filter(e=>(st.hb||!e.hb)&&(effSrc()||srcsVis()).includes(e.s)).length} entries`:st.t==='Reference'&&st.sub==='Idx'&&!st.q?`${idxItems().length} entries`:st.t==='Leader'&&st.sub==='Table'&&!st.q?'My table':`${list.length} result${list.length===1?'':'s'}`}
+  $('#clr').hidden=!fsFil();$('#count').className=browsing||onFac()||st.only||st.cmp||st.bat||st.sub==='Idx'&&!st.q?'q':'';drawBack();if(st.t!=='System')st.sx=[];
+  $('#count').textContent=st.tier?tierCount():st.bat?'':browsing?`${ALL.filter(e=>(st.hb||!e.hb)&&(effSrc()||srcsVis()).includes(e.s)).length} entries`:st.t==='Reference'&&st.sub==='Idx'&&!st.q?`${idxItems().length} entries`:st.t==='Leader'&&st.sub==='Table'&&!st.q?'My table':`${list.length} result${list.length===1?'':'s'}`}
 
 function ftVis(){const on=false;$('#ft').hidden=!on;document.body.classList.toggle('noft',!on)}
 function sync(){$('#q').value=st.only?'':st.q;drawFt();drawFs();$('#ff').value=st.f;save();ftVis();
@@ -781,7 +1331,7 @@ function sync(){$('#q').value=st.only?'':st.q;drawFt();drawFs();$('#ff').value=s
 const UICON={"Monument":"/ic/u-monument.webp","Carrier":"/ic/u-carrier.webp","Cruiser":"/ic/u-cruiser.webp","Destroyer":"/ic/u-destroyer.webp","Dreadnought":"/ic/u-dreadnought.webp","Fighter":"/ic/u-fighter.webp","Flagship":"/ic/u-flagship.webp","Infantry":"/ic/u-infantry.webp","Mech":"/ic/u-mech.webp","PDS":"/ic/u-pds.webp","Space Dock":"/ic/u-space-dock.webp","War Sun":"/ic/u-war-sun.webp"};
 
 const HIST=[];
-function label(x){if(x.cmp)return 'Compare factions';if(x.tier)return 'Tier maker';if(x.t==='Reference'&&x.sub==='Idx')return 'A–Z index';if(x.t==='Leader'&&x.sub==='Table')return 'My table';if(x.tfc&&x.s==='TF'){const d=SUBS.TFB.find(y=>y[0]===x.tfc);if(d)return d[1]}if(x.f&&!x.q&&!x.t&&!x.s){const f=FULL.find(e=>e.fk===x.f);return f?f.n.replace(/^The /,''):'faction'}if(x.q)return '“'+x.q+'”';if(x.t)return PL(x.t);if(x.s)return SRCN[x.s];if(x.ts&&x.ts.length)return x.ts.map(PL).join(' + ');return 'start'}
+function label(x){if(x.cmp)return 'Compare factions';if(x.tier)return 'Tier maker';if(x.bat)return 'Battle calculator';if(x.t==='Reference'&&x.sub==='Idx')return 'A–Z index';if(x.t==='Leader'&&x.sub==='Table')return 'My table';if(x.tfc&&x.s==='TF'){const d=SUBS.TFB.find(y=>y[0]===x.tfc);if(d)return d[1]}if(x.f&&!x.q&&!x.t&&!x.s){const f=FULL.find(e=>e.fk===x.f);return f?f.n.replace(/^The /,''):'faction'}if(x.q)return '“'+x.q+'”';if(x.t)return PL(x.t);if(x.s)return SRCN[x.s];if(x.ts&&x.ts.length)return x.ts.map(PL).join(' + ');return 'start'}
 const FWD=[];let HCUR=0,HBASE=0,OVH=0,OVIGN=0,OVT=0;
 try{HBASE=HCUR=(history.state&&history.state.ma)||0;history.replaceState({...history.state,ma:HCUR},'',location.href)}catch(e){}
 const snap=()=>({st:{...st,ts:[...st.ts],sx:[...st.sx]},tf:TFM,y:scrollY});
@@ -1013,11 +1563,11 @@ function ingest(d){
     if(r.right+g+W<=vw-8){x=r.right+g;y=r.top}else if(r.left-W-g>=8){x=r.left-W-g;y=r.top}
     else{x=Math.max(8,Math.min(vw-W-8,r.left));y=r.bottom+g;if(y+H>vh-8)y=r.top-H-g}
     y=Math.max(8,Math.min(vh-H-8,y));pop.style.left=x+'px';pop.style.top=y+'px'}
-  function show(el,h){const e=BY[el.dataset.go||el.dataset.ti];if(!h&&!DATA){if(el.href)frag(el.href).then(x=>{if(x&&cur===el)show(el,x)});return}if(!h&&!e)return;
+  function show(el,h){const e=BY[el.dataset.go||el.dataset.ti||el.dataset.bz];if(!h&&!DATA){if(el.href)frag(el.href).then(x=>{if(x&&cur===el)show(el,x)});else if(el.dataset.bz)need().then(()=>{if(cur===el)show(el)}).catch(()=>{});return}if(!h&&!e)return;
     pop.innerHTML=h||card(e,[]);pop.querySelectorAll('article details').forEach(x=>x.remove());
     pop.querySelectorAll('img[data-b]').forEach(im=>load(im));pop.hidden=false;place(el);
     pop.querySelectorAll('img').forEach(im=>im.addEventListener('load',()=>{if(cur===el)place(el)},{once:true}))}
-  document.addEventListener('mouseover',ev=>{const el=ev.target.closest('#res [data-go],#res .tier:not(.s-e) .tier-i');if(el===cur)return;
+  document.addEventListener('mouseover',ev=>{const el=ev.target.closest('#res [data-go],#res .tier:not(.s-e) .tier-i,#res [data-bz]');if(el===cur)return;
     if(!el||document.documentElement.classList.contains('tierdrag')||document.getElementById('tierm')){if(cur)hide();return}
     clearTimeout(tm);pop.hidden=true;cur=el;tm=setTimeout(()=>{if(cur===el)show(el)},220)});
   document.addEventListener('mousedown',hide,true);addEventListener('scroll',hide,{passive:true});addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
@@ -1056,6 +1606,7 @@ function catUrl(x){const sub=(T,k)=>{const d=k&&(SUBS[T]||[]).find(y=>y[0]===k);
   return CAT[x.t]?BASE()+CAT[x.t]+'/'+sub(x.t,x.sub):''}
 function urlNow(){
   if(st.cmp){const s=cmpSel();return BASE()+'compare/'+(s.length?'?f='+s.join(','):'')}
+  if(st.bat)return '/battle/';
   if(st.tier){const l=tierList();return BASE()+'tier-maker/'+(l===tierLists()[0]?'':'?of='+l[0])}
   if(st.only)return BY[st.only]&&cardUrl(BY[st.only])||BASE();
   if(st.q)return BASE()+'?q='+encodeURIComponent(st.q).replace(/%20/g,'+')+(CAT[st.rt0]?'&in='+CAT[st.rt0]:'');
@@ -1064,6 +1615,7 @@ function urlNow(){
 const SITE='Mecatol Archives',bare=n=>n.replace(/\s*Ω+/g,'').replace(/^The /,'');
 function titleNow(){const tf=TFM?" – Twilight's Fall":'';
   if(st.cmp){const n=cmpSel().map(k=>bare(FN[k]||k));return (n.length?'Compare '+n.join(', '):'Compare factions')+tf+' – '+SITE}
+  if(st.bat)return 'Battle calculator – '+SITE;
   if(st.tier){const l=tierList();return 'Tier maker'+(l===tierLists()[0]?'':': '+l[1])+tf+' – '+SITE}
   if(st.only){const e=BY[st.only];return e?`${e.n.replace(/\s*Ω+/g,'')} (${[IDXL(e).toLowerCase(),e.f&&FN[e.f]?bare(FN[e.f]):'',e.hb&&!(FBY[e.f]&&FBY[e.f].hb)?HBN[e.s].replace(' factions',''):''].filter(Boolean).join(', ')})${tf} – ${SITE}`:SITE}
   if(st.q)return `“${st.q}”${tf} – ${SITE}`;
@@ -1082,6 +1634,7 @@ function routeOf(p){const a=p.split('/').filter(x=>x&&x!=='index.html'),tf=a[0]=
   else if(x==='a-z')st={t:'Reference',sub:'Idx'};
   else if(x==='compare')st={cmp:'_'};
   else if(x==='tier-maker')st={tier:'factions'};
+  else if(x==='battle'&&!tf)st={bat:'1'};
   else if(x==='my-table')st={t:'Leader',sub:'Table'};
   else{const c=tf&&Object.keys(TFCAT).find(k=>TFCAT[k]===x),t=!c&&Object.keys(CAT).find(k=>CAT[k]===x);if(c)st={s:'TF',tfb:true,tfc:c,...sub('TF_'+c,y)};else if(t){st={t,...sub(t,y)};if(t==='Monument')hb=['Mon']}}
   return st&&{tf,st,hb:hb.filter(Boolean)}}
@@ -1093,7 +1646,7 @@ function hrefOf(a){let v;
   if((v=attr(a,'f'))!=null)return facUrl(v);
   if((v=attr(a,'bt'))!=null)return catUrl({t:v});
   if((v=attr(a,'tfc'))!=null)return catUrl({tfc:v});
-  if((v=attr(a,'press'))!=null)return {cmpo:BASE()+'compare/',tmo:BASE()+'tier-maker/',idxb:BASE()+'a-z/'}[v]||'';
+  if((v=attr(a,'press'))!=null)return {cmpo:BASE()+'compare/',tmo:BASE()+'tier-maker/',bto:'/battle/',idxb:BASE()+'a-z/'}[v]||'';
   if((v=attr(a,'lsub'))!=null)return '/my-table/?me='+attr(a,'ltme');
   if((v=attr(a,'sub'))!=null)return catUrl({t:st.t,tfc:st.tfc,sub:v});
   if(/class="cmpb"/.test(a))return BASE()+'compare/?f='+attr(a,'k');
@@ -1115,7 +1668,7 @@ function chrome(){const b=BASE();$('h1.logo a').href=b;$('#idxb').href=b+'a-z/';
 const say=(t,m)=>{const c=$('#count');c.textContent=t;c.classList.toggle('msg',!!m)};
 function need(){if(NEED)return NEED;const t=setTimeout(()=>{if(!DATA)say('Loading card data…',1)},400),was=$('#count').textContent;
   return NEED=fetch('/data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{clearTimeout(t);ingest(d);TFSL=null;DATA=true;say(was)}).catch(e=>{clearTimeout(t);NEED=null;say('Could not load the card data. Check your connection and try again.',1);throw e})}
-const ND='#fs,#clr,[data-ofs],[data-hbs],.hbi-off,[data-ts],[data-sx],[data-sxm],#more,.cmpdb,.cmpi,[data-tme],[data-top],[data-tclr],[data-allsets]';
+const ND='#fs,#clr,[data-ofs],[data-hbs],.hbi-off,[data-ts],[data-sx],[data-sxm],#more,.cmpdb,.cmpi,[data-tme],[data-top],[data-tclr],[data-allsets],[data-bz]';
 const warm=ev=>{const t=ev.target;if(!DATA&&t.closest&&t.closest('#q,#hbb,#sets,'+ND))need().catch(()=>{})};
 for(const t of ['pointerdown','focusin'])addEventListener(t,warm,{passive:true,capture:true});
 /* a card for a pop-up while the data is not loaded: taken from the card's own page */
@@ -1165,6 +1718,7 @@ function adopt(){
     document.querySelectorAll('#res>[data-tb]').forEach(x=>{const k=x.dataset.tb.split(' ');k.forEach(i=>tabs[i].els.push(x));if(k.length>1&&k.includes(bi))bx.push(x)});
     const s=history.state&&history.state.tab;wireTabs(tabs,bar,bi==null?null:tabs[bi],bx,tabs[s]?+s:0)}
   if(onFac()&&(st.hb||fsFil())){document.querySelectorAll('#res .fnav,#res .cmpb').forEach(x=>x.remove());facNav()}
+  if(st.bat&&!PG.build){$('#res').innerHTML=batHtml();btRun();setTimeout(()=>need().catch(()=>{}),2500)}
   drawBack();fitNames()}
 (function(){
   FULL=ALL=SEED.items;FN=SEED.factions;FCOL=SEED.fcol;ALL.forEach(e=>{BY[e.id]=e;FBY[e.fk]=e});
