@@ -650,6 +650,7 @@ body.tfm .ring{--gl:150,96,255;--rim:#cdb0ff}
 .csym img.lt{display:none}
 @media(max-width:699.98px){.ring{width:auto;margin-inline:-6px}}
 @media(max-width:480px){.c5 .csym[data-bt="Promissory note"]{--l:clamp(9.7px,2.6vw,10.8px)}.c5 .csym[data-bt="Promissory note"] b{letter-spacing:-.1px;line-height:1.28}}
+@media(max-width:979.98px){.csym[data-press=bto] b{white-space:normal;text-wrap:balance}}
 @media(min-width:500px){.hbg{gap:14px 0}.hbg .rf{--e:48px;--f:12.8px}}
 @media(min-width:600px){.hbg .rf{flex-basis:14.285%}}
 @media(min-width:980px){.hbg{max-width:1100px;margin-inline:auto}.hbg .rf{flex-basis:8.333%}}

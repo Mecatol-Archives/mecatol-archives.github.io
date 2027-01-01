@@ -1384,14 +1384,16 @@ const BTO=[['fac','Faction pieces','abilities',[
   ['di','Disable','their PDS lose both abilities','ac:disable',{m:1,w:0}],
   ['bu','Bunker','−4 to Bombardment','ac:bunker',{m:1,w:1}]]],
  ['lead','Agents and commanders','leaders',[
-  ['te','Tellurian','cancels 1 hit','ld:titansagent',{x:3}],
-  ['tu','The Thundarian','a bad round is rolled again','ld:nomadagentthundarian',{x:3}],
-  ['mi','Brother Milor',['2 fighters when a ship is destroyed','2 infantry when a unit is destroyed'],'ld:yinagent',{x:3}],
-  ['db','Dame Briar','galvanizes a unit when another is destroyed','ld:bastionagent',{x:3}],
-  ['la','Viscount Unlenn','1 more die for a ship in round 1','ld:letnevagent',{m:0,x:3}],
-  ['vh','Vos Hollow','they lose a ship of the same type as you','ld:obsidianagent',{m:0,x:3}],
-  ['sa','Evelyn DeLouis','1 more die for a ground force in round 1','ld:solagent',{m:1,x:3}],
+  ['te','Tellurian','cancels 1 hit','ld:titansagent'],
+  ['tu','The Thundarian','a bad round is rolled again','ld:nomadagentthundarian'],
+  ['mi','Brother Milor',['2 fighters when a ship is destroyed','2 infantry when a unit is destroyed'],'ld:yinagent'],
+  ['db','Dame Briar','galvanizes a unit when another is destroyed','ld:bastionagent'],
+  ['la','Viscount Unlenn','1 more die for a ship in round 1','ld:letnevagent',{m:0}],
+  ['vh','Vos Hollow','they lose a ship of the same type as you','ld:obsidianagent',{m:0}],
+  ['sa','Evelyn DeLouis','1 more die for a ground force in round 1','ld:solagent',{m:1}],
   ['my','Myru Vos','no Space Cannon against your ships','ld:firmamentagent',{m:0,w:0}],
+  ['tc','Temporal Command Suite','readies an agent: used once more','te:tcs'],
+  ['sr','Ssruu','copies an agent: used once more','ld:yssarilagent'],
   ['ri','Rickar Rickani','+2 at Mecatol Rex, at home or at a legendary planet','ld:winnucommander'],
   ['tr','Trrakan Aun Zulok','1 more die for unit abilities','ld:argentcommander'],
   ['ao','Agnlan Oln','rerolls missed dice of unit abilities','ld:jolnarcommander'],
@@ -1441,11 +1443,13 @@ function btHas(i,t){const S=BT.s[i],f=S.f,z=k=>S.f==='nekro'&&S.o['z_'+k],bl=!i&
 const btIs=(x,i)=>{const F=x[4]||{},S=BT.s[i],w=Array.isArray(F.w)?F.w[BT.m]:F.w;return !(F.m!=null&&F.m!==BT.m&&!(F.ww&&BT.e.ww))&&(w==null||w===i)&&S.f!=='neutral'&&(!F.f||F.f.includes(S.f)||F.t&&S.f==='nekro'&&(!F.c||S.o[F.c]))&&!(F.nf&&F.nf.includes(S.f))&&!(F.ne&&F.ne.includes(BT.s[1-i].f))};
 const btLaw=x=>{const F=x[4]||{};return F.g&&!(F.m!=null&&F.m!==BT.m)};
 const btMax=x=>{const v=(x[4]||{}).x;return Array.isArray(v)?v[BT.m]:v||1};
+/* an agent is used once. Temporal Command Suite and Ssruu each add one use for the agent that helps most (order from 166 fights: agents.js) */
+const BTAG=['mi','te','tu','la','sa','db','vh'],btAgain=i=>{const o=BT.s[i].o,n=(o.tc?1:0)+(o.sr?1:0);return n?[BTAG.find(k=>o[k]&&btFind(k,i)[1]),n]:[]};
 /* what the page says, in the words of the engine */
 function btCfg(){const e={};for(const x of BTO.find(g=>g[0]==='law')[3])if(btLaw(x)&&BT.e[x[0]]){if(x[0]==='cn')e.nb=e.cp=1;else e[x[0]]=1}
  return {m:BT.m,e,s:BT.s.map((S,i)=>{const r={f:S.f,u:{},up:{},dm:{},gv:{},o:{}},neu=S.f==='neutral';for(const t in BTN)if(btHas(i,t)&&S.u[t]){r.u[t]=S.u[t];if(!neu)for(const k of ['up','dm','gv'])if(S[k][t])r[k][t]=S[k][t]}
-  for(const g of BTO)for(const x of g[3]){const k=x[0],v=S.o[k];if(!v||(x[4]||{}).g||!btIs(x,i))continue;if(k==='mx')r.o.mt=0;else if(k[1]==='_'){const [a,b,c]=k.split('_');if(a==='u')(r.o.xu=r.o.xu||{})[b]=c;else (r.o.z=r.o.z||[]).push(b)}else r.o[k]=v}
-  if(!btHas(i,'pd'))delete r.u.pd;return r})}}
+  for(const g of BTO)for(const x of g[3]){const k=x[0],v=S.o[k];if(!v||(x[4]||{}).g||!btIs(x,i))continue;if(k==='mx')r.o.mt=0;else if(k[1]==='_'){const [a,b,c]=k.split('_');if(a==='u')(r.o.xu=r.o.xu||{})[b]=c;else (r.o.z=r.o.z||[]).push(b)}else if(k!=='tc'&&k!=='sr')r.o[k]=(x[4]||{}).s||(x[4]||{}).l?v:Math.min(v,btMax(x))}
+  const [a,n]=btAgain(i);if(a)r.o[a]+=n;if(!btHas(i,'pd'))delete r.u.pd;return r})}}
 const btAny=c=>c.s.every((s,i)=>{const u=s.u,n=t=>u[t]||0;return BT.m?(n('gf')+n('me')>0||s.f==='naaz'&&s.o.vt||(i?n('pd')>0:n('ff')>0&&n('fs')>0)):Object.keys(u).some(t=>!['pd','sd','me','gf'].includes(t))||s.f==='naaz'&&s.o.vt||i&&n('pd')>0});
 /* ---- drawing ---- */
 const BTC=['a','d'],BTX=['attacker','defender'];
@@ -1464,7 +1468,8 @@ function btPick(){if(BTPK<0)return '';const i=BTPK,c=BT.s[i].f;return `<div clas
 function btSw(x,i){const F=x[4]||{},k=x[0],S=BT.s[i];if(F.g||!btIs(x,i))return '<span class="bt-z"></span>';const v=S.o[k]||0,l=esc(x[1])+' for the '+BTX[i];
  if(F.l)return `<select class="bt-l ${BTC[i]}${v?' on':''}" data-bq="${i},${k}" aria-label="${l}">${F.l.map((n,j)=>`<option value="${j}"${j===v?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
  if(F.s)return `<span class="bt-q ${BTC[i]}${v?' on':''}"><button type="button" class="bt-s" data-bo="${i},${k},-1" aria-label="Less: ${l}">−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-bi="${i},${k},o" aria-label="${l}" value="${v}"><button type="button" class="bt-s" data-bo="${i},${k},1" aria-label="More: ${l}">+</button></span>`;
- return `<button type="button" class="bt-w ${BTC[i]}" data-bo="${i},${k}" aria-pressed="${!!v}" aria-label="${l}${v>1?', '+v+' times':''}">${v?btMax(x)>1?v:'✓':''}</button>`}
+ const a=btAgain(i),n=v&&a[0]===k?1+a[1]:Math.min(v,btMax(x));
+ return `<button type="button" class="bt-w ${BTC[i]}" data-bo="${i},${k}" aria-pressed="${!!v}" aria-label="${l}${n>1?', '+n+' times':''}">${v?btMax(x)>1||n>1?n:'✓':''}</button>`}
 const btHint=x=>Array.isArray(x[2])?x[2][BT.m]:x[2];
 const btText=x=>{const h=`<b>${esc(x[1])}</b><small>${esc(x[0]==='mb'&&BT.e.ww?'+2 for a round':x[0]==='mj'&&BT.e.ww?'cancels all Space Cannon hits':btHint(x))}</small>`;return x[3]?`<button type="button" class="bt-t" data-bz="${x[3]}">${h}</button>`:`<span class="bt-t">${h}</span>`};
 function btOpt(x){const F=x[4]||{};if(F.g)return btLaw(x)?`<div class="bt-x g">${btText(x)}<button type="button" class="bt-w e" data-be="${x[0]}" aria-pressed="${!!BT.e[x[0]]}" aria-label="${esc(x[1])}">${BT.e[x[0]]?'✓':''}</button></div>`:'';
@@ -1480,7 +1485,7 @@ const btBadge=(on,g)=>on.map((n,i)=>n?`<i class="${BTC[i]}">${n}</i>`:'').join('
 function btGroups(){let h='';for(const [id,n,pic,rows] of BTO){const r=rows.map(btOpt).join('');let b=r,nm=n;
   if(id==='fac'){const a=[0,1].map(i=>(BTA[BT.s[i].f]||[])[BT.m]||'');if(a[0]||a[1])b=`<p class="bt-a"><span>${a[0]?'Always counted: '+esc(a[0]):''}</span><span>${a[1]?'Always counted: '+esc(a[1]):''}</span></p>`+b;nm=[...new Set([0,1].filter(i=>BT.s[i].f&&BT.s[i].f!=='neutral').map(i=>btName(BT.s[i].f)))].join(' and ')}
   if(b)h+=btGroup(id,nm,pic,b,btOn(rows),rows.filter(x=>btLaw(x)&&BT.e[x[0]]).length);if(id==='tac')h+=btGroup('mark','Damaged or galvanized units','units',btMarks()||BTNO,btMOn())}
- return h+`<details class="bt-g" data-bg="how"${BTOP.has('how')?' open':''}><summary><b>How it is counted</b></summary><div class="bt-h"><p>The fight is played 40,000 times by the rules, so a number can be off by about half a percent.</p><p>Every side plays its cards at the first moment that makes sense: bonuses in round 1, Direct Hit when the best ship sustains, Shields Holding against 2 or more hits, Brother Milor after Van Hauge. Damage goes to units that can sustain first, then the cheapest unit is lost.</p><p>Units that join or leave because of a card, like Ghost Squad or Reveal Prototype, are simply entered above. Homebrew and Twilight's Fall are not part of it.</p></div></details>`}
+ return h+`<details class="bt-g" data-bg="how"${BTOP.has('how')?' open':''}><summary><b>How it is counted</b></summary><div class="bt-h"><p>The fight is played 40,000 times by the rules, so a number can be off by about half a percent.</p><p>Every side plays its cards at the first moment that makes sense: bonuses in round 1, Direct Hit when the best ship sustains, Shields Holding against 2 or more hits, Brother Milor after Van Hauge. Temporal Command Suite and Ssruu go to the agent that helps most, first Brother Milor, then Tellurian. Damage goes to units that can sustain first, then the cheapest unit is lost.</p><p>Units that join or leave because of a card, like Ghost Squad or Reveal Prototype, are simply entered above. Homebrew and Twilight's Fall are not part of it.</p></div></details>`}
 function batHtml(){btGet();return `<div class="btl"><div class="bt-hd"><h2>Combat calculator</h2><div class="bt-m" role="group" aria-label="Kind of combat"><button type="button" data-bk="0" aria-pressed="${!BT.m}">Space</button><button type="button" data-bk="1" aria-pressed="${!!BT.m}">Ground</button></div></div>
 <div class="bt-2"><div class="bt-1"><div class="bt-in"><div class="bt-top">${btHead(0)}<div class="bt-o" aria-live="polite">${btResult()}</div>${btHead(1)}</div><div id="btpick">${btPick()}</div><div id="btrows">${btRows()}</div><p id="btnote" hidden></p><div class="bt-y"><button type="button" class="cmpo" data-bw="swap">Swap sides</button><button type="button" class="cmpo" data-bw="clear">Clear</button></div><div id="btleft">${btLeft()}</div></div></div><div class="bt-3" id="btopts">${btGroups()}</div></div></div>`}
 /* ---- result ---- */
@@ -1516,6 +1521,7 @@ const btFind=(k,i)=>{for(const g of BTO)for(const x of g[3])if(x[0]===k&&(i==nul
 function btOption(i,k,v){const [g,x]=btFind(k,i),S=BT.s[i];if(!x)return;if(v)S.o[k]=v;else delete S.o[k];
  if(k[1]==='_'&&v){const p=k.split('_');if(p[0]==='u')for(const q of Object.keys(S.o))if(q!==k&&q.startsWith('u_'+p[1]+'_'))delete S.o[q]}
  if(k==='bl'||k==='vt'||k[1]==='_'||k==='ww'){btRe('ro');return}
+ if(k==='tc'||k==='sr'||BTAG.includes(k)&&btAgain(i)[1]){btRe('o');return}
  document.querySelectorAll(`.btl [data-bg="${g[0]}"] .bt-x`).forEach(r=>{const e=r.querySelector(`[data-bo^="${i},${k}"]`);if(e){const h=btHold(),had=r.contains(document.activeElement)&&document.activeElement.tagName!=='INPUT';if(!r.contains(document.activeElement)||had){r.outerHTML=btOpt(x);if(had&&h){const n=document.querySelector('.btl '+h);if(n)n.focus({preventScroll:true})}}}});btBadges(g[0]);btSave();btRun()}
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;if(ev.target.closest('#bto')){if(st.bat)return;push();resetSt();st.bat='1';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)});return}
  const q=s=>ev.target.closest('.btl '+s);if(!q('*'))return;let b;
