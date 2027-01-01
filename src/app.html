@@ -1416,7 +1416,7 @@ const BTO=[['fac','Faction pieces','abilities',[
  ['law','Battlefield and laws','sys',[
   ['nb','Nebula','defender +1','rl:anomalies',{g:1,m:0}],
   ['cn','Nebula with Cosmic Phenomenae','defender +3','ge:cosmic_phenomenae',{g:1,m:0}],
-  ['af','Asteroid field with Cosmic Phenomenae','Fighter I stay out of the fight','ge:cosmic_phenomenae',{g:1,m:0}],
+  ['af','Asteroids with Cosmic Phenomenae','Fighter I stay out of the fight','ge:cosmic_phenomenae',{g:1,m:0}],
   ['sc','Entropic scar','no unit abilities','rl:entropic-scars',{g:1}],
   ['pw','Publicize Weapon Schematics','war suns cannot sustain','ag:schematics',{g:1,m:0}],
   ['aw','Articles of War','mechs can only sustain','ag:articles_war',{g:1}],
@@ -1471,13 +1471,21 @@ function btSw(x,i){const F=x[4]||{},k=x[0],S=BT.s[i];if(F.g||!btIs(x,i))return '
  const a=btAgain(i),n=v&&a[0]===k?1+a[1]:Math.min(v,btMax(x));
  return `<button type="button" class="bt-w ${BTC[i]}" data-bo="${i},${k}" aria-pressed="${!!v}" aria-label="${l}${n>1?', '+n+' times':''}">${v?btMax(x)>1||n>1?n:'✓':''}</button>`}
 const btHint=x=>Array.isArray(x[2])?x[2][BT.m]:x[2];
-const btText=x=>{const h=`<b>${esc(x[1])}</b><small>${esc(x[0]==='mb'&&BT.e.ww?'+2 for a round':x[0]==='mj'&&BT.e.ww?'cancels all Space Cannon hits':btHint(x))}</small>`;return x[3]?`<button type="button" class="bt-t" data-bz="${x[3]}">${h}</button>`:`<span class="bt-t">${h}</span>`};
+/* the small symbols at a name: in front whose card it is, behind it what kind of card. BTIC is written by apply.py from the card data: faction, kind, unit */
+const BTIC={"ab:munitions":["letnev"],"te:nes":["letnev","Warfare"],"bt:letnevbt":["letnev","Synergy: Propulsion / Warfare"],"te:l4":["letnev","Cybernetic"],"un:letnev_mech":["letnev","Mech"],"te:vpw":["sardakk","Warfare"],"te:exo2":["sardakk","Unit upgrade","Dreadnought"],"te:sc":["naaz","Warfare"],"un:naaz_voltron":["naaz","Mech"],"te:ds":["ghost","Warfare"],"ld:mentakhero":["mentak","Hero"],"ab:devotion":["yin"],"te:ic":["yin","Cybernetic"],"ab:indoctrination":["yin"],"bt:winnubt":["winnu","Synergy: Propulsion / Warfare"],"un:hacan_flagship":["hacan","Flagship"],"un:bastion_flagship":["bastion","Flagship"],"te:proxima":["bastion","Warfare"],"ld:bastionhero":["bastion","Hero"],"un:mahact_flagship":["mahact","Flagship"],"un:crimson_flagship":["crimson","Flagship"],"un:empyrean_flagship":["empyrean","Flagship"],"pl:assail":["obsidian"],"un:firmament_flagship":["firmament","Flagship"],"ld:keleresherokuuasi":["keleres","Hero"],"pt:custodiavigilia":["keleres"],"ld:titanshero":["titans","Hero"],"un:xxcha_flagship":["xxcha","Flagship"],"un:ralnel_destroyer":["ralnel","Destroyer"],"un:ralnel_mech":["ralnel","Mech"],"un:l1z1x_mech":["l1z1x","Mech"],"un:nekro_mech":["nekro","Mech"],"ab:technological_singularity":["nekro"],"te:hcf2":["naalu","Unit upgrade","Fighter"],"te:swa2":["argent","Unit upgrade","Destroyer"],"te:linkship2":["ralnel","Unit upgrade","Destroyer"],"te:exile2":["crimson","Unit upgrade","Destroyer"],"te:se2":["titans","Unit upgrade","Cruiser"],"te:ac2":["sol","Unit upgrade","Carrier"],"te:sdn2":["l1z1x","Unit upgrade","Dreadnought"],"te:m2":["nomad","Unit upgrade","Flagship"],"te:so2":["sol","Unit upgrade","Infantry"],"te:ht2":["titans","Unit upgrade","PDS"],"te:da":["","Warfare"],"te:asc":["","Warfare"],"te:ps":["","Warfare"],"te:amd":["","Propulsion"],"te:gls":["","Cybernetic"],"te:x89c4":["","Biotic"],"te:md":["","Warfare"],"ld:titansagent":["titans","Agent"],"ld:nomadagentthundarian":["nomad","Agent"],"ld:yinagent":["yin","Agent"],"ld:bastionagent":["bastion","Agent"],"ld:letnevagent":["letnev","Agent"],"ld:obsidianagent":["obsidian","Agent"],"ld:solagent":["sol","Agent"],"ld:firmamentagent":["firmament","Agent"],"te:tcs":["nomad","Cybernetic"],"ld:yssarilagent":["yssaril","Agent"],"ld:winnucommander":["winnu","Commander"],"ld:argentcommander":["argent","Commander"],"ld:jolnarcommander":["jolnar","Commander"],"ld:l1z1xcommander":["l1z1x","Commander"],"ld:solcommander":["sol","Commander"],"ld:obsidiancommander":["obsidian","Commander"],"ld:ralnelcommander":["ralnel","Commander"],"pn:war_funding":["letnev"],"pn:cavalry":["nomad"],"pn:ambuscade":["argent"],"pn:tekklar":["sardakk"],"pn:greyfire":["yin"],"un:mentak_flagship":["mentak","Flagship"],"un:sardakk_flagship":["sardakk","Flagship"],"un:winnu_flagship":["winnu","Flagship"],"un:l1z1x_flagship":["l1z1x","Flagship"],"un:jolnar_flagship":["jolnar","Flagship"],"un:yin_flagship":["yin","Flagship"],"un:argent_flagship":["argent","Flagship"],"un:letnev_flagship":["letnev","Flagship"],"un:naaz_flagship":["naaz","Flagship"],"un:ralnel_flagship":["ralnel","Flagship"],"un:naalu_flagship":["naalu","Flagship"]},BTTI={'rl:anomalies':'nebula','rl:entropic-scars':'scar'},BTTY={ld:'Leader',te:'Technology',un:'Unit',ab:'Faction ability',bt:'Breakthrough',pn:'Promissory note'};
+const btEmb=f=>`<img class="bt-em" src="img/em/${f==='firmament'?'firmament-f':f}.webp" width="136" height="136" alt="${esc(btName(f))}" title="${esc(btName(f))}" decoding="sync">`;
+const btSym=(k,n)=>`<img class="bt-em${SYL.has(k)?' dk':''}" src="img/sym/${k}.webp" width="240" height="147" alt="${n}" title="${n}" decoding="sync">`+(SYL.has(k)?`<img class="bt-em lt" src="img/sym/${k}-l.webp" width="240" height="147" alt="${n}" title="${n}" decoding="sync">`:'');
+function btIco(id){const v=BTIC[id],p=id.slice(0,2);if(p==='ag')return [btSym('agenda','Agenda'),''];if(p==='ge')return [btSym('event','Galactic event'),''];if(p==='ac')return [btSym('action','Action card'),''];if(p==='re')return [btSym('relic','Relic'),''];if(BTTI[id])return [`<img class="bt-em hx" src="img/sym/${BTTI[id]}.webp" width="84" height="73" alt="Anomaly" title="Anomaly" decoding="sync">`,''];if(!v)return ['',''];
+ const e={t:BTTY[p],u:v[1],ut:v[2]},k=p==='pt'?ic('Legendary','Legendary planet'):kindIcon(e)||techIcon(e);return v[0]?[btEmb(v[0]),k]:[k,'']}
+/* the symbols never stand alone on a line */
+const btNm=(n,[a,b])=>{if(!a&&!b)return esc(n);const w=n.split(' '),f=w.shift(),l=w.pop();return l==null?`<span class="nw">${a}${esc(f)}${b}</span>`:`<span class="nw">${a}${esc(f)}</span> ${w.length?esc(w.join(' '))+' ':''}<span class="nw">${esc(l)}${b}</span>`};
+const btText=x=>{const h=`<b>${btNm(x[1],btIco(x[3]))}</b><small>${esc(x[0]==='mb'&&BT.e.ww?'+2 for a round':x[0]==='mj'&&BT.e.ww?'cancels all Space Cannon hits':btHint(x))}</small>`;return x[3]?`<button type="button" class="bt-t" data-bz="${x[3]}">${h}</button>`:`<span class="bt-t">${h}</span>`};
 function btOpt(x){const F=x[4]||{};if(F.g)return btLaw(x)?`<div class="bt-x g">${btText(x)}<button type="button" class="bt-w e" data-be="${x[0]}" aria-pressed="${!!BT.e[x[0]]}" aria-label="${esc(x[1])}">${BT.e[x[0]]?'✓':''}</button></div>`:'';
  return btIs(x,0)||btIs(x,1)?`<div class="bt-x">${btSw(x,0)}${btText(x)}${btSw(x,1)}</div>`:''}
 /* units that start the fight damaged, or with a galvanize token */
 function btMarks(){const out=[];for(const [k,w] of [['dm','damaged'],['gv','galvanized']])for(const t of ['ff','dd','cr','cv','dn','ws','fs','gf','me','pd']){const ok=i=>btHas(i,t)&&BT.s[i].u[t]>0&&BT.s[i].f!=='neutral'&&(k==='gv'||BTL.stat(BT.s[i].f,t,BT.s[i].up[t],btCfg().s[i].o.xu).s);if(!ok(0)&&!ok(1))continue;
   const c=i=>ok(i)?`<span class="bt-q ${BTC[i]}${BT.s[i][k][t]?' on':''}"><button type="button" class="bt-s" data-bm="${i},${t},${k},-1" aria-label="Less">−</button><output>${Math.min(BT.s[i][k][t]||0,BT.s[i].u[t])}</output><button type="button" class="bt-s" data-bm="${i},${t},${k},1" aria-label="More">+</button></span>`:'<span class="bt-z"></span>';
-  out.push(`<div class="bt-x">${c(0)}<span class="bt-t"><b>${BTN[t]}</b><small>${w}</small></span>${c(1)}</div>`)}return out.join('')}
+  out.push(`<div class="bt-x">${c(0)}<span class="bt-t"><b>${btNm(BTN[t],[kindIcon({t:'Unit',u:BTN[t]}),''])}</b><small>${w}</small></span>${c(1)}</div>`)}return out.join('')}
 const BTNO='<p class="bt-a">Add units first.</p>',btMOn=()=>[0,1].map(i=>{const S=BT.s[i];return ['dm','gv'].reduce((a,k)=>a+Object.keys(S[k]).reduce((b,t)=>b+(btHas(i,t)?Math.min(S[k][t],S.u[t]||0):0),0),0)});
 const btOn=(rows)=>[0,1].map(i=>rows.filter(x=>!(x[4]||{}).g&&BT.s[i].o[x[0]]&&btIs(x,i)).length);
 function btGroup(id,name,pic,body,on,g){const wide=typeof matchMedia==='function'&&matchMedia('(min-width:1000px)').matches,open=wide?!BTOP.has('-'+id):BTOP.has(id);return `<details class="bt-g" data-bg="${id}"${open?' open':''}><summary><img class="dk" src="img/sym/${pic}.webp" width="240" height="147" alt="">${SYL.has(pic)?`<img class="lt" src="img/sym/${pic}-l.webp" width="240" height="147" alt="">`:''}<b>${esc(name)}</b><span class="bt-i">${btBadge(on,g)}</span></summary>${body}</details>`}
@@ -2397,7 +2405,9 @@ body.home header.bar{background:none;border-color:transparent}
 :root:not([data-theme=dark]) body:not(.tfm) .ring{--gl:58,132,224}
 :root:not([data-theme=dark]) body.tfm .ring{--gl:128,72,226}
 :root:not([data-theme=dark]) .bt-g>summary img.dk:has(+.lt){display:none}
-:root:not([data-theme=dark]) .bt-g>summary img.lt{display:block}}
+:root:not([data-theme=dark]) .bt-g>summary img.lt{display:block}
+:root:not([data-theme=dark]) .bt-t img.dk{display:none}
+:root:not([data-theme=dark]) .bt-t img.lt{display:inline-block}}
 :root[data-theme=light] body.home::before{display:none}
 :root[data-theme=light] body.home header.bar{background:var(--band);border-color:var(--bline)}
 :root[data-theme=light] .csym img.dk{display:none}
@@ -2406,6 +2416,8 @@ body.home header.bar{background:none;border-color:transparent}
 :root[data-theme=light] body.tfm .ring{--gl:128,72,226}
 :root[data-theme=light] .bt-g>summary img.dk:has(+.lt){display:none}
 :root[data-theme=light] .bt-g>summary img.lt{display:block}
+:root[data-theme=light] .bt-t img.dk{display:none}
+:root[data-theme=light] .bt-t img.lt{display:inline-block}
 @media(min-width:1100px){:root[data-theme=light] body.home header.bar{background:none;border-color:transparent}
 :root[data-theme=light] body.home header.bar h1.logo{padding:7px 22px;border-radius:12px;background:#0b0f1e}
 :root[data-theme=light] body.home header.bar .tfseg{background:#10162c;border-color:#333f6b}}
@@ -2462,10 +2474,11 @@ body.home header.bar{background:none;border-color:transparent}
 .bt-x{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 62%,transparent)}
 .bt-t{all:unset;box-sizing:border-box;display:grid;gap:1px;text-align:center;min-width:0}button.bt-t{cursor:pointer;-webkit-tap-highlight-color:transparent}.bt-t b{font:600 15px/1.2 "Source Sans 3",sans-serif}.bt-t small{font-size:12.8px;line-height:1.25;color:var(--mute);text-wrap:balance}
 .bt-x.g{grid-template-columns:minmax(0,1fr) auto}.bt-x.g .bt-t{text-align:left}
+.bt-t .nw{white-space:nowrap}.bt-t :is(.bt-em,.ic,.ki,.syi){vertical-align:middle;margin:-6px 0 -4px 5px}.bt-t .nw:first-child>:is(.bt-em,.ic,.ki):first-child{margin:-6px 4px -4px 0}.bt-t .bt-em{display:inline-block;width:25px;height:25px;object-fit:cover}.bt-t .bt-em[width="240"]{width:21px;height:21px}.bt-t .bt-em.hx{width:24px;height:21px;object-fit:contain}.bt-t .ic{width:19px;height:19px}.bt-t .ki{width:16px;height:16px;color:var(--ink);opacity:.72}.bt-t .ki:has(img){opacity:1}.bt-t .ki .pnic{width:100%;height:100%}.bt-t .syi .ic{margin:0}.bt-t .bt-em.lt{display:none;margin:-6px 4px -4px 0}
 .bt-w{all:unset;box-sizing:border-box;width:42px;height:36px;display:grid;place-items:center;border:1.5px solid light-dark(#aab1cc,#4a5583);border-radius:8px;color:#fff;font:700 17px/1 "Source Sans 3",sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .bt-w[aria-pressed=true]{border-color:transparent}.bt-w.a[aria-pressed=true]{background:var(--fa)}.bt-w.d[aria-pressed=true]{background:var(--fd)}.bt-w.e[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#1a0e02)}.bt-z{width:42px}
 .bt-q{display:grid;grid-template-columns:28px 30px 28px;align-items:center}.bt-q .bt-s{height:36px;font-size:22px}.bt-q :is(input,output){width:30px;height:30px;line-height:30px;text-align:center;font:700 17px/30px "Source Sans 3",sans-serif;color:var(--mute)}.bt-q.on :is(input,output){color:#fff;border-radius:7px}.bt-q.a.on :is(input,output){background:var(--fa)}.bt-q.d.on :is(input,output){background:var(--fd)}
-.bt-x:has(.bt-q) .bt-z{width:86px}
+:is([data-bg=mark],[data-bg=tac]) .bt-x:has(.bt-q) .bt-z{width:86px}.bt-x:has(.bt-l) .bt-z{width:26px}
 .bt-l{box-sizing:border-box;width:118px;height:36px;padding:0 6px;border:1.5px solid light-dark(#aab1cc,#4a5583);border-radius:8px;background:var(--card);color:var(--ink);font:600 13px "Source Sans 3",sans-serif}.bt-l.a.on{border-color:var(--fa)}.bt-l.d.on{border-color:var(--fd)}
 .bt-a{display:flex;justify-content:space-between;gap:14px;margin:0;padding:0 0 9px;color:var(--mute);font-size:13px;line-height:1.3}.bt-a span:last-child{text-align:right}
 .bt-h{padding:0 0 12px;max-width:70ch}.bt-h p{margin:0 0 8px;color:var(--mute);font-size:14.5px;line-height:1.45}

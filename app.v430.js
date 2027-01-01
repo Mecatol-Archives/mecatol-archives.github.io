@@ -978,14 +978,16 @@ const BTO=[['fac','Faction pieces','abilities',[
   ['di','Disable','their PDS lose both abilities','ac:disable',{m:1,w:0}],
   ['bu','Bunker','−4 to Bombardment','ac:bunker',{m:1,w:1}]]],
  ['lead','Agents and commanders','leaders',[
-  ['te','Tellurian','cancels 1 hit','ld:titansagent',{x:3}],
-  ['tu','The Thundarian','a bad round is rolled again','ld:nomadagentthundarian',{x:3}],
-  ['mi','Brother Milor',['2 fighters when a ship is destroyed','2 infantry when a unit is destroyed'],'ld:yinagent',{x:3}],
-  ['db','Dame Briar','galvanizes a unit when another is destroyed','ld:bastionagent',{x:3}],
-  ['la','Viscount Unlenn','1 more die for a ship in round 1','ld:letnevagent',{m:0,x:3}],
-  ['vh','Vos Hollow','they lose a ship of the same type as you','ld:obsidianagent',{m:0,x:3}],
-  ['sa','Evelyn DeLouis','1 more die for a ground force in round 1','ld:solagent',{m:1,x:3}],
+  ['te','Tellurian','cancels 1 hit','ld:titansagent'],
+  ['tu','The Thundarian','a bad round is rolled again','ld:nomadagentthundarian'],
+  ['mi','Brother Milor',['2 fighters when a ship is destroyed','2 infantry when a unit is destroyed'],'ld:yinagent'],
+  ['db','Dame Briar','galvanizes a unit when another is destroyed','ld:bastionagent'],
+  ['la','Viscount Unlenn','1 more die for a ship in round 1','ld:letnevagent',{m:0}],
+  ['vh','Vos Hollow','they lose a ship of the same type as you','ld:obsidianagent',{m:0}],
+  ['sa','Evelyn DeLouis','1 more die for a ground force in round 1','ld:solagent',{m:1}],
   ['my','Myru Vos','no Space Cannon against your ships','ld:firmamentagent',{m:0,w:0}],
+  ['tc','Temporal Command Suite','readies an agent: used once more','te:tcs'],
+  ['sr','Ssruu','copies an agent: used once more','ld:yssarilagent'],
   ['ri','Rickar Rickani','+2 at Mecatol Rex, at home or at a legendary planet','ld:winnucommander'],
   ['tr','Trrakan Aun Zulok','1 more die for unit abilities','ld:argentcommander'],
   ['ao','Agnlan Oln','rerolls missed dice of unit abilities','ld:jolnarcommander'],
@@ -1008,7 +1010,7 @@ const BTO=[['fac','Faction pieces','abilities',[
  ['law','Battlefield and laws','sys',[
   ['nb','Nebula','defender +1','rl:anomalies',{g:1,m:0}],
   ['cn','Nebula with Cosmic Phenomenae','defender +3','ge:cosmic_phenomenae',{g:1,m:0}],
-  ['af','Asteroid field with Cosmic Phenomenae','Fighter I stay out of the fight','ge:cosmic_phenomenae',{g:1,m:0}],
+  ['af','Asteroids with Cosmic Phenomenae','Fighter I stay out of the fight','ge:cosmic_phenomenae',{g:1,m:0}],
   ['sc','Entropic scar','no unit abilities','rl:entropic-scars',{g:1}],
   ['pw','Publicize Weapon Schematics','war suns cannot sustain','ag:schematics',{g:1,m:0}],
   ['aw','Articles of War','mechs can only sustain','ag:articles_war',{g:1}],
@@ -1035,11 +1037,13 @@ function btHas(i,t){const S=BT.s[i],f=S.f,z=k=>S.f==='nekro'&&S.o['z_'+k],bl=!i&
 const btIs=(x,i)=>{const F=x[4]||{},S=BT.s[i],w=Array.isArray(F.w)?F.w[BT.m]:F.w;return !(F.m!=null&&F.m!==BT.m&&!(F.ww&&BT.e.ww))&&(w==null||w===i)&&S.f!=='neutral'&&(!F.f||F.f.includes(S.f)||F.t&&S.f==='nekro'&&(!F.c||S.o[F.c]))&&!(F.nf&&F.nf.includes(S.f))&&!(F.ne&&F.ne.includes(BT.s[1-i].f))};
 const btLaw=x=>{const F=x[4]||{};return F.g&&!(F.m!=null&&F.m!==BT.m)};
 const btMax=x=>{const v=(x[4]||{}).x;return Array.isArray(v)?v[BT.m]:v||1};
+/* an agent is used once. Temporal Command Suite and Ssruu each add one use for the agent that helps most (order from 166 fights: agents.js) */
+const BTAG=['mi','te','tu','la','sa','db','vh'],btAgain=i=>{const o=BT.s[i].o,n=(o.tc?1:0)+(o.sr?1:0);return n?[BTAG.find(k=>o[k]&&btFind(k,i)[1]),n]:[]};
 /* what the page says, in the words of the engine */
 function btCfg(){const e={};for(const x of BTO.find(g=>g[0]==='law')[3])if(btLaw(x)&&BT.e[x[0]]){if(x[0]==='cn')e.nb=e.cp=1;else e[x[0]]=1}
  return {m:BT.m,e,s:BT.s.map((S,i)=>{const r={f:S.f,u:{},up:{},dm:{},gv:{},o:{}},neu=S.f==='neutral';for(const t in BTN)if(btHas(i,t)&&S.u[t]){r.u[t]=S.u[t];if(!neu)for(const k of ['up','dm','gv'])if(S[k][t])r[k][t]=S[k][t]}
-  for(const g of BTO)for(const x of g[3]){const k=x[0],v=S.o[k];if(!v||(x[4]||{}).g||!btIs(x,i))continue;if(k==='mx')r.o.mt=0;else if(k[1]==='_'){const [a,b,c]=k.split('_');if(a==='u')(r.o.xu=r.o.xu||{})[b]=c;else (r.o.z=r.o.z||[]).push(b)}else r.o[k]=v}
-  if(!btHas(i,'pd'))delete r.u.pd;return r})}}
+  for(const g of BTO)for(const x of g[3]){const k=x[0],v=S.o[k];if(!v||(x[4]||{}).g||!btIs(x,i))continue;if(k==='mx')r.o.mt=0;else if(k[1]==='_'){const [a,b,c]=k.split('_');if(a==='u')(r.o.xu=r.o.xu||{})[b]=c;else (r.o.z=r.o.z||[]).push(b)}else if(k!=='tc'&&k!=='sr')r.o[k]=(x[4]||{}).s||(x[4]||{}).l?v:Math.min(v,btMax(x))}
+  const [a,n]=btAgain(i);if(a)r.o[a]+=n;if(!btHas(i,'pd'))delete r.u.pd;return r})}}
 const btAny=c=>c.s.every((s,i)=>{const u=s.u,n=t=>u[t]||0;return BT.m?(n('gf')+n('me')>0||s.f==='naaz'&&s.o.vt||(i?n('pd')>0:n('ff')>0&&n('fs')>0)):Object.keys(u).some(t=>!['pd','sd','me','gf'].includes(t))||s.f==='naaz'&&s.o.vt||i&&n('pd')>0});
 /* ---- drawing ---- */
 const BTC=['a','d'],BTX=['attacker','defender'];
@@ -1058,15 +1062,24 @@ function btPick(){if(BTPK<0)return '';const i=BTPK,c=BT.s[i].f;return `<div clas
 function btSw(x,i){const F=x[4]||{},k=x[0],S=BT.s[i];if(F.g||!btIs(x,i))return '<span class="bt-z"></span>';const v=S.o[k]||0,l=esc(x[1])+' for the '+BTX[i];
  if(F.l)return `<select class="bt-l ${BTC[i]}${v?' on':''}" data-bq="${i},${k}" aria-label="${l}">${F.l.map((n,j)=>`<option value="${j}"${j===v?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
  if(F.s)return `<span class="bt-q ${BTC[i]}${v?' on':''}"><button type="button" class="bt-s" data-bo="${i},${k},-1" aria-label="Less: ${l}">−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-bi="${i},${k},o" aria-label="${l}" value="${v}"><button type="button" class="bt-s" data-bo="${i},${k},1" aria-label="More: ${l}">+</button></span>`;
- return `<button type="button" class="bt-w ${BTC[i]}" data-bo="${i},${k}" aria-pressed="${!!v}" aria-label="${l}${v>1?', '+v+' times':''}">${v?btMax(x)>1?v:'✓':''}</button>`}
+ const a=btAgain(i),n=v&&a[0]===k?1+a[1]:Math.min(v,btMax(x));
+ return `<button type="button" class="bt-w ${BTC[i]}" data-bo="${i},${k}" aria-pressed="${!!v}" aria-label="${l}${n>1?', '+n+' times':''}">${v?btMax(x)>1||n>1?n:'✓':''}</button>`}
 const btHint=x=>Array.isArray(x[2])?x[2][BT.m]:x[2];
-const btText=x=>{const h=`<b>${esc(x[1])}</b><small>${esc(x[0]==='mb'&&BT.e.ww?'+2 for a round':x[0]==='mj'&&BT.e.ww?'cancels all Space Cannon hits':btHint(x))}</small>`;return x[3]?`<button type="button" class="bt-t" data-bz="${x[3]}">${h}</button>`:`<span class="bt-t">${h}</span>`};
+/* the small symbols at a name: in front whose card it is, behind it what kind of card. BTIC is written by apply.py from the card data: faction, kind, unit */
+const BTIC={"ab:munitions":["letnev"],"te:nes":["letnev","Warfare"],"bt:letnevbt":["letnev","Synergy: Propulsion / Warfare"],"te:l4":["letnev","Cybernetic"],"un:letnev_mech":["letnev","Mech"],"te:vpw":["sardakk","Warfare"],"te:exo2":["sardakk","Unit upgrade","Dreadnought"],"te:sc":["naaz","Warfare"],"un:naaz_voltron":["naaz","Mech"],"te:ds":["ghost","Warfare"],"ld:mentakhero":["mentak","Hero"],"ab:devotion":["yin"],"te:ic":["yin","Cybernetic"],"ab:indoctrination":["yin"],"bt:winnubt":["winnu","Synergy: Propulsion / Warfare"],"un:hacan_flagship":["hacan","Flagship"],"un:bastion_flagship":["bastion","Flagship"],"te:proxima":["bastion","Warfare"],"ld:bastionhero":["bastion","Hero"],"un:mahact_flagship":["mahact","Flagship"],"un:crimson_flagship":["crimson","Flagship"],"un:empyrean_flagship":["empyrean","Flagship"],"pl:assail":["obsidian"],"un:firmament_flagship":["firmament","Flagship"],"ld:keleresherokuuasi":["keleres","Hero"],"pt:custodiavigilia":["keleres"],"ld:titanshero":["titans","Hero"],"un:xxcha_flagship":["xxcha","Flagship"],"un:ralnel_destroyer":["ralnel","Destroyer"],"un:ralnel_mech":["ralnel","Mech"],"un:l1z1x_mech":["l1z1x","Mech"],"un:nekro_mech":["nekro","Mech"],"ab:technological_singularity":["nekro"],"te:hcf2":["naalu","Unit upgrade","Fighter"],"te:swa2":["argent","Unit upgrade","Destroyer"],"te:linkship2":["ralnel","Unit upgrade","Destroyer"],"te:exile2":["crimson","Unit upgrade","Destroyer"],"te:se2":["titans","Unit upgrade","Cruiser"],"te:ac2":["sol","Unit upgrade","Carrier"],"te:sdn2":["l1z1x","Unit upgrade","Dreadnought"],"te:m2":["nomad","Unit upgrade","Flagship"],"te:so2":["sol","Unit upgrade","Infantry"],"te:ht2":["titans","Unit upgrade","PDS"],"te:da":["","Warfare"],"te:asc":["","Warfare"],"te:ps":["","Warfare"],"te:amd":["","Propulsion"],"te:gls":["","Cybernetic"],"te:x89c4":["","Biotic"],"te:md":["","Warfare"],"ld:titansagent":["titans","Agent"],"ld:nomadagentthundarian":["nomad","Agent"],"ld:yinagent":["yin","Agent"],"ld:bastionagent":["bastion","Agent"],"ld:letnevagent":["letnev","Agent"],"ld:obsidianagent":["obsidian","Agent"],"ld:solagent":["sol","Agent"],"ld:firmamentagent":["firmament","Agent"],"te:tcs":["nomad","Cybernetic"],"ld:yssarilagent":["yssaril","Agent"],"ld:winnucommander":["winnu","Commander"],"ld:argentcommander":["argent","Commander"],"ld:jolnarcommander":["jolnar","Commander"],"ld:l1z1xcommander":["l1z1x","Commander"],"ld:solcommander":["sol","Commander"],"ld:obsidiancommander":["obsidian","Commander"],"ld:ralnelcommander":["ralnel","Commander"],"pn:war_funding":["letnev"],"pn:cavalry":["nomad"],"pn:ambuscade":["argent"],"pn:tekklar":["sardakk"],"pn:greyfire":["yin"],"un:mentak_flagship":["mentak","Flagship"],"un:sardakk_flagship":["sardakk","Flagship"],"un:winnu_flagship":["winnu","Flagship"],"un:l1z1x_flagship":["l1z1x","Flagship"],"un:jolnar_flagship":["jolnar","Flagship"],"un:yin_flagship":["yin","Flagship"],"un:argent_flagship":["argent","Flagship"],"un:letnev_flagship":["letnev","Flagship"],"un:naaz_flagship":["naaz","Flagship"],"un:ralnel_flagship":["ralnel","Flagship"],"un:naalu_flagship":["naalu","Flagship"]},BTTI={'rl:anomalies':'nebula','rl:entropic-scars':'scar'},BTTY={ld:'Leader',te:'Technology',un:'Unit',ab:'Faction ability',bt:'Breakthrough',pn:'Promissory note'};
+const btEmb=f=>`<img class="bt-em" src="/img/em/${f==='firmament'?'firmament-f':f}.webp" width="136" height="136" alt="${esc(btName(f))}" title="${esc(btName(f))}" decoding="sync">`;
+const btSym=(k,n)=>`<img class="bt-em${SYL.has(k)?' dk':''}" src="/img/sym/${k}.webp" width="240" height="147" alt="${n}" title="${n}" decoding="sync">`+(SYL.has(k)?`<img class="bt-em lt" src="/img/sym/${k}-l.webp" width="240" height="147" alt="${n}" title="${n}" decoding="sync">`:'');
+function btIco(id){const v=BTIC[id],p=id.slice(0,2);if(p==='ag')return [btSym('agenda','Agenda'),''];if(p==='ge')return [btSym('event','Galactic event'),''];if(p==='ac')return [btSym('action','Action card'),''];if(p==='re')return [btSym('relic','Relic'),''];if(BTTI[id])return [`<img class="bt-em hx" src="/img/sym/${BTTI[id]}.webp" width="84" height="73" alt="Anomaly" title="Anomaly" decoding="sync">`,''];if(!v)return ['',''];
+ const e={t:BTTY[p],u:v[1],ut:v[2]},k=p==='pt'?ic('Legendary','Legendary planet'):kindIcon(e)||techIcon(e);return v[0]?[btEmb(v[0]),k]:[k,'']}
+/* the symbols never stand alone on a line */
+const btNm=(n,[a,b])=>{if(!a&&!b)return esc(n);const w=n.split(' '),f=w.shift(),l=w.pop();return l==null?`<span class="nw">${a}${esc(f)}${b}</span>`:`<span class="nw">${a}${esc(f)}</span> ${w.length?esc(w.join(' '))+' ':''}<span class="nw">${esc(l)}${b}</span>`};
+const btText=x=>{const h=`<b>${btNm(x[1],btIco(x[3]))}</b><small>${esc(x[0]==='mb'&&BT.e.ww?'+2 for a round':x[0]==='mj'&&BT.e.ww?'cancels all Space Cannon hits':btHint(x))}</small>`;return x[3]?`<button type="button" class="bt-t" data-bz="${x[3]}">${h}</button>`:`<span class="bt-t">${h}</span>`};
 function btOpt(x){const F=x[4]||{};if(F.g)return btLaw(x)?`<div class="bt-x g">${btText(x)}<button type="button" class="bt-w e" data-be="${x[0]}" aria-pressed="${!!BT.e[x[0]]}" aria-label="${esc(x[1])}">${BT.e[x[0]]?'✓':''}</button></div>`:'';
  return btIs(x,0)||btIs(x,1)?`<div class="bt-x">${btSw(x,0)}${btText(x)}${btSw(x,1)}</div>`:''}
 /* units that start the fight damaged, or with a galvanize token */
 function btMarks(){const out=[];for(const [k,w] of [['dm','damaged'],['gv','galvanized']])for(const t of ['ff','dd','cr','cv','dn','ws','fs','gf','me','pd']){const ok=i=>btHas(i,t)&&BT.s[i].u[t]>0&&BT.s[i].f!=='neutral'&&(k==='gv'||BTL.stat(BT.s[i].f,t,BT.s[i].up[t],btCfg().s[i].o.xu).s);if(!ok(0)&&!ok(1))continue;
   const c=i=>ok(i)?`<span class="bt-q ${BTC[i]}${BT.s[i][k][t]?' on':''}"><button type="button" class="bt-s" data-bm="${i},${t},${k},-1" aria-label="Less">−</button><output>${Math.min(BT.s[i][k][t]||0,BT.s[i].u[t])}</output><button type="button" class="bt-s" data-bm="${i},${t},${k},1" aria-label="More">+</button></span>`:'<span class="bt-z"></span>';
-  out.push(`<div class="bt-x">${c(0)}<span class="bt-t"><b>${BTN[t]}</b><small>${w}</small></span>${c(1)}</div>`)}return out.join('')}
+  out.push(`<div class="bt-x">${c(0)}<span class="bt-t"><b>${btNm(BTN[t],[kindIcon({t:'Unit',u:BTN[t]}),''])}</b><small>${w}</small></span>${c(1)}</div>`)}return out.join('')}
 const BTNO='<p class="bt-a">Add units first.</p>',btMOn=()=>[0,1].map(i=>{const S=BT.s[i];return ['dm','gv'].reduce((a,k)=>a+Object.keys(S[k]).reduce((b,t)=>b+(btHas(i,t)?Math.min(S[k][t],S.u[t]||0):0),0),0)});
 const btOn=(rows)=>[0,1].map(i=>rows.filter(x=>!(x[4]||{}).g&&BT.s[i].o[x[0]]&&btIs(x,i)).length);
 function btGroup(id,name,pic,body,on,g){const wide=typeof matchMedia==='function'&&matchMedia('(min-width:1000px)').matches,open=wide?!BTOP.has('-'+id):BTOP.has(id);return `<details class="bt-g" data-bg="${id}"${open?' open':''}><summary><img class="dk" src="/img/sym/${pic}.webp" width="240" height="147" alt="">${SYL.has(pic)?`<img class="lt" src="/img/sym/${pic}-l.webp" width="240" height="147" alt="">`:''}<b>${esc(name)}</b><span class="bt-i">${btBadge(on,g)}</span></summary>${body}</details>`}
@@ -1074,7 +1087,7 @@ const btBadge=(on,g)=>on.map((n,i)=>n?`<i class="${BTC[i]}">${n}</i>`:'').join('
 function btGroups(){let h='';for(const [id,n,pic,rows] of BTO){const r=rows.map(btOpt).join('');let b=r,nm=n;
   if(id==='fac'){const a=[0,1].map(i=>(BTA[BT.s[i].f]||[])[BT.m]||'');if(a[0]||a[1])b=`<p class="bt-a"><span>${a[0]?'Always counted: '+esc(a[0]):''}</span><span>${a[1]?'Always counted: '+esc(a[1]):''}</span></p>`+b;nm=[...new Set([0,1].filter(i=>BT.s[i].f&&BT.s[i].f!=='neutral').map(i=>btName(BT.s[i].f)))].join(' and ')}
   if(b)h+=btGroup(id,nm,pic,b,btOn(rows),rows.filter(x=>btLaw(x)&&BT.e[x[0]]).length);if(id==='tac')h+=btGroup('mark','Damaged or galvanized units','units',btMarks()||BTNO,btMOn())}
- return h+`<details class="bt-g" data-bg="how"${BTOP.has('how')?' open':''}><summary><b>How it is counted</b></summary><div class="bt-h"><p>The fight is played 40,000 times by the rules, so a number can be off by about half a percent.</p><p>Every side plays its cards at the first moment that makes sense: bonuses in round 1, Direct Hit when the best ship sustains, Shields Holding against 2 or more hits, Brother Milor after Van Hauge. Damage goes to units that can sustain first, then the cheapest unit is lost.</p><p>Units that join or leave because of a card, like Ghost Squad or Reveal Prototype, are simply entered above. Homebrew and Twilight's Fall are not part of it.</p></div></details>`}
+ return h+`<details class="bt-g" data-bg="how"${BTOP.has('how')?' open':''}><summary><b>How it is counted</b></summary><div class="bt-h"><p>The fight is played 40,000 times by the rules, so a number can be off by about half a percent.</p><p>Every side plays its cards at the first moment that makes sense: bonuses in round 1, Direct Hit when the best ship sustains, Shields Holding against 2 or more hits, Brother Milor after Van Hauge. Temporal Command Suite and Ssruu go to the agent that helps most, first Brother Milor, then Tellurian. Damage goes to units that can sustain first, then the cheapest unit is lost.</p><p>Units that join or leave because of a card, like Ghost Squad or Reveal Prototype, are simply entered above. Homebrew and Twilight's Fall are not part of it.</p></div></details>`}
 function batHtml(){btGet();return `<div class="btl"><div class="bt-hd"><h2>Combat calculator</h2><div class="bt-m" role="group" aria-label="Kind of combat"><button type="button" data-bk="0" aria-pressed="${!BT.m}">Space</button><button type="button" data-bk="1" aria-pressed="${!!BT.m}">Ground</button></div></div>
 <div class="bt-2"><div class="bt-1"><div class="bt-in"><div class="bt-top">${btHead(0)}<div class="bt-o" aria-live="polite">${btResult()}</div>${btHead(1)}</div><div id="btpick">${btPick()}</div><div id="btrows">${btRows()}</div><p id="btnote" hidden></p><div class="bt-y"><button type="button" class="cmpo" data-bw="swap">Swap sides</button><button type="button" class="cmpo" data-bw="clear">Clear</button></div><div id="btleft">${btLeft()}</div></div></div><div class="bt-3" id="btopts">${btGroups()}</div></div></div>`}
 /* ---- result ---- */
@@ -1110,6 +1123,7 @@ const btFind=(k,i)=>{for(const g of BTO)for(const x of g[3])if(x[0]===k&&(i==nul
 function btOption(i,k,v){const [g,x]=btFind(k,i),S=BT.s[i];if(!x)return;if(v)S.o[k]=v;else delete S.o[k];
  if(k[1]==='_'&&v){const p=k.split('_');if(p[0]==='u')for(const q of Object.keys(S.o))if(q!==k&&q.startsWith('u_'+p[1]+'_'))delete S.o[q]}
  if(k==='bl'||k==='vt'||k[1]==='_'||k==='ww'){btRe('ro');return}
+ if(k==='tc'||k==='sr'||BTAG.includes(k)&&btAgain(i)[1]){btRe('o');return}
  document.querySelectorAll(`.btl [data-bg="${g[0]}"] .bt-x`).forEach(r=>{const e=r.querySelector(`[data-bo^="${i},${k}"]`);if(e){const h=btHold(),had=r.contains(document.activeElement)&&document.activeElement.tagName!=='INPUT';if(!r.contains(document.activeElement)||had){r.outerHTML=btOpt(x);if(had&&h){const n=document.querySelector('.btl '+h);if(n)n.focus({preventScroll:true})}}}});btBadges(g[0]);btSave();btRun()}
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;if(ev.target.closest('#bto')){if(st.bat)return;push();resetSt();st.bat='1';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)});return}
  const q=s=>ev.target.closest('.btl '+s);if(!q('*'))return;let b;
