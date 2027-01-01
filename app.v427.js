@@ -661,6 +661,7 @@ function plan(cfg,i){
  const val=k=>k.n*pr(k.need0)*(k.jf?1.3:1),worth=(k,w)=>(w?val(k)*100+k.co:k.co*100+val(k))+k.g*.4,NO=[0,1,2,3,4,6,5,1,0,2,9,9],all=()=>K.map((_,k)=>k),sail=k=>k.t===FF&&gr?-1e6:0;
  A.ord=all().sort((a,b)=>A.neu?NO[K[a].t]-NO[K[b].t]:sail(K[a])+worth(K[a],o.lp)-sail(K[b])-worth(K[b],o.lp));
  A.best=all().sort((a,b)=>worth(K[b])-worth(K[a]));
+ A.vl=K.map(val);
  A.sus=all().filter(k=>K[k].s).sort((a,b)=>K[b].rep-K[a].rep||K[b].i-K[a].i||K[a].co-K[b].co);
  /* Z-Grav Eidolons and the ground forces beside The Alastor join at the start of the space combat: before that they are no ships */
  A.late=all().filter(k=>K[k].late).sort((a,b)=>worth(K[a])-worth(K[b]));
@@ -703,6 +704,8 @@ function make(cfg,seed){
   /* Quantum Manipulators in the space area */
   if(!gr&&inC&&S.qm>0&&!mute(i)){const q=Math.min(S.qm,S.h+S.hn);S.qm-=q;off(S,q)}}
  const canS=(i,k)=>P[i].K[k].s&&ST[i].u[k]-ST[i].l[k]>0;
+ /* Direct Hit waits while a clearly better ship can still sustain */
+ const hold=(i,k)=>{const K=P[i].K,S=ST[i],v=1.3*P[i].vl[k];let m=0;for(const j of P[i].sus)if(j!==k&&P[i].vl[j]>v&&!K[j].i&&!(S.gt===DN&&K[j].t===DN)&&canS(i,j))m+=S.u[j]-S.l[j];return m>0&&m>=ST[1-i].dh};
  function sustain(i,src){const S=ST[i],A=P[i],K=A.K,H=S.h+S.hn,ua=src==='sc'||src==='bomb'||src==='afb';if(H<1||!A.anyS||noSus(i,src))return false;let k=-1,mv=false;
   if(S.ms&&!S.mvu&&!gr)for(const j of A.ord)if(K[j].t!==FF&&!K[j].s&&S.u[j]-S.l[j]>0){k=j;mv=true;break}
   if(k<0){
@@ -712,7 +715,7 @@ function make(cfg,seed){
   const q=K[k],O=ST[1-i];if(S.hn>0)S.hn--;else S.h--;if(A.o.ne){if(S.hn>0)S.hn--;else if(S.h>0)S.h--}
   if(mv)S.mvu=true;S.u[k]--;S.d[k]++;S.w[k]++;S.wd=true;
   if(inC){if(!gr){if(S.rs){S.rs=0;O.h+=2}}else if(A.f==='sardakk'&&q.t===ME&&!E.aw)O.h++}
-  if(O.dh>0&&!q.i&&!(S.gt===DN&&q.t===DN)&&(q.ship||q.eid||(E.ww&&q.t===ME))){O.dh--;kill(i,k);flush();return true}
+  if(O.dh>0&&!q.i&&!(S.gt===DN&&q.t===DN)&&(q.ship||q.eid||(E.ww&&q.t===ME))&&!hold(i,k)){O.dh--;kill(i,k);flush();return true}
   /* Dynamo, here or in an adjacent system: 2 influence repair a unit that just used Sustain Damage */
   if(S.dy>0&&A.x.empyrean&&(gr||!A.n('fs')||fsOn(i))){S.dy--;S.d[k]--;S.w[k]--;S.u[k]++;S.l[k]++;S.ld=true}
   return true}
@@ -748,7 +751,7 @@ function make(cfg,seed){
     if(t>=0){const g=B.kid[t];if(kill(1-i,g[0])||kill(1-i,g[1]))S.vh--}}
    if(!gr&&inC&&S.ct){let v=99,m=99;for(let k=0;k<N;k++){if(D[k])v=Math.min(v,K[k].c);if(alive(i,k))m=Math.min(m,K[k].c)}/* not kept for too long: as soon as the lost ship hits half as often as the best one left */if(2*pr(v)>=pr(m)){S.ct=0;for(let y=0;y<2;y++)if(R10()>=v)for(const k of B.ord)if(kill(1-i,k))break}}
    if(inC&&B.o.ts&&O.gt<0&&!O.gdu){const t=[FF,DD,CR,CV,DN,GF][B.o.ts-1];if(t===undefined)O.gdu=1;else{O.gt=t;const q=B.kid[t];O.gd=q?Math.max(0,B.K[q[0]].c-stat(A.f,T[t],1).c):0}}
-   if(inC&&S.mi>0&&A.kid[gr?GF:FF]){S.mi--;plus(i,gr?GF:FF,2)}
+   /* beside Van Hauge the agent waits until the flagship has taken every ship with it */if(inC&&S.mi>0&&A.kid[gr?GF:FF]&&!(!gr&&A.x.yin&&fsOn(i))){S.mi--;plus(i,gr?GF:FF,2)}
    if(S.db>0){let bk=-1,bv=0;for(let k=0;k<N;k++)if(!K[k].g&&!K[k].cav&&alive(i,k)){const v=pr(K[k].need0)+(K[k].jf?.4:0);if(v>bv){bv=v;bk=k}}if(bk>=0&&galv(i,bk))S.db--}
    if(S.lk){let v=99;for(let k=0;k<N;k++)if(K[k].g&&D[k])v=Math.min(v,K[k].c);
     if(v<99){S.lk=0;for(let k=0;k<B.N;k++){const u=O.u[k],q=O.d[k];for(let y=q+u;y>0;y--)if(R10()>=v){if(y>u)O.d[k]--;else O.u[k]--;gone(O,B.K[k].t,1);O.dead[k]++;O.nd++}if(O.w[k]>O.d[k])O.w[k]=O.d[k]}}}
@@ -788,7 +791,7 @@ function make(cfg,seed){
   for(const k of A.sus){if(!K[k].rep)break;if(S.d[k]){S.u[k]+=S.d[k];S.d[k]=0}}
   if(S.er)emergency(i);if(S.mb>0){S.mb--;S.rm=MB}if(S.su){S.su=0;S.rm++}
   if(gr){if(S.sa){S.xd=S.sa;S.sa=0}if(S.ft)S.r1=1;
-   if(S.dr>0&&!E.aw&&num(i,ME)<POOL[ME]){const q=A.kid[GF],k=S.u[q[0]]?q[0]:q[1];if(S.u[k]>0){S.u[k]--;gone(S,GF,1);plus(i,ME,1);S.dr--}}}
+   if(S.dr>0&&!E.aw&&!mute(i)&&num(i,ME)<POOL[ME]){/* Deploy is a unit ability */const q=A.kid[GF],k=S.u[q[0]]?q[0]:q[1];if(S.u[k]>0){S.u[k]--;gone(S,GF,1);plus(i,ME,1);S.dr--}}}
   else{if(S.la){S.xd=S.la;S.la=0}if(S.wf)S.r1=2;if(A.f==='letnev'&&S.tg>1){S.tg-=2;S.rr=1}}}
  /* round 1 starts together with the combat, so before the barrage: what is damaged in the barrage stays damaged until round 2 */
  const round1=()=>{if(ST[0].tot&&ST[1].tot){startRound(0,1);startRound(1,1)}};
@@ -841,7 +844,7 @@ function make(cfg,seed){
   ds:{ok:()=>true,go:i=>aimed(1-i,'start')},
   ic:{ok:i=>num(i,CR)+num(i,DD)>0&&ST[i].tot>1,go:i=>{const q=P[i].kid[num(i,DD)?DD:CR];kill(i,q[0])||kill(i,q[1]);flush();ST[1-i].hn++;settle('start')}},
   /* ground */
-  id:{ok:i=>num(1-i,GF)>0,go:i=>swap(i,P[i].o.id===2&&!E.aw?ME:GF)},
+  id:{ok:i=>num(1-i,GF)>0,go:i=>swap(i,P[i].o.id===2&&!E.aw&&!mute(i)?ME:GF)},
   gm:{ok:i=>num(1-i,GF)>0&&ST[1-i].tot>1,go:i=>swap(i,GF)},
   cg:{ok:()=>true,go:i=>plus(i,GF,1)},
   md:{ok:()=>true,go:i=>aimed(1-i,'start')}};
@@ -1021,7 +1024,7 @@ const BTO=[['fac','Faction pieces','abilities',[
 const BTA={arborec:['','Letani Behemoth'],argent:['Raid Formation, Quetzecoatl',''],bastion:['','A3 Valiance'],jolnar:['Fragile, J.N.S. Hylarim','Fragile, Shield Paling'],l1z1x:['[0.0.1]','Harrow, Annihilator'],letnev:['Arc Secundus','Arc Secundus'],mahact:['Arvicon Rex',''],mentak:['Ambush, Fourth Moon','Moll Terminus'],naalu:['','Matriarch'],naaz:['Visz El Vir, Z-Grav Eidolon','Visz El Vir'],nekro:['The Alastor',''],nomad:['Quantum Manipulator',''],ralnel:['Last Dispatch',''],sardakk:["Unrelenting, C'morran N'orr",'Unrelenting, Valkyrie Exoskeleton'],titans:['','Hel-Titan'],winnu:['Salai Sai Corian',''],xxcha:['Loncara Ssodu, Indomitus','Indomitus'],yin:['Van Hauge',''],neutral:['Units are lost in the order of their card','Units are lost in the order of their card']};
 const btSide=()=>({f:'',u:{},up:{},dm:{},gv:{},o:{}}),btNew=()=>({m:0,e:{},s:[btSide(),btSide()]});
 let BT=null,BTJ=0,BTR=null,BTPK=-1;const BTOP=new Set();
-function btGet(){if(BT)return BT;BT=btNew();try{const v=JSON.parse(localStorage.getItem('mecatol-battle')||'null');if(v&&Array.isArray(v.s)&&v.s.length===2){BT.m=v.m?1:0;const nums=o=>{const r={};for(const k in o||{})if(Number.isFinite(+o[k])&&+o[k]>0)r[k]=Math.min(99,Math.floor(+o[k]));return r};BT.e=nums(v.e);BT.s=v.s.map((s,i)=>({f:typeof s.f==='string'&&(s.f===''||BTL.FAC[s.f])&&!(s.f==='neutral'&&!i)?s.f:'',u:nums(s.u),up:nums(s.up),dm:nums(s.dm),gv:nums(s.gv),o:nums(s.o)}))}}catch(e){}return BT}
+function btGet(){if(BT)return BT;BT=btNew();try{const v=JSON.parse(localStorage.getItem('mecatol-battle')||'null');if(v&&Array.isArray(v.s)&&v.s.length===2){BT.m=v.m?1:0;const nums=o=>{const r={};for(const k in o||{})if(Number.isFinite(+o[k])&&+o[k]>0)r[k]=Math.min(99,Math.floor(+o[k]));return r};BT.e=nums(v.e);BT.s=v.s.map((s,i)=>({f:typeof s.f==='string'&&BTL.FAC[s.f]?s.f:'',u:nums(s.u),up:nums(s.up),dm:nums(s.dm),gv:nums(s.gv),o:nums(s.o)}))}}catch(e){}return BT}
 function btSave(){try{localStorage.setItem('mecatol-battle',JSON.stringify(BT))}catch(e){}}
 const btName=f=>f==='neutral'?'Neutral':f==='obsidian'?'Obsidian':f?rName(f):'';
 /* which units a side can have here */
@@ -1042,15 +1045,15 @@ const btAny=c=>c.s.every((s,i)=>{const u=s.u,n=t=>u[t]||0;return BT.m?(n('gf')+n
 const BTC=['a','d'],BTX=['attacker','defender'];
 const btPic=(t,i)=>`<img src="/img/u/${t}-${'rb'[i]}.webp" width="${BTS[t][0]}" height="${BTS[t][1]}" alt="">`;
 const btFacs=()=>FULL.filter(e=>e.t==='Faction'&&!e.hb&&e.s!=='TF').map(e=>[e.fk,rName(e.fk),e.n]).concat([['obsidian','Obsidian','The Obsidian']]).map(f=>f[0]==='firmament'?['firmament','Firmament','The Firmament']:f).sort((a,b)=>a[1].localeCompare(b[1]));
-const btEm=(f,i)=>f==='neutral'||!f?btPic('dn',i):`<img src="/img/em/${f==='firmament'?'firmament-f':f}.webp" width="136" height="136" alt="">`;
+const btEm=(f,i)=>f==='neutral'?'<img class="nt" src="/img/u/dn-n.webp" width="174" height="82" alt="">':!f?btPic('dn',i):`<img src="/img/em/${f==='firmament'?'firmament-f':f}.webp" width="136" height="136" alt="">`;
 function btCell(i,t){if(!t||!btHas(i,t))return `<div class="bt-c ${BTC[i]}"></div>`;const S=BT.s[i],vt=t==='me'&&S.f==='naaz'&&S.o.vt,n=vt?1:S.u[t]||0,w=BTN[t].toLowerCase()+' for the '+BTX[i];
  return `<div class="bt-c ${BTC[i]}${n?' on':''}" data-bc="${i},${t}"><button type="button" class="bt-s" data-bx="${i},${t},-1" aria-label="One less ${w}"${vt?' disabled':''}>−</button><span class="bt-p"><button type="button" class="bt-b" data-bx="${i},${t},1" tabindex="-1" aria-hidden="true"${vt?' disabled':''}>${btPic(t,i)}</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-bi="${i},${t}" aria-label="Number of ${w}" value="${n}"${vt?' disabled':''}></span><button type="button" class="bt-s" data-bx="${i},${t},1" aria-label="One more ${w}"${vt?' disabled':''}>+</button></div>`}
 const btUp=(i,t)=>{if(!t||!btHas(i,t))return '';const S=BT.s[i],ok=S.f!=='neutral'&&(BTII.includes(t)||t==='fs'&&S.f==='nomad')&&!(S.f==='nekro'&&Object.keys(S.o).some(k=>k.startsWith('u_'+t+'_')&&S.o[k]));return `<span class="bt-v ${BTC[i]}"><i data-bv="${i},${t}"></i>${ok?`<button type="button" class="bt-u ${BTC[i]}" data-bu="${i},${t}" aria-pressed="${!!S.up[t]}" aria-label="${BTN[t]} II for the ${BTX[i]}">II</button>`:'<span class="bt-u0"></span>'}</span>`};
 const btRow=(a,b)=>`<div class="bt-r${a===b?'':' two'}">${btCell(0,a)}<div class="bt-n">${a===b?`<b>${a==='pd'&&!BT.m?'PDS in range':BTN[a]}</b>`:`<b>${a?BTN[a]:''}</b><b>${b?BTN[b].replace(' ','<br>'):''}</b>`}${btUp(0,a)||'<span></span>'}${btUp(1,b)||'<span></span>'}</div>${btCell(1,b)}</div>`;
 function btRows(){if(!BT.m)return ['ff','dd','cr','cv','dn','ws','fs','me','gf','pd'].filter(t=>btHas(0,t)||btHas(1,t)).map(t=>btRow(t,t)).join('');
  const L=['ff','dn','ws','fs','cv','cr','dd'].filter(t=>btHas(0,t)),R=['pd','sd'];return btRow('gf','gf')+btRow('me','me')+Array.from({length:Math.max(L.length,R.length)},(_,k)=>btRow(L[k],R[k])).join('')}
-function btHead(i){const f=BT.s[i].f;return `<button type="button" class="bt-f ${BTC[i]}${f&&f!=='neutral'?'':' no'}" data-bf="${i}" aria-expanded="${BTPK===i}" aria-label="${f?btName(f)+', ':''}${BTX[i]}: choose a faction">${btEm(f,i)}<b${btName(f).length>10?' class="lg"':''}>${f?esc(btName(f)):'Faction'}</b><small>${i?'Defender':'Attacker'}</small></button>`}
-function btPick(){if(BTPK<0)return '';const i=BTPK,c=BT.s[i].f;return `<div class="bt-k ${BTC[i]}"><p>${i?'Who defends?':'Who attacks?'}</p><div class="hbg">${btFacs().map(([k,n,t])=>`<button type="button" class="rf${k===c?' on':''}" data-bp="${k}" title="${esc(t)}">${btEm(k,i)}<span>${esc(n)}</span></button>`).join('')}${i?`<button type="button" class="rf${c==='neutral'?' on':''}" data-bp="neutral">${btPic('dn',1)}<span>Neutral</span></button>`:''}<button type="button" class="rf${c?'':' on'}" data-bp="">${btPic('fs',i)}<span>No faction</span></button></div></div>`}
+function btHead(i){const f=BT.s[i].f;return `<button type="button" class="bt-f ${BTC[i]}${f?'':' no'}" data-bf="${i}" aria-expanded="${BTPK===i}" aria-label="${f?btName(f)+', ':''}${BTX[i]}: choose a faction">${btEm(f,i)}<b${btName(f).length>10?' class="lg"':''}>${f?esc(btName(f)):'Faction'}</b><small>${i?'Defender':'Attacker'}</small></button>`}
+function btPick(){if(BTPK<0)return '';const i=BTPK,c=BT.s[i].f;return `<div class="bt-k ${BTC[i]}"><p>${i?'Who defends?':'Who attacks?'}</p><div class="hbg">${btFacs().map(([k,n,t])=>`<button type="button" class="rf${k===c?' on':''}" data-bp="${k}" title="${esc(t)}">${btEm(k,i)}<span>${esc(n)}</span></button>`).join('')}<button type="button" class="rf${c==='neutral'?' on':''}" data-bp="neutral" title="Neutral units">${btEm('neutral',i)}<span>Neutral units</span></button></div></div>`}
 /* a switch for one side: empty, a tick or how often */
 function btSw(x,i){const F=x[4]||{},k=x[0],S=BT.s[i];if(F.g||!btIs(x,i))return '<span class="bt-z"></span>';const v=S.o[k]||0,l=esc(x[1])+' for the '+BTX[i];
  if(F.l)return `<select class="bt-l ${BTC[i]}${v?' on':''}" data-bq="${i},${k}" aria-label="${l}">${F.l.map((n,j)=>`<option value="${j}"${j===v?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
@@ -1071,7 +1074,7 @@ const btBadge=(on,g)=>on.map((n,i)=>n?`<i class="${BTC[i]}">${n}</i>`:'').join('
 function btGroups(){let h='';for(const [id,n,pic,rows] of BTO){const r=rows.map(btOpt).join('');let b=r,nm=n;
   if(id==='fac'){const a=[0,1].map(i=>(BTA[BT.s[i].f]||[])[BT.m]||'');if(a[0]||a[1])b=`<p class="bt-a"><span>${a[0]?'Always counted: '+esc(a[0]):''}</span><span>${a[1]?'Always counted: '+esc(a[1]):''}</span></p>`+b;nm=[...new Set([0,1].filter(i=>BT.s[i].f&&BT.s[i].f!=='neutral').map(i=>btName(BT.s[i].f)))].join(' and ')}
   if(b)h+=btGroup(id,nm,pic,b,btOn(rows),rows.filter(x=>btLaw(x)&&BT.e[x[0]]).length);if(id==='tac')h+=btGroup('mark','Damaged or galvanized units','units',btMarks()||BTNO,btMOn())}
- return h+`<details class="bt-g" data-bg="how"${BTOP.has('how')?' open':''}><summary><b>How it is counted</b></summary><div class="bt-h"><p>The fight is played 40,000 times by the rules, so a number can be off by about half a percent.</p><p>Every side plays its cards at the first moment that makes sense: bonuses in round 1, Direct Hit on the first ship that sustains, Shields Holding against 2 or more hits. Damage goes to units that can sustain first, then the cheapest unit is lost.</p><p>Units that join or leave because of a card, like Ghost Squad or Reveal Prototype, are simply entered above. Homebrew and Twilight's Fall are not part of it.</p></div></details>`}
+ return h+`<details class="bt-g" data-bg="how"${BTOP.has('how')?' open':''}><summary><b>How it is counted</b></summary><div class="bt-h"><p>The fight is played 40,000 times by the rules, so a number can be off by about half a percent.</p><p>Every side plays its cards at the first moment that makes sense: bonuses in round 1, Direct Hit when the best ship sustains, Shields Holding against 2 or more hits, Brother Milor after Van Hauge. Damage goes to units that can sustain first, then the cheapest unit is lost.</p><p>Units that join or leave because of a card, like Ghost Squad or Reveal Prototype, are simply entered above. Homebrew and Twilight's Fall are not part of it.</p></div></details>`}
 function batHtml(){btGet();return `<div class="btl"><div class="bt-hd"><h2>Battle calculator</h2><div class="bt-m" role="group" aria-label="Kind of combat"><button type="button" data-bk="0" aria-pressed="${!BT.m}">Space</button><button type="button" data-bk="1" aria-pressed="${!!BT.m}">Ground</button></div></div>
 <div class="bt-2"><div class="bt-1"><div class="bt-in"><div class="bt-top">${btHead(0)}<div class="bt-o" aria-live="polite">${btResult()}</div>${btHead(1)}</div><div id="btpick">${btPick()}</div><div id="btrows">${btRows()}</div><p id="btnote" hidden></p><div class="bt-y"><button type="button" class="cmpo" data-bw="swap">Swap sides</button><button type="button" class="cmpo" data-bw="clear">Clear</button></div><div id="btleft">${btLeft()}</div></div></div><div class="bt-3" id="btopts">${btGroups()}</div></div></div>`}
 /* ---- result ---- */
@@ -1093,6 +1096,9 @@ function btRun(){const id=++BTJ,c=btCfg();if(!btAny(c)){BTR=null;btDraw();btNeed
  const g=BTL.make(c,7),t0=performance.now();btNeeds(c,g);btNote(g);let next=0;
  const step=()=>{if(id!==BTJ||!document.querySelector('.btl'))return;const t=performance.now();do g.run(100);while(performance.now()-t<14&&g.R.n<40000);const d=performance.now()-t0;if(g.R.n>=40000||d>2500){BTR=g.R;btDraw();return}if(g.R.n>=next){next=Math.max(1500,g.R.n*5);BTR=g.R;btDraw()}setTimeout(step)};step()}
 /* ---- changes ---- */
+/* the factions open right under the result. Opened from further down: go up to them, and back again after the choice */
+let BTY=null;
+function btGo(y,was){if(BTPK<0){if(BTY!=null)scrollTo({top:BTY,behavior:'instant'});BTY=null;return}if(!was)BTY=null;const p=$('#btpick'),t=document.querySelector('.bt-top');if(!p||!t)return;const d=p.getBoundingClientRect().top-t.getBoundingClientRect().bottom;if(d<-2){if(!was)BTY=y;scrollBy({top:d,behavior:'instant'})}}
 const btHold=()=>{const d=document.activeElement;return d&&d.dataset?['bi','bo','bx','bu','be','bq','bm','bf'].map(k=>d.dataset[k]!=null?`[data-${k}="${d.dataset[k]}"]`:'').find(Boolean):''};
 function btRe(what){const h=btHold();btSave();if(what.includes('r'))$('#btrows').innerHTML=btRows();if(what.includes('p'))$('#btpick').innerHTML=btPick();if(what.includes('h'))document.querySelectorAll('.bt-f').forEach((b,i)=>b.outerHTML=btHead(i));if(what.includes('o'))$('#btopts').innerHTML=btGroups();
  if(h){const e=document.querySelector('.btl '+h);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}btRun()}
@@ -1113,9 +1119,9 @@ document.addEventListener('click',ev=>{if(!ev.target.closest)return;if(ev.target
  if(b=q('[data-be]')){const k=b.dataset.be;if(BT.e[k])delete BT.e[k];else BT.e[k]=1;if(k==='cn')delete BT.e.nb;if(k==='nb')delete BT.e.cn;btRe('o');return}
  if(b=q('[data-bm]')){const [i,t,k,d]=b.dataset.bm.split(','),S=BT.s[i],v=Math.max(0,Math.min(S.u[t]||0,(S[k][t]||0)+ +d));if(v)S[k][t]=v;else delete S[k][t];const h=btHold();btMarkRe();if(h){const e=document.querySelector('.btl '+h);if(e)e.focus({preventScroll:true})}btSave();btRun();return}
  if(b=q('[data-bk]')){const m=+b.dataset.bk;if(m!==BT.m){BT.m=m;BTPK=-1;document.querySelectorAll('.bt-m button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.bk===m)));btRe('rpho')}return}
- if(b=q('[data-bf]')){const i=+b.dataset.bf;BTPK=BTPK===i?-1:i;btRe('ph');return}
- if(b=q('[data-bp]')){BT.s[BTPK].f=b.dataset.bp;BTPK=-1;btRe('rpho');return}
- if(b=q('[data-bw]')){if(b.dataset.bw==='swap'){BT.s.reverse();if(BT.s[0].f==='neutral')BT.s[0].f=''}else{const f=BT.s.map(s=>s.f);BT={...btNew(),m:BT.m};BT.s.forEach((s,i)=>s.f=f[i])}BTPK=-1;btRe('rpho');return}
+ if(b=q('[data-bf]')){const i=+b.dataset.bf,y=scrollY,was=BTPK>=0;BTPK=BTPK===i?-1:i;btRe('ph');btGo(y,was);return}
+ if(b=q('[data-bp]')){BT.s[BTPK].f=b.dataset.bp;BTPK=-1;btRe('rpho');btGo();return}
+ if(b=q('[data-bw]')){if(b.dataset.bw==='swap')BT.s.reverse();else{const f=BT.s.map(s=>s.f);BT={...btNew(),m:BT.m};BT.s.forEach((s,i)=>s.f=f[i])}BTPK=-1;btRe('rpho');return}
  if(b=q('[data-bz]')){const e=BY[b.dataset.bz];if(!e)return;const p=tierOwn(e);if(p)pic(p).then(u=>{if(u){$('#lb img').src=u;$('#lb').hidden=false;ovSync()}});else go(e.id)}});
 /* holding + or − goes on counting */
 const BTH={t:0,skip:false},btStop=()=>{clearTimeout(BTH.t);BTH.t=0};
