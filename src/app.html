@@ -1411,7 +1411,7 @@ const BTO=[['fac','Faction pieces','abilities',[
   ['hi','Heart of Ixth','+1 or −1 on one die','re:heartofixth'],
   ['ma','Metali Void Armaments','Anti-Fighter Barrage 6 with 3 dice','re:metalivoidarmaments',{m:0}],
   ['ms','Metali Void Shielding','each time, one ship without it can sustain','re:metalivoidshielding',{m:0}],
-  ['lr','Lightrail Ordnance',['space docks in range: Space Cannon 5, 2 dice each','the space dock here: Space Cannon 5 with 2 dice'],'re:lightrailordnance',{w:[null,1],x:[4,1]}]]],
+  ['lr','Lightrail Ordnance',['space docks in range: Space Cannon 5, 2 dice each','the space dock here: Space Cannon 5 with 2 dice'],'re:lightrailordnance',{w:[null,1]}]]],
  ['law','Battlefield and laws','sys',[
   ['nb','Nebula','defender +1','rl:anomalies',{g:1,m:0}],
   ['cn','Nebula with Cosmic Phenomenae','defender +3','ge:cosmic_phenomenae',{g:1,m:0}],
@@ -1427,14 +1427,15 @@ const BTO=[['fac','Faction pieces','abilities',[
 const BTA={arborec:['','Letani Behemoth'],argent:['Raid Formation, Quetzecoatl',''],bastion:['','A3 Valiance'],jolnar:['Fragile, J.N.S. Hylarim','Fragile, Shield Paling'],l1z1x:['[0.0.1]','Harrow, Annihilator'],letnev:['Arc Secundus','Arc Secundus'],mahact:['Arvicon Rex',''],mentak:['Ambush, Fourth Moon','Moll Terminus'],naalu:['','Matriarch'],naaz:['Visz El Vir, Z-Grav Eidolon','Visz El Vir'],nekro:['The Alastor',''],nomad:['Quantum Manipulator',''],sardakk:["Unrelenting, C'morran N'orr",'Unrelenting, Valkyrie Exoskeleton'],titans:['','Hel-Titan'],winnu:['Salai Sai Corian',''],xxcha:['Loncara Ssodu, Indomitus','Indomitus'],yin:['Van Hauge',''],neutral:['Units are lost in the order of their card','Units are lost in the order of their card']};
 const btSide=()=>({f:'',u:{},up:{},dm:{},gv:{},o:{}}),btNew=()=>({m:0,e:{},s:[btSide(),btSide()]});
 let BT=null,BTJ=0,BTR=null,BTPK=-1;const BTOP=new Set();
-function btGet(){if(BT)return BT;BT=btNew();try{const v=JSON.parse(localStorage.getItem('mecatol-battle')||'null');if(v&&Array.isArray(v.s)&&v.s.length===2){BT.m=v.m?1:0;const nums=o=>{const r={};for(const k in o||{})if(Number.isFinite(+o[k])&&+o[k]>0)r[k]=Math.min(99,Math.floor(+o[k]));return r};BT.e=nums(v.e);BT.s=v.s.map((s,i)=>({f:typeof s.f==='string'&&BTL.FAC[s.f]?s.f:'',u:nums(s.u),up:nums(s.up),dm:nums(s.dm),gv:nums(s.gv),o:nums(s.o)}))}}catch(e){}return BT}
-function btSave(){try{localStorage.setItem('mecatol-battle',JSON.stringify(BT))}catch(e){}}
+function btGet(){if(BT)return BT;BT=btNew();try{const v=JSON.parse(localStorage.getItem('mecatol-battle')||'null');if(v&&Array.isArray(v.s)&&v.s.length===2){BT.m=v.m?1:0;const nums=o=>{const r={};for(const k in o||{})if(Number.isFinite(+o[k])&&+o[k]>0)r[k]=Math.min(99,Math.floor(+o[k]));return r};BT.e=nums(v.e);BT.s=v.s.map((s,i)=>({f:typeof s.f==='string'&&BTL.FAC[s.f]?s.f:'',u:nums(s.u),up:nums(s.up),dm:nums(s.dm),gv:nums(s.gv),o:nums(s.o)}));if(!(v.v>1))for(const s of BT.s)if(s.o.lr){if(!s.u.sd)s.u.sd=s.o.lr;s.o.lr=1}}}catch(e){}return BT}
+function btSave(){try{localStorage.setItem('mecatol-battle',JSON.stringify({...BT,v:2}))}catch(e){}}
 const btName=f=>f==='neutral'?'Neutral':f==='obsidian'?'Obsidian':f?rName(f):'';
 /* which units a side can have here */
 function btHas(i,t){const S=BT.s[i],f=S.f,z=k=>S.f==='nekro'&&S.o['z_'+k],bl=!i&&S.o.bl;if(t==='fs'&&!f)return false;
- if(!BT.m)return t==='me'?['naaz','nomad','xxcha','nekro'].includes(f):t==='gf'?f==='nekro':t!=='sd';
+ if(!BT.m)return t==='me'?['naaz','nomad','xxcha','nekro'].includes(f):t==='gf'?f==='nekro':t!=='sd'||!!S.o.lr&&f!=='neutral';
  if(t==='gf'||t==='me')return true;if(i)return t==='pd'||t==='sd';
  return t==='dn'||t==='ws'||(t==='ff'?f==='naalu'||z('naalu'):t==='fs'?bl||['cabal','letnev','naalu','naaz'].includes(f)||['letnev','naaz','naalu'].some(z):['dd','cr','cv'].includes(t)&&!!bl)}
+const btTop=t=>t==='sd'&&BT.m?1:99,btNum=(i,t)=>Math.min(BT.s[i].u[t]||0,btTop(t));
 const btIs=(x,i)=>{const F=x[4]||{},S=BT.s[i],w=Array.isArray(F.w)?F.w[BT.m]:F.w;return !(F.m!=null&&F.m!==BT.m&&!(F.ww&&BT.e.ww))&&(w==null||w===i)&&S.f!=='neutral'&&(!F.f||F.f.includes(S.f)||F.t&&S.f==='nekro'&&(!F.c||S.o[F.c]))&&!(F.nf&&F.nf.includes(S.f))&&!(F.ne&&F.ne.includes(BT.s[1-i].f))};
 const btLaw=x=>{const F=x[4]||{};return F.g&&!(F.m!=null&&F.m!==BT.m)};
 const btMax=x=>{const v=(x[4]||{}).x;return Array.isArray(v)?v[BT.m]:v||1};
@@ -1442,20 +1443,20 @@ const btMax=x=>{const v=(x[4]||{}).x;return Array.isArray(v)?v[BT.m]:v||1};
 const BTAG=['mi','te','tu','la','sa','db','vh'],btAgain=i=>{const o=BT.s[i].o,n=(o.tc?1:0)+(o.sr?1:0);return n?[BTAG.find(k=>o[k]&&btFind(k,i)[1]),n]:[]};
 /* what the page says, in the words of the engine */
 function btCfg(){const e={};for(const x of BTO.find(g=>g[0]==='law')[3])if(btLaw(x)&&BT.e[x[0]]){if(x[0]==='cn')e.nb=e.cp=1;else e[x[0]]=1}
- return {m:BT.m,e,s:BT.s.map((S,i)=>{const r={f:S.f,u:{},up:{},dm:{},gv:{},o:{}},neu=S.f==='neutral';for(const t in BTN)if(btHas(i,t)&&S.u[t]){r.u[t]=S.u[t];if(!neu)for(const k of ['up','dm','gv'])if(S[k][t])r[k][t]=S[k][t]}
-  for(const g of BTO)for(const x of g[3]){const k=x[0],v=S.o[k];if(!v||(x[4]||{}).g||!btIs(x,i))continue;if(k==='mx')r.o.mt=0;else if(k[1]==='_'){const [a,b,c]=k.split('_');if(a==='u')(r.o.xu=r.o.xu||{})[b]=c;else (r.o.z=r.o.z||[]).push(b)}else if(k!=='tc'&&k!=='sr')r.o[k]=(x[4]||{}).s||(x[4]||{}).l?v:Math.min(v,btMax(x))}
+ return {m:BT.m,e,s:BT.s.map((S,i)=>{const r={f:S.f,u:{},up:{},dm:{},gv:{},o:{}},neu=S.f==='neutral';for(const t in BTN)if(btHas(i,t)&&S.u[t]&&(t!=='sd'||BT.m)){r.u[t]=btNum(i,t);if(!neu)for(const k of ['up','dm','gv'])if(S[k][t])r[k][t]=S[k][t]}
+  for(const g of BTO)for(const x of g[3]){const k=x[0],v=S.o[k];if(!v||(x[4]||{}).g||!btIs(x,i))continue;if(k==='mx')r.o.mt=0;else if(k==='lr'){const n=btNum(i,'sd');if(n)r.o.lr=n}else if(k[1]==='_'){const [a,b,c]=k.split('_');if(a==='u')(r.o.xu=r.o.xu||{})[b]=c;else (r.o.z=r.o.z||[]).push(b)}else if(k!=='tc'&&k!=='sr')r.o[k]=(x[4]||{}).s||(x[4]||{}).l?v:Math.min(v,btMax(x))}
   const [a,n]=btAgain(i);if(a)r.o[a]+=n;if(!btHas(i,'pd'))delete r.u.pd;return r})}}
-const btAny=c=>c.s.every((s,i)=>{const u=s.u,n=t=>u[t]||0;return BT.m?(n('gf')+n('me')>0||s.f==='naaz'&&s.o.vt||(i?n('pd')>0:n('ff')>0&&n('fs')>0)):Object.keys(u).some(t=>!['pd','sd','me','gf'].includes(t))||s.f==='naaz'&&s.o.vt||i&&n('pd')>0});
+const btAny=c=>c.s.every((s,i)=>{const u=s.u,n=t=>u[t]||0;return BT.m?(n('gf')+n('me')>0||s.f==='naaz'&&s.o.vt||(i?n('pd')>0||s.o.lr>0:n('ff')>0&&n('fs')>0)):Object.keys(u).some(t=>!['pd','sd','me','gf'].includes(t))||s.f==='naaz'&&s.o.vt||i&&(n('pd')>0||s.o.lr>0)});
 /* ---- drawing ---- */
 const BTC=['a','d'],BTX=['attacker','defender'];
 const btPic=(t,i)=>`<img src="img/u/${t}-${'rb'[i]}.webp" width="${BTS[t][0]}" height="${BTS[t][1]}" alt="">`;
 const btFacs=()=>FULL.filter(e=>e.t==='Faction'&&!e.hb&&e.s!=='TF').map(e=>[e.fk,rName(e.fk),e.n]).concat([['obsidian','Obsidian','The Obsidian']]).map(f=>f[0]==='firmament'?['firmament','Firmament','The Firmament']:f).sort((a,b)=>a[1].localeCompare(b[1]));
 const btEm=(f,i)=>f==='neutral'?'<img class="nt" src="img/u/dn-n.webp" width="174" height="82" alt="">':!f?btPic('dn',i):`<img src="img/em/${f==='firmament'?'firmament-f':f}.webp" width="136" height="136" alt="">`;
-function btCell(i,t){if(!t||!btHas(i,t))return `<div class="bt-c ${BTC[i]}"></div>`;const S=BT.s[i],vt=t==='me'&&S.f==='naaz'&&S.o.vt,n=vt?1:S.u[t]||0,w=BTN[t].toLowerCase()+' for the '+BTX[i];
- return `<div class="bt-c ${BTC[i]}${n?' on':''}" data-bc="${i},${t}"><button type="button" class="bt-s" data-bx="${i},${t},-1" aria-label="One less ${w}"${vt?' disabled':''}>−</button><span class="bt-p"><button type="button" class="bt-b" data-bx="${i},${t},1" tabindex="-1" aria-hidden="true"${vt?' disabled':''}>${btPic(t,i)}</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-bi="${i},${t}" aria-label="Number of ${w}" value="${n}"${vt?' disabled':''}></span><button type="button" class="bt-s" data-bx="${i},${t},1" aria-label="One more ${w}"${vt?' disabled':''}>+</button></div>`}
+function btCell(i,t){if(!t||!btHas(i,t))return `<div class="bt-c ${BTC[i]}"></div>`;const S=BT.s[i],vt=t==='me'&&S.f==='naaz'&&S.o.vt,n=vt?1:btNum(i,t),w=BTN[t].toLowerCase()+' for the '+BTX[i];
+ return `<div class="bt-c ${BTC[i]}${n?' on':''}" data-bc="${i},${t}"><button type="button" class="bt-s" data-bx="${i},${t},-1" aria-label="One less ${w}"${vt?' disabled':''}>−</button><span class="bt-p"><button type="button" class="bt-b" data-bx="${i},${t},1" tabindex="-1" aria-hidden="true"${vt?' disabled':''}>${btPic(t,i)}</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-bi="${i},${t}" aria-label="Number of ${w}" value="${n}"${vt?' disabled':''}></span><button type="button" class="bt-s" data-bx="${i},${t},1" aria-label="One more ${w}"${vt||n>=btTop(t)?' disabled':''}>+</button></div>`}
 const btUp=(i,t)=>{if(!t||!btHas(i,t))return '';const S=BT.s[i],ok=S.f!=='neutral'&&(BTII.includes(t)||t==='fs'&&S.f==='nomad')&&!(S.f==='nekro'&&Object.keys(S.o).some(k=>k.startsWith('u_'+t+'_')&&S.o[k]));return `<span class="bt-v ${BTC[i]}"><i data-bv="${i},${t}"></i>${ok?`<button type="button" class="bt-u ${BTC[i]}" data-bu="${i},${t}" aria-pressed="${!!S.up[t]}" aria-label="${BTN[t]} II for the ${BTX[i]}">II</button>`:'<span class="bt-u0"></span>'}</span>`};
-const btRow=(a,b)=>`<div class="bt-r${a===b?'':' two'}">${btCell(0,a)}<div class="bt-n">${a===b?`<b>${a==='pd'&&!BT.m?'PDS in range':BTN[a]}</b>`:`<b>${a?BTN[a]:''}</b><b>${b?BTN[b].replace(' ','<br>'):''}</b>`}${btUp(0,a)||'<span></span>'}${btUp(1,b)||'<span></span>'}</div>${btCell(1,b)}</div>`;
-function btRows(){if(!BT.m)return ['ff','dd','cr','cv','dn','ws','fs','me','gf','pd'].filter(t=>btHas(0,t)||btHas(1,t)).map(t=>btRow(t,t)).join('');
+const btRow=(a,b)=>`<div class="bt-r${a===b?'':' two'}">${btCell(0,a)}<div class="bt-n">${a===b?`<b>${BT.m?BTN[a]:{pd:'PDS in range',sd:'Docks in range'}[a]||BTN[a]}</b>`:`<b>${a?BTN[a]:''}</b><b>${b?BTN[b].replace(' ','<br>'):''}</b>`}${btUp(0,a)||'<span></span>'}${btUp(1,b)||'<span></span>'}</div>${btCell(1,b)}</div>`;
+function btRows(){if(!BT.m)return ['ff','dd','cr','cv','dn','ws','fs','me','gf','pd','sd'].filter(t=>btHas(0,t)||btHas(1,t)).map(t=>btRow(t,t)).join('');
  const L=['ff','dn','ws','fs','cv','cr','dd'].filter(t=>btHas(0,t)),R=['pd','sd'];return btRow('gf','gf')+btRow('me','me')+Array.from({length:Math.max(L.length,R.length)},(_,k)=>btRow(L[k],R[k])).join('')}
 function btHead(i){const f=BT.s[i].f;return `<button type="button" class="bt-f ${BTC[i]}${f?'':' no'}" data-bf="${i}" aria-expanded="${BTPK===i}" aria-label="${f?btName(f)+', ':''}${BTX[i]}: choose a faction">${btEm(f,i)}<b${btName(f).length>10?' class="lg"':''}>${f?esc(btName(f)):'Faction'}</b><small>${i?'Defender':'Attacker'}</small></button>`}
 function btPick(){if(BTPK<0)return '';const i=BTPK,c=BT.s[i].f;return `<div class="bt-k ${BTC[i]}"><p>${i?'Who defends?':'Who attacks?'}</p><div class="hbg">${btFacs().map(([k,n,t])=>`<button type="button" class="rf${k===c?' on':''}" data-bp="${k}" title="${esc(t)}">${btEm(k,i)}<span>${esc(n)}</span></button>`).join('')}<button type="button" class="rf${c==='neutral'?' on':''}" data-bp="neutral" title="Neutral units">${btEm('neutral',i)}<span>Neutral units</span></button></div></div>`}
@@ -1502,8 +1503,8 @@ function btLeft(){const R=BTR;if(!R)return '';const T=BTL.T,f=x=>x>=9.95?String(
 function btNote(g){const n=$('#btnote');if(!n)return;const t=g&&g.blocked?'Planetary Shield stops the Bombardment.':'';n.textContent=t;n.hidden=!t}
 function btDraw(){const o=document.querySelector('.bt-o'),l=$('#btleft');if(o)o.innerHTML=btResult();if(l)l.innerHTML=btLeft()}
 /* what every unit needs to hit in round 1, with all bonuses */
-function btNeeds(c,g){const s=g?g.show():[{},{}];document.querySelectorAll('.btl [data-bv]').forEach(e=>{const [i,t]=e.dataset.bv.split(','),u=c.s[i].u[t]||(t==='me'&&c.s[i].o.vt);let h='';if(u){const q=s[i][t],o=c.s[i].o,en=c.s[1-i].o,P=BTL.stat(c.s[i].f,t,c.s[i].up[t],o.xu),w=(v,n)=>v>10?'–':Math.max(1,v)+'+'+(n>1?`<u>×${n}</u>`:''),as=o.as?1:0;
-  if(q&&t!=='sd')h=w(q[0],q[1]);else if(P.p&&(t==='pd'||!BT.m))h=w(P.p[0]-as+(en.am?1:0),P.p[1]);else if(BT.m&&!i&&(P.b||o.bl)&&t!=='gf'){const g=P.b||[6,1];h=w(g[0]-as+(en.bu?4:0),g[1])}}e.innerHTML=h})}
+function btNeeds(c,g){const s=g?g.show():[{},{}];document.querySelectorAll('.btl [data-bv]').forEach(e=>{const [i,t]=e.dataset.bv.split(','),u=t==='sd'?c.s[i].o.lr:c.s[i].u[t]||(t==='me'&&c.s[i].o.vt);let h='';if(u){const q=s[i][t],o=c.s[i].o,en=c.s[1-i].o,P=BTL.stat(c.s[i].f,t,c.s[i].up[t],o.xu),w=(v,n)=>v>10?'–':Math.max(1,v)+'+'+(n>1?`<u>×${n}</u>`:''),as=o.as?1:0;
+  if(t==='sd')h=w(5-as+(en.am?1:0),2);else if(q)h=w(q[0],q[1]);else if(P.p&&(t==='pd'||!BT.m))h=w(P.p[0]-as+(en.am?1:0),P.p[1]);else if(BT.m&&!i&&(P.b||o.bl)&&t!=='gf'){const g=P.b||[6,1];h=w(g[0]-as+(en.bu?4:0),g[1])}}e.innerHTML=h})}
 /* plays the fights in short pieces, so that the page never stops answering */
 function btRun(){const id=++BTJ,c=btCfg();if(!btAny(c)){BTR=null;btDraw();btNeeds(c,null);btNote();return}
  const g=BTL.make(c,7),t0=performance.now();btNeeds(c,g);btNote(g);let next=0;
@@ -1515,19 +1516,22 @@ function btGo(y,was){if(BTPK<0){if(BTY!=null)scrollTo({top:BTY,behavior:'instant
 const btHold=()=>{const d=document.activeElement;return d&&d.dataset?['bi','bo','bx','bu','be','bq','bm','bf'].map(k=>d.dataset[k]!=null?`[data-${k}="${d.dataset[k]}"]`:'').find(Boolean):''};
 function btRe(what){const h=btHold();btSave();if(what.includes('r'))$('#btrows').innerHTML=btRows();if(what.includes('p'))$('#btpick').innerHTML=btPick();if(what.includes('h'))document.querySelectorAll('.bt-f').forEach((b,i)=>b.outerHTML=btHead(i));if(what.includes('o'))$('#btopts').innerHTML=btGroups();
  if(h){const e=document.querySelector('.btl '+h);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}btRun()}
-function btSet(i,t,v){const S=BT.s[i],had=S.u[t]||0;v=Math.max(0,Math.min(99,v));if(v)S.u[t]=v;else delete S.u[t];const c=document.querySelector(`.btl [data-bc="${i},${t}"]`);if(c){c.classList.toggle('on',v>0);const n=c.querySelector('input');if(n!==document.activeElement||+n.value!==v)n.value=v}btMarkRe();btSave();btRun();return had!==v}
+function btSet(i,t,v){const S=BT.s[i],had=S.u[t]||0;v=Math.max(0,Math.min(btTop(t),v));if(v)S.u[t]=v;else delete S.u[t];const c=document.querySelector(`.btl [data-bc="${i},${t}"]`);if(c){c.classList.toggle('on',v>0);const n=c.querySelector('input');if(n!==document.activeElement||+n.value!==v)n.value=v;if(btTop(t)<99)c.lastElementChild.disabled=v>=btTop(t)}btMarkRe();btSave();btRun();return had!==v}
 /* the rows for damaged units follow the units */
 function btMarkRe(){const g=document.querySelector('.btl [data-bg="mark"]');if(!g)return;const m=document.createElement('div');m.innerHTML=btMarks()||BTNO;while(g.children.length>1)g.lastElementChild.remove();g.append(...m.children);g.querySelector('.bt-i').innerHTML=btBadge(btMOn())}
 function btBadges(id){const g=document.querySelector(`.btl [data-bg="${id}"] .bt-i`),G=BTO.find(x=>x[0]===id);if(g&&G)g.innerHTML=btBadge(btOn(G[3]),G[3].filter(x=>btLaw(x)&&BT.e[x[0]]).length)}
 const btFind=(k,i)=>{for(const g of BTO)for(const x of g[3])if(x[0]===k&&(i==null||btIs(x,i)))return [g,x];return []};
-function btOption(i,k,v){const [g,x]=btFind(k,i),S=BT.s[i];if(!x)return;if(v)S.o[k]=v;else delete S.o[k];
+const btStay=(q,f)=>{const a=document.querySelector(q),y=a&&a.getBoundingClientRect().top;f();const b=document.querySelector(q);if(!a||!b)return;const d=b.getBoundingClientRect().top-y;if(Math.abs(d)>1)scrollBy({top:d,behavior:'instant'})};
+function btOption(i,k,v){const [g,x]=btFind(k,i),S=BT.s[i],was=S.o[k];if(!x)return;if(v)S.o[k]=v;else delete S.o[k];
+ /* Lightrail Ordnance brings a space dock along (2), and takes it away again */
+ if(k==='lr'){if(v&&!S.u.sd){S.u.sd=1;S.o.lr=2}else if(!v&&was===2&&S.u.sd===1)delete S.u.sd}
  if(k[1]==='_'&&v){const p=k.split('_');if(p[0]==='u')for(const q of Object.keys(S.o))if(q!==k&&q.startsWith('u_'+p[1]+'_'))delete S.o[q]}
- if(k==='bl'||k==='vt'||k[1]==='_'||k==='ww'){btRe('ro');return}
+ if(k==='bl'||k==='vt'||k==='lr'||k[1]==='_'||k==='ww'){btStay(`.btl [data-bo="${i},${k}"]`,()=>btRe('ro'));return}
  if(k==='tc'||k==='sr'||BTAG.includes(k)&&btAgain(i)[1]){btRe('o');return}
  document.querySelectorAll(`.btl [data-bg="${g[0]}"] .bt-x`).forEach(r=>{const e=r.querySelector(`[data-bo^="${i},${k}"]`);if(e){const h=btHold(),had=r.contains(document.activeElement)&&document.activeElement.tagName!=='INPUT';if(!r.contains(document.activeElement)||had){r.outerHTML=btOpt(x);if(had&&h){const n=document.querySelector('.btl '+h);if(n)n.focus({preventScroll:true})}}}});btBadges(g[0]);btSave();btRun()}
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;if(ev.target.closest('#bto')){if(st.bat)return;push();resetSt();st.bat='1';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)});return}
  const q=s=>ev.target.closest('.btl '+s);if(!q('*'))return;let b;
- if(b=q('[data-bx]')){if(BTH.skip){BTH.skip=false;return}const [i,t,d]=b.dataset.bx.split(',');btSet(+i,t,(BT.s[i].u[t]||0)+ +d);return}
+ if(b=q('[data-bx]')){if(BTH.skip){BTH.skip=false;return}const [i,t,d]=b.dataset.bx.split(',');btSet(+i,t,btNum(i,t)+ +d);return}
  if(b=q('[data-bu]')){const [i,t]=b.dataset.bu.split(','),S=BT.s[i];if(S.up[t])delete S.up[t];else S.up[t]=1;b.setAttribute('aria-pressed',String(!!S.up[t]));btMarkRe();btSave();btRun();return}
  if(b=q('[data-bo]')){const [i,k,d]=b.dataset.bo.split(','),[,x]=btFind(k,+i);if(!x)return;const v=BT.s[i].o[k]||0;if(d)btOption(+i,k,Math.max(0,Math.min(x[4].s,v+ +d)));else btOption(+i,k,v>=btMax(x)?0:v+1);return}
  if(b=q('[data-be]')){const k=b.dataset.be;if(BT.e[k])delete BT.e[k];else BT.e[k]=1;if(k==='cn')delete BT.e.nb;if(k==='nb')delete BT.e.cn;btRe('o');return}
@@ -1539,12 +1543,12 @@ document.addEventListener('click',ev=>{if(!ev.target.closest)return;if(ev.target
  if(b=q('[data-bz]')){const e=BY[b.dataset.bz];if(!e)return;const p=tierOwn(e);if(p)pic(p).then(u=>{if(u){$('#lb img').src=u;$('#lb').hidden=false;ovSync()}});else go(e.id)}});
 /* holding + or − goes on counting */
 const BTH={t:0,skip:false},btStop=()=>{clearTimeout(BTH.t);BTH.t=0};
-document.addEventListener('pointerdown',ev=>{const b=ev.target.closest&&ev.target.closest('.btl [data-bx]');if(!b||b.disabled||ev.button)return;BTH.skip=false;btStop();const [i,t,d]=b.dataset.bx.split(',');let w=170;const tick=()=>{BTH.skip=true;btSet(+i,t,(BT.s[i].u[t]||0)+ +d);w=Math.max(60,w*.88);BTH.t=setTimeout(tick,w)};BTH.t=setTimeout(tick,430)},{passive:true});
+document.addEventListener('pointerdown',ev=>{const b=ev.target.closest&&ev.target.closest('.btl [data-bx]');if(!b||b.disabled||ev.button)return;BTH.skip=false;btStop();const [i,t,d]=b.dataset.bx.split(',');let w=170;const tick=()=>{BTH.skip=true;btSet(+i,t,btNum(i,t)+ +d);w=Math.max(60,w*.88);BTH.t=setTimeout(tick,w)};BTH.t=setTimeout(tick,430)},{passive:true});
 for(const e of ['pointerup','pointercancel','pointerleave','scroll'])addEventListener(e,btStop,{passive:true,capture:e==='scroll'});
 document.addEventListener('contextmenu',ev=>{if(ev.target.closest&&ev.target.closest('.btl [data-bx]'))ev.preventDefault()});
 document.addEventListener('input',ev=>{const d=ev.target.dataset&&ev.target.dataset.bi;if(!d)return;const [i,t,o]=d.split(','),v=parseInt(ev.target.value.replace(/\D/g,''),10)||0;if(o){const [,x]=btFind(t,+i);if(x)btOption(+i,t,Math.min(x[4].s,v))}else btSet(+i,t,v)});
 document.addEventListener('focusin',ev=>{if(ev.target.dataset&&ev.target.dataset.bi)ev.target.select()});
-document.addEventListener('focusout',ev=>{const d=ev.target.dataset&&ev.target.dataset.bi;if(!d)return;const [i,t,o]=d.split(',');ev.target.value=(o?BT.s[i].o[t]:BT.s[i].u[t])||0});
+document.addEventListener('focusout',ev=>{const d=ev.target.dataset&&ev.target.dataset.bi;if(!d)return;const [i,t,o]=d.split(',');ev.target.value=o?BT.s[i].o[t]||0:btNum(i,t)});
 document.addEventListener('change',ev=>{const d=ev.target.dataset&&ev.target.dataset.bq;if(!d)return;const [i,k]=d.split(',');btOption(+i,k,+ev.target.value)});
 document.addEventListener('toggle',ev=>{const g=ev.target.dataset&&ev.target.dataset.bg;if(!g)return;const wide=matchMedia('(min-width:1000px)').matches&&g!=='how';if(wide){if(ev.target.open)BTOP.delete('-'+g);else BTOP.add('-'+g)}else if(ev.target.open)BTOP.add(g);else BTOP.delete(g)},true);
 /* ---------- tier maker: pictures are dragged from the pool into tiers. Every list is kept in this browser. ---------- */
@@ -2489,6 +2493,8 @@ body.tfm #bto{display:none!important}
 @media(min-width:1000px){.bt-in{height:100%}.btl .hbg{gap:9px 0}.btl .hbg .rf{flex-basis:16.666%;--e:46px;--f:13px}}
 @media(min-width:1000px) and (min-height:780px){.bt-in{height:auto;position:sticky;top:calc(var(--barh,0px) + 6px)}.bt-in .bt-top{position:static}}
 @media(min-width:1000px) and (max-height:929.98px){.bt-in .bt-top{padding:4px 0 6px}.bt-r{padding:3px 0}.bt-b{height:30px}.bt-b img{max-height:31px;max-width:62px}.bt-c{min-height:50px}.bt-p input{height:20px;line-height:20px;font-size:18px}.bt-y{margin:8px 0 0}#btleft h3{margin:8px 0 4px}#btleft p{margin:4px 0 0}}
+/* nine rows of units (docks in range) need the tighter form on higher screens too */
+@media(min-width:1000px) and (min-height:930px) and (max-height:1019.98px){.btl:has(.bt-r:nth-child(9)) .bt-in .bt-top{padding:4px 0 6px}.btl:has(.bt-r:nth-child(9)) .bt-r{padding:3px 0}.btl:has(.bt-r:nth-child(9)) .bt-b{height:30px}.btl:has(.bt-r:nth-child(9)) .bt-b img{max-height:31px;max-width:62px}.btl:has(.bt-r:nth-child(9)) .bt-c{min-height:50px}.btl:has(.bt-r:nth-child(9)) .bt-p input{height:20px;line-height:20px;font-size:18px}.btl:has(.bt-r:nth-child(9)) .bt-y{margin:8px 0 0}.btl:has(.bt-r:nth-child(9)) #btleft h3{margin:8px 0 4px}.btl:has(.bt-r:nth-child(9)) #btleft p{margin:4px 0 0}}
 </style>
 
 <script>(()=>{let q=0;const al=()=>{q=0;document.querySelectorAll('.tnm2').forEach(b=>{const r=b.closest('.trw'),tn=b.closest('.tn');b.classList.remove('abs');b.style.top=b.style.left='';if(!r||!tn)return;const p=r.querySelectorAll('.tp .tpi')[1],x=r.querySelector('.tx');if(!p||!x)return;const rr=r.getBoundingClientRect(),pr=p.getBoundingClientRect(),xr=x.getBoundingClientRect();if(pr.height<20||[...r.querySelectorAll('.tp .tpi img')].slice(0,2).some(i=>!i.naturalWidth)||(xr.top<pr.bottom-2&&xr.left<tn.getBoundingClientRect().right-2))return;b.classList.add('abs');b.style.top=(pr.top-rr.top+4)+'px';b.style.left=(tn.getBoundingClientRect().left-rr.left+parseFloat(getComputedStyle(tn).paddingLeft))+'px'})};const sc=()=>{if(!q)q=requestAnimationFrame(al)};addEventListener('resize',sc);document.addEventListener('load',e=>{if(e.target.tagName==='IMG')sc()},true);new MutationObserver(sc).observe(document.body,{childList:true,subtree:true})})()</script>
