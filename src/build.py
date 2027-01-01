@@ -164,7 +164,7 @@ def shell():
     b=rx(b,'<main>\n<div id="load">Loading card data…</div>\n','<main>\n<script>MA.top()</script>\n')
     b=rx(b,'<button type="button" id="cmpo" class="cmpo">Compare factions</button>','<a data-l id="cmpo" class="cmpo" href="/compare/">Compare factions</a>')
     b=rx(b,'<button id="tmo" type="button" title="Rank factions and cards in tiers">Tier maker</button>','<a data-l id="tmo" href="/tier-maker/" title="Rank factions and cards in tiers">Tier maker</a>')
-    b=rx(b,'<button id="bto" type="button" title="Work out the chances of a battle">Battle calculator</button>','<a data-l id="bto" href="/battle/" title="Work out the chances of a battle">Battle calculator</a>')
+    b=rx(b,'<button id="bto" type="button" title="Work out the odds of a combat">Combat calculator</button>','<a data-l id="bto" href="/combat-calculator/" title="Work out the odds of a combat">Combat calculator</a>')
     b=rx(b,'<button id="pvf" type="button" hidden></button><button id="nxf" type="button" hidden></button></div>','<a data-l id="pvf" hidden></a><a data-l id="nxf" hidden></a></div>\n<script>MA.back()</script>')
     b=rx(b,'</main>','<script>MA.end()</script>\n</main>')
     return b.strip()
@@ -253,7 +253,7 @@ def finish(PAGES,cards,frame):
         elif r.get('home'): d="Twilight's Fall reference for Twilight Imperium 4: every ability, genome, paradigm, unit upgrade, edict and action card, with card pictures." if tf else re.search(r'<meta name="description" content="([^"]*)"',src)[1].replace('&#39;',"'")
         elif st.get('cmp'): d=f'Put two or three Twilight Imperium 4 factions side by side: abilities, leaders, units, technologies and starting fleets{tf}.'
         elif st.get('tier'): d=f'Rank Twilight Imperium 4 factions, leaders, technologies, relics and other cards{tf}: drag the pictures into tiers and save the list as a picture.'
-        elif st.get('bat'): d='Twilight Imperium 4 battle calculator: enter the units of both sides for a space or ground combat and see the chances, with every official technology, action card, leader, relic and faction ability that counts.'
+        elif st.get('bat'): d='Twilight Imperium 4 combat calculator: enter the units of both sides for a space or ground combat and see the odds, with every official technology, action card, leader, relic and faction ability that counts.'
         elif u=='/my-table/': d="See the agents, commanders and heroes of every faction in your game side by side. Made for the Yssaril Tribes, the Mahact Gene-Sorcerers and the Myko-Mentori."
         elif u.endswith('/a-z/'): d=f'Every card, faction and rule of Twilight Imperium 4{tf} from A to Z.'
         else: d=f"{name} in Twilight's Fall (Twilight Imperium 4)" if tf else f'{name} in Twilight Imperium 4';d+=f": {re.sub(r'results?|entries',lambda m:'entry' if o['count'].startswith('1 ') else 'entries',o['count'])} with pictures, full text and rulings."
@@ -285,6 +285,8 @@ def main():
         for f in('app.build.js','__build.html'):
             if f in WROTE: os.remove(OUT+'/'+f);WROTE.discard(f)
     urls=finish(PAGES,cards,frame)
+    # the combat calculator was called battle calculator for a day: its first address leads on
+    put('battle/index.html',f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Combat calculator – {SITE}</title><meta name="robots" content="noindex"><link rel="canonical" href="{HOST}/combat-calculator/"><meta http-equiv="refresh" content="0;url=/combat-calculator/"><script>location.replace("/combat-calculator/")</script><p><a href="/combat-calculator/">Combat calculator</a></p></html>')
     nf=page(PAGES['/'][1]['html'].replace('<div id="home">','<div class="nf"><h2>This page does not exist</h2><p>The address may have changed. Search above, or pick a faction or category below.</p></div>\n<div id="home">',1),{'home':1,'nf':1,'dep':PAGES['/'][0]['dep'],'fsd':1},'Page not found – '+SITE,'This page does not exist.','/','noft',None,'\n<meta name="robots" content="noindex">')
     put('404.html',nf);put('robots.txt',f'User-agent: *\nAllow: /\nDisallow: /src/\nSitemap: {HOST}/sitemap.xml\n');put('.nojekyll','')
     put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{HOST}{u}</loc></url>\n' for u in sorted(set(urls)))+'</urlset>\n')

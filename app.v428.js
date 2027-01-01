@@ -247,7 +247,7 @@ function ringHtml(facs){const by=(a,b)=>rKey(a).localeCompare(rKey(b)),rest=[];l
 /* type, picture, name */
 const SYS=[['Faction ability','abilities','Abilities'],['Leader','leaders','Leaders'],['Unit','units','Units'],['Technology','tech','Technologies'],['Breakthrough','break','Breakthroughs'],['Promissory note','pn','Promissory notes'],['Monument','mon','Monuments'],['Relic','relic','Relics'],['Action card','action','Action cards'],['Agenda','agenda','Agendas'],['Objective','obj','Objectives'],['Exploration','expl','Explorations'],['Strategy card','strat','Strategy cards'],['System','sys','Systems'],['Galactic event','event','Events'],['Reference','rules','Rules'],['Codex','codex','Codex'],['Outdated','old','Outdated']];
 const SYT=[['FC','t-fc','Faction cards'],['Ab','t-ab','Abilities'],['Ge','t-ge','Genomes'],['UU','t-uu','Unit upgrades'],['Pa','t-pa','Paradigms'],['AC','t-ac','Action cards'],['Ed','t-ed','Edicts'],'Objective','Exploration','Relic',['SC','t-sc','Strategy cards'],'System','Reference'];
-const SYTOOL=[['bto','battle','Battle'],['cmpo','cmp','Compare'],['tmo','tier','Tier maker'],['idxb','az','A–Z index']];
+const SYTOOL=[['bto','battle','Combat calculator'],['cmpo','cmp','Compare'],['tmo','tier','Tier maker'],['idxb','az','A–Z index']];
 /* white symbols have a second picture for light pages */
 const SYL=new Set(['action','agenda','relic','pn','event','obj','az','expl','cmp','codex','mon','t-ab','t-ge','t-pa','t-uu','t-ac']);
 const csym=(at,k,n)=>`<button type="button" class="csym" ${at}>${SYL.has(k)?`<img class="dk" src="/img/sym/${k}.webp" width="240" height="147" alt=""><img class="lt" src="/img/sym/${k}-l.webp" width="240" height="147" alt="" loading="lazy">`:`<img src="/img/sym/${k}.webp" width="240" height="147" alt="">`}<b>${esc(n)}</b></button>`,csymT=([t,k,n])=>csym(`data-bt="${esc(t)}"`,k,n);
@@ -581,7 +581,7 @@ SUBS.TFB=[['FC','Faction cards',e=>e.t==='Faction card'],['SC','Strategy cards',
 SUBS.TF_Ab=[['Propulsion','Propulsion',e=>tfg(e)[0]===2],['Biotic','Biotic',e=>tfg(e)[0]===3],['Cybernetic','Cybernetic',e=>tfg(e)[0]===4],['Warfare','Warfare',e=>tfg(e)[0]===5],['Gen','Faction techs',e=>tfg(e)[0]===6],['Echo','Echoes',e=>tfg(e)[0]===7]];
 SUBS.TF_UU=[['Fs','Flagships',e=>/^Flagship/.test(e.u||'')],['Me','Mechs',e=>/^Mech/.test(e.u||'')],['Oth','Other units',e=>!/^(Flagship|Mech)/.test(e.u||'')]];
 SUBS.TF_AC=SUBS['Action card'];
-/* ---------- battle calculator: the engine. It plays the same fight many times, step by step by the rules, and counts how it ends.
+/* ---------- combat calculator: the engine. It plays the same fight many times, step by step by the rules, and counts how it ends.
  cfg  = {m:0 space | 1 ground, e:{battlefield}, s:[attacker, defender]}
  side = {f:faction, u:{ff:3}, up:{ff:1}, dm:{dn:1} damaged, gv:{gf:1} galvanized, o:{dh:2} cards and abilities} ---------- */
 const BTL=(()=>{
@@ -904,7 +904,7 @@ function make(cfg,seed){
   /* what every unit needs to hit in the first round, for the page */
   show(){for(let i=0;i<2;i++){const S=ST[i],A=P[i];S.u.set(A.u0);S.d.set(A.d0);S.tot=A.u0.reduce((s,v)=>s+v,0)+A.d0.reduce((s,v)=>s+v,0);S.ff=num(i,FF);S.rm=(A.o.mb?MB:0)+(A.o.su?1:0);S.xd=0}return P.map((A,i)=>{const r={};for(const t in A.kid){const k=A.kid[t][0];r[T[t]]=[need(i,k,1,!gr&&fsOn(i)),dice(i,k)]}return r})}}}
 return {T,make,plan,stat,BASE,FAC,COST,POOL,pr}})();
-/* ---------- battle calculator: the page. Units on both sides, everything official that can change the fight, and the chances at the top. ---------- */
+/* ---------- combat calculator: the page. Units on both sides, everything official that can change the fight, and the chances at the top. ---------- */
 const BTN={ff:'Fighter',dd:'Destroyer',cr:'Cruiser',cv:'Carrier',dn:'Dreadnought',ws:'War sun',fs:'Flagship',gf:'Infantry',me:'Mech',pd:'PDS',sd:'Space dock'},
  BTS={ff:[40,23],dd:[48,22],cr:[54,25],cv:[52,25],dn:[58,27],fs:[60,29],ws:[36,46],me:[30,36],gf:[27,35],pd:[33,41],sd:[36,36]},
  BTII=['ff','dd','cr','cv','dn','gf','pd'];
@@ -1024,7 +1024,7 @@ const BTO=[['fac','Faction pieces','abilities',[
 const BTA={arborec:['','Letani Behemoth'],argent:['Raid Formation, Quetzecoatl',''],bastion:['','A3 Valiance'],jolnar:['Fragile, J.N.S. Hylarim','Fragile, Shield Paling'],l1z1x:['[0.0.1]','Harrow, Annihilator'],letnev:['Arc Secundus','Arc Secundus'],mahact:['Arvicon Rex',''],mentak:['Ambush, Fourth Moon','Moll Terminus'],naalu:['','Matriarch'],naaz:['Visz El Vir, Z-Grav Eidolon','Visz El Vir'],nekro:['The Alastor',''],nomad:['Quantum Manipulator',''],ralnel:['Last Dispatch',''],sardakk:["Unrelenting, C'morran N'orr",'Unrelenting, Valkyrie Exoskeleton'],titans:['','Hel-Titan'],winnu:['Salai Sai Corian',''],xxcha:['Loncara Ssodu, Indomitus','Indomitus'],yin:['Van Hauge',''],neutral:['Units are lost in the order of their card','Units are lost in the order of their card']};
 const btSide=()=>({f:'',u:{},up:{},dm:{},gv:{},o:{}}),btNew=()=>({m:0,e:{},s:[btSide(),btSide()]});
 let BT=null,BTJ=0,BTR=null,BTPK=-1;const BTOP=new Set();
-function btGet(){if(BT)return BT;BT=btNew();try{const v=JSON.parse(localStorage.getItem('mecatol-battle')||'null');if(v&&Array.isArray(v.s)&&v.s.length===2){BT.m=v.m?1:0;const nums=o=>{const r={};for(const k in o||{})if(Number.isFinite(+o[k])&&+o[k]>0)r[k]=Math.min(99,Math.floor(+o[k]));return r};BT.e=nums(v.e);BT.s=v.s.map((s,i)=>({f:typeof s.f==='string'&&(s.f===''||BTL.FAC[s.f])&&!(s.f==='neutral'&&!i)?s.f:'',u:nums(s.u),up:nums(s.up),dm:nums(s.dm),gv:nums(s.gv),o:nums(s.o)}))}}catch(e){}return BT}
+function btGet(){if(BT)return BT;BT=btNew();try{const v=JSON.parse(localStorage.getItem('mecatol-battle')||'null');if(v&&Array.isArray(v.s)&&v.s.length===2){BT.m=v.m?1:0;const nums=o=>{const r={};for(const k in o||{})if(Number.isFinite(+o[k])&&+o[k]>0)r[k]=Math.min(99,Math.floor(+o[k]));return r};BT.e=nums(v.e);BT.s=v.s.map((s,i)=>({f:typeof s.f==='string'&&BTL.FAC[s.f]?s.f:'',u:nums(s.u),up:nums(s.up),dm:nums(s.dm),gv:nums(s.gv),o:nums(s.o)}))}}catch(e){}return BT}
 function btSave(){try{localStorage.setItem('mecatol-battle',JSON.stringify(BT))}catch(e){}}
 const btName=f=>f==='neutral'?'Neutral':f==='obsidian'?'Obsidian':f?rName(f):'';
 /* which units a side can have here */
@@ -1045,15 +1045,15 @@ const btAny=c=>c.s.every((s,i)=>{const u=s.u,n=t=>u[t]||0;return BT.m?(n('gf')+n
 const BTC=['a','d'],BTX=['attacker','defender'];
 const btPic=(t,i)=>`<img src="/img/u/${t}-${'rb'[i]}.webp" width="${BTS[t][0]}" height="${BTS[t][1]}" alt="">`;
 const btFacs=()=>FULL.filter(e=>e.t==='Faction'&&!e.hb&&e.s!=='TF').map(e=>[e.fk,rName(e.fk),e.n]).concat([['obsidian','Obsidian','The Obsidian']]).map(f=>f[0]==='firmament'?['firmament','Firmament','The Firmament']:f).sort((a,b)=>a[1].localeCompare(b[1]));
-const btEm=(f,i)=>f==='neutral'||!f?btPic('dn',i):`<img src="/img/em/${f==='firmament'?'firmament-f':f}.webp" width="136" height="136" alt="">`;
+const btEm=(f,i)=>f==='neutral'?'<img class="nt" src="/img/u/dn-n.webp" width="174" height="82" alt="">':!f?btPic('dn',i):`<img src="/img/em/${f==='firmament'?'firmament-f':f}.webp" width="136" height="136" alt="">`;
 function btCell(i,t){if(!t||!btHas(i,t))return `<div class="bt-c ${BTC[i]}"></div>`;const S=BT.s[i],vt=t==='me'&&S.f==='naaz'&&S.o.vt,n=vt?1:S.u[t]||0,w=BTN[t].toLowerCase()+' for the '+BTX[i];
  return `<div class="bt-c ${BTC[i]}${n?' on':''}" data-bc="${i},${t}"><button type="button" class="bt-s" data-bx="${i},${t},-1" aria-label="One less ${w}"${vt?' disabled':''}>−</button><span class="bt-p"><button type="button" class="bt-b" data-bx="${i},${t},1" tabindex="-1" aria-hidden="true"${vt?' disabled':''}>${btPic(t,i)}</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" data-bi="${i},${t}" aria-label="Number of ${w}" value="${n}"${vt?' disabled':''}></span><button type="button" class="bt-s" data-bx="${i},${t},1" aria-label="One more ${w}"${vt?' disabled':''}>+</button></div>`}
 const btUp=(i,t)=>{if(!t||!btHas(i,t))return '';const S=BT.s[i],ok=S.f!=='neutral'&&(BTII.includes(t)||t==='fs'&&S.f==='nomad')&&!(S.f==='nekro'&&Object.keys(S.o).some(k=>k.startsWith('u_'+t+'_')&&S.o[k]));return `<span class="bt-v ${BTC[i]}"><i data-bv="${i},${t}"></i>${ok?`<button type="button" class="bt-u ${BTC[i]}" data-bu="${i},${t}" aria-pressed="${!!S.up[t]}" aria-label="${BTN[t]} II for the ${BTX[i]}">II</button>`:'<span class="bt-u0"></span>'}</span>`};
 const btRow=(a,b)=>`<div class="bt-r${a===b?'':' two'}">${btCell(0,a)}<div class="bt-n">${a===b?`<b>${a==='pd'&&!BT.m?'PDS in range':BTN[a]}</b>`:`<b>${a?BTN[a]:''}</b><b>${b?BTN[b].replace(' ','<br>'):''}</b>`}${btUp(0,a)||'<span></span>'}${btUp(1,b)||'<span></span>'}</div>${btCell(1,b)}</div>`;
 function btRows(){if(!BT.m)return ['ff','dd','cr','cv','dn','ws','fs','me','gf','pd'].filter(t=>btHas(0,t)||btHas(1,t)).map(t=>btRow(t,t)).join('');
  const L=['ff','dn','ws','fs','cv','cr','dd'].filter(t=>btHas(0,t)),R=['pd','sd'];return btRow('gf','gf')+btRow('me','me')+Array.from({length:Math.max(L.length,R.length)},(_,k)=>btRow(L[k],R[k])).join('')}
-function btHead(i){const f=BT.s[i].f;return `<button type="button" class="bt-f ${BTC[i]}${f&&f!=='neutral'?'':' no'}" data-bf="${i}" aria-expanded="${BTPK===i}" aria-label="${f?btName(f)+', ':''}${BTX[i]}: choose a faction">${btEm(f,i)}<b${btName(f).length>10?' class="lg"':''}>${f?esc(btName(f)):'Faction'}</b><small>${i?'Defender':'Attacker'}</small></button>`}
-function btPick(){if(BTPK<0)return '';const i=BTPK,c=BT.s[i].f;return `<div class="bt-k ${BTC[i]}"><p>${i?'Who defends?':'Who attacks?'}</p><div class="hbg">${btFacs().map(([k,n,t])=>`<button type="button" class="rf${k===c?' on':''}" data-bp="${k}" title="${esc(t)}">${btEm(k,i)}<span>${esc(n)}</span></button>`).join('')}${i?`<button type="button" class="rf${c==='neutral'?' on':''}" data-bp="neutral">${btPic('dn',1)}<span>Neutral</span></button>`:''}<button type="button" class="rf${c?'':' on'}" data-bp="">${btPic('fs',i)}<span>No faction</span></button></div></div>`}
+function btHead(i){const f=BT.s[i].f;return `<button type="button" class="bt-f ${BTC[i]}${f?'':' no'}" data-bf="${i}" aria-expanded="${BTPK===i}" aria-label="${f?btName(f)+', ':''}${BTX[i]}: choose a faction">${btEm(f,i)}<b${btName(f).length>10?' class="lg"':''}>${f?esc(btName(f)):'Faction'}</b><small>${i?'Defender':'Attacker'}</small></button>`}
+function btPick(){if(BTPK<0)return '';const i=BTPK,c=BT.s[i].f;return `<div class="bt-k ${BTC[i]}"><p>${i?'Who defends?':'Who attacks?'}</p><div class="hbg">${btFacs().map(([k,n,t])=>`<button type="button" class="rf${k===c?' on':''}" data-bp="${k}" title="${esc(t)}">${btEm(k,i)}<span>${esc(n)}</span></button>`).join('')}<button type="button" class="rf${c==='neutral'?' on':''}" data-bp="neutral" title="Neutral units">${btEm('neutral',i)}<span>Neutral units</span></button></div></div>`}
 /* a switch for one side: empty, a tick or how often */
 function btSw(x,i){const F=x[4]||{},k=x[0],S=BT.s[i];if(F.g||!btIs(x,i))return '<span class="bt-z"></span>';const v=S.o[k]||0,l=esc(x[1])+' for the '+BTX[i];
  if(F.l)return `<select class="bt-l ${BTC[i]}${v?' on':''}" data-bq="${i},${k}" aria-label="${l}">${F.l.map((n,j)=>`<option value="${j}"${j===v?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
@@ -1075,7 +1075,7 @@ function btGroups(){let h='';for(const [id,n,pic,rows] of BTO){const r=rows.map(
   if(id==='fac'){const a=[0,1].map(i=>(BTA[BT.s[i].f]||[])[BT.m]||'');if(a[0]||a[1])b=`<p class="bt-a"><span>${a[0]?'Always counted: '+esc(a[0]):''}</span><span>${a[1]?'Always counted: '+esc(a[1]):''}</span></p>`+b;nm=[...new Set([0,1].filter(i=>BT.s[i].f&&BT.s[i].f!=='neutral').map(i=>btName(BT.s[i].f)))].join(' and ')}
   if(b)h+=btGroup(id,nm,pic,b,btOn(rows),rows.filter(x=>btLaw(x)&&BT.e[x[0]]).length);if(id==='tac')h+=btGroup('mark','Damaged or galvanized units','units',btMarks()||BTNO,btMOn())}
  return h+`<details class="bt-g" data-bg="how"${BTOP.has('how')?' open':''}><summary><b>How it is counted</b></summary><div class="bt-h"><p>The fight is played 40,000 times by the rules, so a number can be off by about half a percent.</p><p>Every side plays its cards at the first moment that makes sense: bonuses in round 1, Direct Hit when the best ship sustains, Shields Holding against 2 or more hits, Brother Milor after Van Hauge. Damage goes to units that can sustain first, then the cheapest unit is lost.</p><p>Units that join or leave because of a card, like Ghost Squad or Reveal Prototype, are simply entered above. Homebrew and Twilight's Fall are not part of it.</p></div></details>`}
-function batHtml(){btGet();return `<div class="btl"><div class="bt-hd"><h2>Battle calculator</h2><div class="bt-m" role="group" aria-label="Kind of combat"><button type="button" data-bk="0" aria-pressed="${!BT.m}">Space</button><button type="button" data-bk="1" aria-pressed="${!!BT.m}">Ground</button></div></div>
+function batHtml(){btGet();return `<div class="btl"><div class="bt-hd"><h2>Combat calculator</h2><div class="bt-m" role="group" aria-label="Kind of combat"><button type="button" data-bk="0" aria-pressed="${!BT.m}">Space</button><button type="button" data-bk="1" aria-pressed="${!!BT.m}">Ground</button></div></div>
 <div class="bt-2"><div class="bt-1"><div class="bt-in"><div class="bt-top">${btHead(0)}<div class="bt-o" aria-live="polite">${btResult()}</div>${btHead(1)}</div><div id="btpick">${btPick()}</div><div id="btrows">${btRows()}</div><p id="btnote" hidden></p><div class="bt-y"><button type="button" class="cmpo" data-bw="swap">Swap sides</button><button type="button" class="cmpo" data-bw="clear">Clear</button></div><div id="btleft">${btLeft()}</div></div></div><div class="bt-3" id="btopts">${btGroups()}</div></div></div>`}
 /* ---- result ---- */
 const btPc=v=>{const a=v.map(x=>x*100),r=a.map(Math.floor);let m=100-r.reduce((s,x)=>s+x,0);a.map((x,i)=>[x-r[i],i]).sort((p,q)=>q[0]-p[0]).slice(0,Math.max(0,m)).forEach(([,i])=>r[i]++);return r.map((x,i)=>v[i]>0&&x===0?'<1':v[i]<1&&x===100?'>99':String(x))};
@@ -1096,6 +1096,9 @@ function btRun(){const id=++BTJ,c=btCfg();if(!btAny(c)){BTR=null;btDraw();btNeed
  const g=BTL.make(c,7),t0=performance.now();btNeeds(c,g);btNote(g);let next=0;
  const step=()=>{if(id!==BTJ||!document.querySelector('.btl'))return;const t=performance.now();do g.run(100);while(performance.now()-t<14&&g.R.n<40000);const d=performance.now()-t0;if(g.R.n>=40000||d>2500){BTR=g.R;btDraw();return}if(g.R.n>=next){next=Math.max(1500,g.R.n*5);BTR=g.R;btDraw()}setTimeout(step)};step()}
 /* ---- changes ---- */
+/* the factions open right under the result. Opened from further down: go up to them, and back again after the choice */
+let BTY=null;
+function btGo(y,was){if(BTPK<0){if(BTY!=null)scrollTo({top:BTY,behavior:'instant'});BTY=null;return}if(!was)BTY=null;const p=$('#btpick'),t=document.querySelector('.bt-top');if(!p||!t)return;const d=p.getBoundingClientRect().top-t.getBoundingClientRect().bottom;if(d<-2){if(!was)BTY=y;scrollBy({top:d,behavior:'instant'})}}
 const btHold=()=>{const d=document.activeElement;return d&&d.dataset?['bi','bo','bx','bu','be','bq','bm','bf'].map(k=>d.dataset[k]!=null?`[data-${k}="${d.dataset[k]}"]`:'').find(Boolean):''};
 function btRe(what){const h=btHold();btSave();if(what.includes('r'))$('#btrows').innerHTML=btRows();if(what.includes('p'))$('#btpick').innerHTML=btPick();if(what.includes('h'))document.querySelectorAll('.bt-f').forEach((b,i)=>b.outerHTML=btHead(i));if(what.includes('o'))$('#btopts').innerHTML=btGroups();
  if(h){const e=document.querySelector('.btl '+h);if(e&&e!==document.activeElement)e.focus({preventScroll:true})}btRun()}
@@ -1116,9 +1119,9 @@ document.addEventListener('click',ev=>{if(!ev.target.closest)return;if(ev.target
  if(b=q('[data-be]')){const k=b.dataset.be;if(BT.e[k])delete BT.e[k];else BT.e[k]=1;if(k==='cn')delete BT.e.nb;if(k==='nb')delete BT.e.cn;btRe('o');return}
  if(b=q('[data-bm]')){const [i,t,k,d]=b.dataset.bm.split(','),S=BT.s[i],v=Math.max(0,Math.min(S.u[t]||0,(S[k][t]||0)+ +d));if(v)S[k][t]=v;else delete S[k][t];const h=btHold();btMarkRe();if(h){const e=document.querySelector('.btl '+h);if(e)e.focus({preventScroll:true})}btSave();btRun();return}
  if(b=q('[data-bk]')){const m=+b.dataset.bk;if(m!==BT.m){BT.m=m;BTPK=-1;document.querySelectorAll('.bt-m button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.bk===m)));btRe('rpho')}return}
- if(b=q('[data-bf]')){const i=+b.dataset.bf;BTPK=BTPK===i?-1:i;btRe('ph');return}
- if(b=q('[data-bp]')){BT.s[BTPK].f=b.dataset.bp;BTPK=-1;btRe('rpho');return}
- if(b=q('[data-bw]')){if(b.dataset.bw==='swap'){BT.s.reverse();if(BT.s[0].f==='neutral')BT.s[0].f=''}else{const f=BT.s.map(s=>s.f);BT={...btNew(),m:BT.m};BT.s.forEach((s,i)=>s.f=f[i])}BTPK=-1;btRe('rpho');return}
+ if(b=q('[data-bf]')){const i=+b.dataset.bf,y=scrollY,was=BTPK>=0;BTPK=BTPK===i?-1:i;btRe('ph');btGo(y,was);return}
+ if(b=q('[data-bp]')){BT.s[BTPK].f=b.dataset.bp;BTPK=-1;btRe('rpho');btGo();return}
+ if(b=q('[data-bw]')){if(b.dataset.bw==='swap')BT.s.reverse();else{const f=BT.s.map(s=>s.f);BT={...btNew(),m:BT.m};BT.s.forEach((s,i)=>s.f=f[i])}BTPK=-1;btRe('rpho');return}
  if(b=q('[data-bz]')){const e=BY[b.dataset.bz];if(!e)return;const p=tierOwn(e);if(p)pic(p).then(u=>{if(u){$('#lb img').src=u;$('#lb').hidden=false;ovSync()}});else go(e.id)}});
 /* holding + or − goes on counting */
 const BTH={t:0,skip:false},btStop=()=>{clearTimeout(BTH.t);BTH.t=0};
@@ -1334,7 +1337,7 @@ function sync(){$('#q').value=st.only?'':st.q;drawFt();drawFs();$('#ff').value=s
 const UICON={"Monument":"/ic/u-monument.webp","Carrier":"/ic/u-carrier.webp","Cruiser":"/ic/u-cruiser.webp","Destroyer":"/ic/u-destroyer.webp","Dreadnought":"/ic/u-dreadnought.webp","Fighter":"/ic/u-fighter.webp","Flagship":"/ic/u-flagship.webp","Infantry":"/ic/u-infantry.webp","Mech":"/ic/u-mech.webp","PDS":"/ic/u-pds.webp","Space Dock":"/ic/u-space-dock.webp","War Sun":"/ic/u-war-sun.webp"};
 
 const HIST=[];
-function label(x){if(x.cmp)return 'Compare factions';if(x.tier)return 'Tier maker';if(x.bat)return 'Battle calculator';if(x.t==='Reference'&&x.sub==='Idx')return 'A–Z index';if(x.t==='Leader'&&x.sub==='Table')return 'My table';if(x.tfc&&x.s==='TF'){const d=SUBS.TFB.find(y=>y[0]===x.tfc);if(d)return d[1]}if(x.f&&!x.q&&!x.t&&!x.s){const f=FULL.find(e=>e.fk===x.f);return f?f.n.replace(/^The /,''):'faction'}if(x.q)return '“'+x.q+'”';if(x.t)return PL(x.t);if(x.s)return SRCN[x.s];if(x.ts&&x.ts.length)return x.ts.map(PL).join(' + ');return 'start'}
+function label(x){if(x.cmp)return 'Compare factions';if(x.tier)return 'Tier maker';if(x.bat)return 'Combat calculator';if(x.t==='Reference'&&x.sub==='Idx')return 'A–Z index';if(x.t==='Leader'&&x.sub==='Table')return 'My table';if(x.tfc&&x.s==='TF'){const d=SUBS.TFB.find(y=>y[0]===x.tfc);if(d)return d[1]}if(x.f&&!x.q&&!x.t&&!x.s){const f=FULL.find(e=>e.fk===x.f);return f?f.n.replace(/^The /,''):'faction'}if(x.q)return '“'+x.q+'”';if(x.t)return PL(x.t);if(x.s)return SRCN[x.s];if(x.ts&&x.ts.length)return x.ts.map(PL).join(' + ');return 'start'}
 const FWD=[];let HCUR=0,HBASE=0,OVH=0,OVIGN=0,OVT=0;
 try{HBASE=HCUR=(history.state&&history.state.ma)||0;history.replaceState({...history.state,ma:HCUR},'',location.href)}catch(e){}
 const snap=()=>({st:{...st,ts:[...st.ts],sx:[...st.sx]},tf:TFM,y:scrollY});
@@ -1609,7 +1612,7 @@ function catUrl(x){const sub=(T,k)=>{const d=k&&(SUBS[T]||[]).find(y=>y[0]===k);
   return CAT[x.t]?BASE()+CAT[x.t]+'/'+sub(x.t,x.sub):''}
 function urlNow(){
   if(st.cmp){const s=cmpSel();return BASE()+'compare/'+(s.length?'?f='+s.join(','):'')}
-  if(st.bat)return '/battle/';
+  if(st.bat)return '/combat-calculator/';
   if(st.tier){const l=tierList();return BASE()+'tier-maker/'+(l===tierLists()[0]?'':'?of='+l[0])}
   if(st.only)return BY[st.only]&&cardUrl(BY[st.only])||BASE();
   if(st.q)return BASE()+'?q='+encodeURIComponent(st.q).replace(/%20/g,'+')+(CAT[st.rt0]?'&in='+CAT[st.rt0]:'');
@@ -1618,7 +1621,7 @@ function urlNow(){
 const SITE='Mecatol Archives',bare=n=>n.replace(/\s*Ω+/g,'').replace(/^The /,'');
 function titleNow(){const tf=TFM?" – Twilight's Fall":'';
   if(st.cmp){const n=cmpSel().map(k=>bare(FN[k]||k));return (n.length?'Compare '+n.join(', '):'Compare factions')+tf+' – '+SITE}
-  if(st.bat)return 'Battle calculator – '+SITE;
+  if(st.bat)return 'Combat calculator – '+SITE;
   if(st.tier){const l=tierList();return 'Tier maker'+(l===tierLists()[0]?'':': '+l[1])+tf+' – '+SITE}
   if(st.only){const e=BY[st.only];return e?`${e.n.replace(/\s*Ω+/g,'')} (${[IDXL(e).toLowerCase(),e.f&&FN[e.f]?bare(FN[e.f]):'',e.hb&&!(FBY[e.f]&&FBY[e.f].hb)?HBN[e.s].replace(' factions',''):''].filter(Boolean).join(', ')})${tf} – ${SITE}`:SITE}
   if(st.q)return `“${st.q}”${tf} – ${SITE}`;
@@ -1637,7 +1640,7 @@ function routeOf(p){const a=p.split('/').filter(x=>x&&x!=='index.html'),tf=a[0]=
   else if(x==='a-z')st={t:'Reference',sub:'Idx'};
   else if(x==='compare')st={cmp:'_'};
   else if(x==='tier-maker')st={tier:'factions'};
-  else if(x==='battle'&&!tf)st={bat:'1'};
+  else if((x==='combat-calculator'||x==='battle')&&!tf)st={bat:'1'};
   else if(x==='my-table')st={t:'Leader',sub:'Table'};
   else{const c=tf&&Object.keys(TFCAT).find(k=>TFCAT[k]===x),t=!c&&Object.keys(CAT).find(k=>CAT[k]===x);if(c)st={s:'TF',tfb:true,tfc:c,...sub('TF_'+c,y)};else if(t){st={t,...sub(t,y)};if(t==='Monument')hb=['Mon']}}
   return st&&{tf,st,hb:hb.filter(Boolean)}}
@@ -1649,7 +1652,7 @@ function hrefOf(a){let v;
   if((v=attr(a,'f'))!=null)return facUrl(v);
   if((v=attr(a,'bt'))!=null)return catUrl({t:v});
   if((v=attr(a,'tfc'))!=null)return catUrl({tfc:v});
-  if((v=attr(a,'press'))!=null)return {cmpo:BASE()+'compare/',tmo:BASE()+'tier-maker/',bto:'/battle/',idxb:BASE()+'a-z/'}[v]||'';
+  if((v=attr(a,'press'))!=null)return {cmpo:BASE()+'compare/',tmo:BASE()+'tier-maker/',bto:'/combat-calculator/',idxb:BASE()+'a-z/'}[v]||'';
   if((v=attr(a,'lsub'))!=null)return '/my-table/?me='+attr(a,'ltme');
   if((v=attr(a,'sub'))!=null)return catUrl({t:st.t,tfc:st.tfc,sub:v});
   if(/class="cmpb"/.test(a))return BASE()+'compare/?f='+attr(a,'k');
