@@ -253,7 +253,7 @@ def finish(PAGES,cards,frame):
         elif r.get('home'): d="Twilight's Fall reference for Twilight Imperium 4: every ability, genome, paradigm, unit upgrade, edict and action card, with card pictures." if tf else re.search(r'<meta name="description" content="([^"]*)"',src)[1].replace('&#39;',"'")
         elif st.get('cmp'): d=f'Put two or three Twilight Imperium 4 factions side by side: abilities, leaders, units, technologies and starting fleets{tf}.'
         elif st.get('tier'): d=f'Rank Twilight Imperium 4 factions, leaders, technologies, relics and other cards{tf}: drag the pictures into tiers and save the list as a picture.'
-        elif st.get('bat'): d='Twilight Imperium 4 combat calculator: enter the units of both sides for a space or ground combat and see the odds, with every official technology, action card, leader, relic and faction ability that counts.'
+        elif st.get('bat'): d='Twilight Imperium 4 combat calculator: enter the units of both sides for a space or ground combat and see the exact odds, with every technology, action card, leader, relic and faction ability that counts, official and homebrew.'
         elif u=='/my-table/': d="See the agents, commanders and heroes of every faction in your game side by side. Made for the Yssaril Tribes, the Mahact Gene-Sorcerers and the Myko-Mentori."
         elif u.endswith('/a-z/'): d=f'Every card, faction and rule of Twilight Imperium 4{tf} from A to Z.'
         else: d=f"{name} in Twilight's Fall (Twilight Imperium 4)" if tf else f'{name} in Twilight Imperium 4';d+=f": {re.sub(r'results?|entries',lambda m:'entry' if o['count'].startswith('1 ') else 'entries',o['count'])} with pictures, full text and rulings."
