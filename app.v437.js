@@ -1025,7 +1025,7 @@ function make(cfg,seed){
  /* round 1 starts together with the combat, so before the barrage: what is damaged in the barrage stays damaged until round 2 */
  const round1=()=>{if(ST[0].tot&&ST[1].tot){RD=1;ST[0].rn=ST[1].rn=0;startRound(0);startRound(1);if(ST[0].ng+ST[1].ng)reap()}};
  /* Proxima Targeting VI: the same roll against both sides */
- function proxima(i){const m=P[i].ua-(P[1].o.bu?4:0);for(const s of [1-i,i]){const h=ability(i,[[8,3,1]],m,'bomb',s===i);give(s,h);settle('bomb');if(!ST[0].tot||!ST[1].tot)return false}return true}
+ function proxima(i){const m=P[i].ua-(P[1].o.bu?4:0);/* the roll against your own ground forces comes in any case, even when nobody else is left */for(const s of [1-i,i])if(ST[s].tot){const h=ability(i,[[8,3,1]],m,'bomb',s===i);give(s,h);settle('bomb')}return ST[0].tot>0&&ST[1].tot>0}
  /* Trade Port II: its barrage is repeated in every round */
  function port(i){const A=P[i],O=ST[1-i];if(!A.sa||!A.sd||!A.up3||mute(i)||!O.ff)return;const h=Math.min(O.ff,ability(i,[[A.sa[0],A.sa[1],A.sd]],A.ua,'afb'));if(h)burn(1-i,h)}
  /* fighters destroyed by a barrage */
@@ -1685,7 +1685,8 @@ const BTQM='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" 
 BTO.forEach(g=>g[3].forEach((x,j)=>x.id=g[0]+j));
 /* cards of a set without a faction of its own carry the name of the set */
 const btPill=x=>{const h=(x[4]||{}).h;return h==='US'||h==='BRx'||h==='Abs'?`<i class="bt-pl" title="${esc(HBN[h])}">${SH[h]}</i>`:''};
-const btText=x=>`<span class="bt-tw${x[1].length>19?' lg':''}"><button type="button" class="bt-t" data-bz="${x[3]}"><b>${btNm(x[1],btIco(x[3]).map((h,j)=>j?h+btPill(x):h))}</b></button><button type="button" class="bt-hp" data-bh="${x.id}" aria-label="What ${esc(x[1])} does" aria-expanded="false">${BTQM}</button></span>`;
+const btAskB=x=>`<button type="button" class="bt-hp" data-bh="${x.id}" aria-label="What ${esc(x[1])} does" aria-expanded="false">${BTQM}</button>`;
+const btText=x=>`<span class="bt-tw${x[1].length>19?' lg':''}"><button type="button" class="bt-t" data-bz="${x[3]}"><b>${btNm(x[1],btIco(x[3]).map((h,j)=>j?h+btPill(x):h))}</b></button>${btAskB(x)}</span>`;
 /* only the part that matters here, where a card or rule says more */
 const BTTX={nb:/59\.3 (.+)/,cn:/Nebulae:\W*(.+)/,af:/Asteroid Fields:\W*(.+)/,sc:/^II\. (.+)/m,pw:/For: (.+)/,aw:/For: (.+)/,cw:/For: (.+)/,ca:/- (.+)/,tyr:/- (The Xxcha.+)/,slm:/- (While you control.+)/,pwa:/(That unit type loses[^.]+\.)/,pxa:/(applies \+1.+able\.)/},
  BTWW={mb:'With Wild, Wild Galaxy it is +2.',mj:'With Wild, Wild Galaxy it cancels all hits.',dh:'With Wild, Wild Galaxy it also works on mechs.',sh:'With Wild, Wild Galaxy it also works on the ground.'};
@@ -1706,6 +1707,11 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&BTQ)btAskOff()});
 function btOpt(x){const F=x[4]||{};if(F.g&&F.l)return btLaw(x)?`<div class="bt-x g">${btText(x)}<select class="bt-l e${BT.e[x[0]]?' on':''}" data-bq="e,${x[0]}" aria-label="${esc(x[1])}">${btList(x).map((n,j)=>`<option value="${j}"${j===(BT.e[x[0]]||0)?' selected':''}>${esc(n)}</option>`).join('')}</select></div>`:'';
  if(F.g)return btLaw(x)?`<div class="bt-x g">${btText(x)}<button type="button" class="bt-w e" data-be="${x[0]}" aria-pressed="${!!BT.e[x[0]]}" aria-label="${esc(x[1])}">${BT.e[x[0]]?'✓':''}</button></div>`:'';
  return btIs(x,0)||btIs(x,1)?`<div class="bt-x">${btSw(x,0)}${btText(x)}${btSw(x,1)}</div>`:''}
+/* the faction section: what the attacker's faction has stands on the left, what the defender's has on the right.
+   One entry: its name, under it the switch, the kind of card and the question mark. An emblem only where the card comes from another faction (Nekro) */
+function btFe(x,i){const [a,b]=btIco(x[3]),f=(BTIC[x[3]]||[])[0],o=BT.s[i].f,own=!f||f===o||f==='firmament'&&o==='obsidian';return `<div class="bt-fe ${BTC[i]}"><button type="button" class="bt-t" data-bz="${x[3]}"><b>${btNm(x[1],[own?'':a,btPill(x)])}</b></button><span class="bt-fs">${btSw(x,i)}${f?b:b||a}${btAskB(x)}</span></div>`}
+/* duo: an entry on each side; solo: one line for one entry, where the other side has nothing or far less */
+function btDuel(rows){const L=[0,1].map(i=>rows.filter(x=>btIs(x,i))),n=L.map(l=>l.length),lo=Math.min(...n),hi=Math.max(...n);let h='';for(let k=0;k<hi;k++)h+=`<div class="bt-x ${lo&&(k<lo||hi-lo<4)?'duo':'solo'}">${[0,1].map(i=>L[i][k]?btFe(L[i][k],i):'').join('')}</div>`;return h}
 /* units that start the fight damaged, or with a galvanize token */
 function btMarks(){const out=[];for(const [k,w] of [['dm','damaged'],['gv','galvanized']])for(const t of ['ff','dd','cr','cv','dn','ws','fs','gf','me','pd']){const ok=i=>btHas(i,t)&&BT.s[i].u[t]>0&&BT.s[i].f!=='neutral'&&(k==='gv'||BTL.stat(BT.s[i].f,t,BT.s[i].up[t],btCfg().s[i].o.xu).s);if(!ok(0)&&!ok(1))continue;
   const c=i=>ok(i)?`<span class="bt-q ${BTC[i]}${BT.s[i][k][t]?' on':''}"><button type="button" class="bt-s" data-bm="${i},${t},${k},-1" aria-label="Less">−</button><output>${Math.min(BT.s[i][k][t]||0,BT.s[i].u[t])}</output><button type="button" class="bt-s" data-bm="${i},${t},${k},1" aria-label="More">+</button></span>`:'<span class="bt-z"></span>';
@@ -1717,7 +1723,7 @@ function btGroup(id,name,pic,body,on,g,hd){const wide=typeof matchMedia==='funct
 const btBadge=(on,g)=>on.map((n,i)=>n?`<i class="${BTC[i]}">${n}</i>`:'').join('')+(g?`<i class="e">${g}</i>`:'');
 /* emblem against emblem; only one side with a faction: its emblem and its name */
 function btVs(){const F=[0,1].map(i=>BT.s[i].f).filter(f=>f&&f!=='neutral'),e=f=>btEm(f).replace('<img ','<img class="bt-ve" ').replace('alt=""',`alt="${F.length>1?esc(btName(f)):''}" title="${esc(btName(f))}"`);return F.length>1?`${e(F[0])}<b class="v">vs</b>${e(F[1])}`:F.length?e(F[0])+`<b>${esc(btName(F[0]))}</b>`:''}
-function btGroups(){let h='';for(const [id,n,pic,rows] of BTO){const r=rows.map(btOpt).join('');let b=r,hd='';
+function btGroups(){let h='';for(const [id,n,pic,rows] of BTO){const r=id==='fac'?btDuel(rows):rows.map(btOpt).join('');let b=r,hd='';
   if(id==='fac'){const a=[0,1].map(i=>(BTA[BT.s[i].f]||[])[BT.m]||'');if(a[0]||a[1])b=`<p class="bt-a"><span>${a[0]?'Always counted: '+esc(a[0]):''}</span><span>${a[1]?'Always counted: '+esc(a[1]):''}</span></p>`+b;hd=btVs()}
   if(b)h+=btGroup(id,n,pic,b,btOn(rows),rows.filter(x=>btLaw(x)&&BT.e[x[0]]).length,hd);if(id==='law')h+=btGroup('mark','Damaged or galvanized units','units',btMarks()||BTNO,btMOn())}
  return h+`<details class="bt-g" data-bg="how"${BTOP.has('how')?' open':''}><summary><b>How it is counted</b></summary><div class="bt-h"><p id="bthow">${btHow()}</p><p>Every side plays its cards at the first moment that makes sense: bonuses in round 1, Direct Hit when the best ship sustains, Shields Holding against 2 or more hits, Brother Milor after Van Hauge. Temporal Command Suite and Ssruu go to the agent that helps most, usually Brother Milor. Damage goes to units that can sustain first, then the cheapest unit is lost. Nobody retreats.</p><p>Units that join or leave because of a card, like Ghost Squad or Reveal Prototype, are simply entered above. Homebrew cards and factions appear when their set is switched on. Twilight's Fall is not part of it.</p></div></details>`}
@@ -1773,7 +1779,7 @@ function btOption(i,k,v){const [g,x]=btFind(k,i),S=BT.s[i],was=S.o[k];if(!x)retu
  if(k[1]==='_'&&v){const p=k.split('_');if(p[0]==='u')for(const q of Object.keys(S.o))if(q!==k&&q.startsWith('u_'+p[1]+'_'))delete S.o[q]}
  if(['bl','vt','lr','lrb','kap','dav','ww'].includes(k)||BTUP[k]||k[1]==='_'||BTX2.some(p=>p.includes(k))){btStay(`.btl [data-bo="${i},${k}"]`,()=>btRe('ro'));return}
  if(k==='tc'||k==='sr'||BTAG[BT.m].includes(k)&&btAgain(i)[1]){btRe('o');return}
- document.querySelectorAll(`.btl [data-bg="${g[0]}"] .bt-x`).forEach(r=>{const e=r.querySelector(`[data-bo^="${i},${k}"]`);if(e){const h=btHold(),had=r.contains(document.activeElement)&&document.activeElement.tagName!=='INPUT';if(!r.contains(document.activeElement)||had){r.outerHTML=btOpt(x);if(had&&h){const n=document.querySelector('.btl '+h);if(n)n.focus({preventScroll:true})}}}});btBadges(g[0]);btSave();btRun()}
+ const fe=g[0]==='fac';document.querySelectorAll(`.btl [data-bg="${g[0]}"] ${fe?'.bt-fe':'.bt-x'}`).forEach(r=>{const e=r.querySelector(`[data-bo^="${i},${k}"]`);if(e){const h=btHold(),had=r.contains(document.activeElement)&&document.activeElement.tagName!=='INPUT';if(!r.contains(document.activeElement)||had){r.outerHTML=fe?btFe(x,i):btOpt(x);if(had&&h){const n=document.querySelector('.btl '+h);if(n)n.focus({preventScroll:true})}}}});btBadges(g[0]);btSave();btRun()}
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;if(ev.target.closest('#bto')){if(st.bat)return;push();resetSt();st.bat='1';sync();window.scrollTo({top:$('main').offsetTop-(getComputedStyle($('.bar')).position==='sticky'?$('.bar').offsetHeight:0)});return}
  const q=s=>ev.target.closest('.btl '+s);if(!q('*'))return;let b;
  if(b=q('[data-bx]')){if(BTH.skip){BTH.skip=false;return}const [i,t,d]=b.dataset.bx.split(',');btSet(+i,t,btNum(i,t)+ +d);return}

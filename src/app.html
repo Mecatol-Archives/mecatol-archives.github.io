@@ -1431,7 +1431,7 @@ function make(cfg,seed){
  /* round 1 starts together with the combat, so before the barrage: what is damaged in the barrage stays damaged until round 2 */
  const round1=()=>{if(ST[0].tot&&ST[1].tot){RD=1;ST[0].rn=ST[1].rn=0;startRound(0);startRound(1);if(ST[0].ng+ST[1].ng)reap()}};
  /* Proxima Targeting VI: the same roll against both sides */
- function proxima(i){const m=P[i].ua-(P[1].o.bu?4:0);for(const s of [1-i,i]){const h=ability(i,[[8,3,1]],m,'bomb',s===i);give(s,h);settle('bomb');if(!ST[0].tot||!ST[1].tot)return false}return true}
+ function proxima(i){const m=P[i].ua-(P[1].o.bu?4:0);/* the roll against your own ground forces comes in any case, even when nobody else is left */for(const s of [1-i,i])if(ST[s].tot){const h=ability(i,[[8,3,1]],m,'bomb',s===i);give(s,h);settle('bomb')}return ST[0].tot>0&&ST[1].tot>0}
  /* Trade Port II: its barrage is repeated in every round */
  function port(i){const A=P[i],O=ST[1-i];if(!A.sa||!A.sd||!A.up3||mute(i)||!O.ff)return;const h=Math.min(O.ff,ability(i,[[A.sa[0],A.sa[1],A.sd]],A.ua,'afb'));if(h)burn(1-i,h)}
  /* fighters destroyed by a barrage */
