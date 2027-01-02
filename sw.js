@@ -1,7 +1,7 @@
 // Keeps the site quick and usable offline.
 // SITE changes with every update of the site, PICS only when a card picture changes.
-const SITE = 'ma-v437', PICS = 'ma-pics-07d4c8bd';
-const SHELL = ['/', '/app.v437.css', '/app.v437.js', '/head.v437.js', '/data.json', '/manifest.webmanifest', '/icon-192.png', '/img/logo.webp', '/img/mecatol.webp', '/img/stars.webp', '/img/starsw.webp',
+const SITE = 'ma-v438', PICS = 'ma-pics-07d4c8bd';
+const SHELL = ['/', '/app.v438.css', '/app.v438.js', '/head.v438.js', '/data.json', '/manifest.webmanifest', '/icon-192.png', '/img/logo.webp', '/img/mecatol.webp', '/img/stars.webp', '/img/starsw.webp',
   '/fonts/slider-ti4.woff2', '/fonts/ss3-400.woff2', '/fonts/ss3-400i.woff2', '/fonts/ss3-600.woff2', '/fonts/ss3-700.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SITE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));

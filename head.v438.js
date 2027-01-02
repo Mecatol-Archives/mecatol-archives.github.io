@@ -13,7 +13,8 @@
   s=M.s;
   /* offline, for a page that is not saved on this device, the start page is sent instead: the script then draws the right view */
   M.lost=!!p.home&&!p.nf&&!/^\/(twilights-fall\/)?(index\.html)?$/.test(location.pathname);
-  if(M.lost||p.home&&(/[?&]q=[^&]/.test(location.search)||location.hash.length>1)||p.app||!p.tf&&s&&(s.hb&&(p.dep||[]).some(function(x){return s.on.indexOf(x)>=0})||s.fs&&p.fsd)){
+  /* a fight from a link: not the empty calculator first */
+  if(M.lost||p.st&&p.st.bat&&/[?&]fight=[^&]/.test(location.search)||p.home&&(/[?&]q=[^&]/.test(location.search)||location.hash.length>1)||p.app||!p.tf&&s&&(s.hb&&(p.dep||[]).some(function(x){return s.on.indexOf(x)>=0})||s.fs&&p.fsd)){
     h.classList.add('wait');setTimeout(function(){h.classList.remove('wait')},9000)}
   /* some phones and apps enlarge all text: names that stand close together keep their size (--tz) */
   M.fit=function(){var s=d.createElement('span');s.textContent='Breakthroughs Technologies';s.style.cssText='position:fixed;left:0;top:0;visibility:hidden;white-space:nowrap;letter-spacing:0;font:600 20px/1 "Source Sans 3",system-ui,sans-serif';

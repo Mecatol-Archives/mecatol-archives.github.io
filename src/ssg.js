@@ -23,7 +23,7 @@ function catUrl(x){const sub=(T,k)=>{const d=k&&(SUBS[T]||[]).find(y=>y[0]===k);
   return CAT[x.t]?BASE()+CAT[x.t]+'/'+sub(x.t,x.sub):''}
 function urlNow(){
   if(st.cmp){const s=cmpSel();return BASE()+'compare/'+(s.length?'?f='+s.join(','):'')}
-  if(st.bat)return '/combat-calculator/';
+  if(st.bat)return '/combat-calculator/'+(BTLK?'?fight='+BTLK:'');
   if(st.tier){const l=tierList();return BASE()+'tier-maker/'+(l===tierLists()[0]?'':'?of='+l[0])}
   if(st.only)return BY[st.only]&&cardUrl(BY[st.only])||BASE();
   if(st.q)return BASE()+'?q='+encodeURIComponent(st.q).replace(/%20/g,'+')+(CAT[st.rt0]?'&in='+CAT[st.rt0]:'');
@@ -148,7 +148,9 @@ function adopt(){
   const qs=new URLSearchParams(location.search),done=()=>document.documentElement.classList.remove('wait');let dyn=!!(PG.app||PG.build||MA.lost);
   if(PG.home&&(qs.get('q')||'').trim()){st.q=qs.get('q');dyn=true; /* in: the category the search was started from */
     const k=Object.keys(CAT).find(k=>CAT[k]===qs.get('in'));if(k){st.rt0=st.rt=k;if(TFM?TFA.has(k)||TFL.has(k):fsFil()&&k==='Reference')st.tfk=k}}
-  const more=()=>{if(st.cmp&&qs.get('f'))st.cmp=qs.get('f');if(st.tier&&tierLists().some(l=>l[0]===qs.get('of')))st.tier=qs.get('of')};more();
+  const more=()=>{if(st.cmp&&qs.get('f'))st.cmp=qs.get('f');if(st.tier&&tierLists().some(l=>l[0]===qs.get('of')))st.tier=qs.get('of');
+    /* a fight somebody has sent: it takes the place of your own and switches on the homebrew it needs */
+    if(st.bat&&qs.get('fight')){sets(btOpen(qs.get('fight')));applyHB();if(!BTLK)try{history.replaceState(history.state,'',location.pathname)}catch(e){}}};more();
   if(qs.get('me')&&st.sub==='Table'){TME=qs.get('me');tSave()}
   if(!TFM&&(st.hb&&(PG.dep||[]).some(x=>HBON.has(x))||FSEL&&PG.fsd))dyn=true;
   try{if(MA.pv)history.replaceState({...history.state,pv:MA.pv},'')}catch(e){}
